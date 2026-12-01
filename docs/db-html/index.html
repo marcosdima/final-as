@@ -75,21 +75,22 @@ body {
    HEADER & NAVBAR
    ========================================================================== */
 .app-header {
-  background: rgba(17, 24, 39, 0.85);
-  backdrop-filter: blur(12px);
+  background: var(--bg-card);
   border-bottom: 1px solid var(--border-subtle);
   position: sticky;
   top: 0;
   z-index: 40;
-  padding: 0 24px;
+  padding: 0 28px;
 }
 
 .header-top {
+  max-width: 1600px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 0 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 18px 0 14px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .brand-section {
@@ -99,31 +100,37 @@ body {
 }
 
 .brand-logo {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+  border: 1px solid rgba(96, 165, 250, 0.35);
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  box-shadow: 0 0 16px rgba(14, 165, 233, 0.35);
+  flex-shrink: 0;
 }
 
 .brand-title {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
   color: #fff;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
+/* Subtítulo con la voz del kicker de la exposición: mono, azul, mayúsculas */
 .brand-subtitle {
-  font-size: 12.5px;
-  color: var(--text-secondary);
-  font-weight: 400;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #60a5fa;
+  margin-top: 5px;
 }
 
 .header-meta {
@@ -164,44 +171,51 @@ body {
   color: #a78bfa;
 }
 
-/* Barra de navegación de vistas (Tabs) */
+/* Barra de navegación de vistas (Tabs) — píldoras al estilo expo */
 .nav-tabs {
+  max-width: 1600px;
+  margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-top: 4px;
+  padding-top: 12px;
+  flex-wrap: wrap;
 }
 
 .tab-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 18px;
+  padding: 9px 16px;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--text-muted);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   cursor: pointer;
   transition: var(--transition-fast);
 }
 
 .tab-btn:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(96, 165, 250, 0.4);
 }
 
 .tab-btn.active {
   color: #60a5fa;
-  border-bottom-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.35);
 }
 
 .tab-btn .tab-count {
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
   background: var(--bg-surface-elevated);
   padding: 2px 7px;
-  border-radius: 9999px;
+  border-radius: 5px;
   color: var(--text-secondary);
 }
 
