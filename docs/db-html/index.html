@@ -2447,50 +2447,51 @@ pre.sql-code {
       <div class="expo-topbar">
         <div class="expo-kicker">
           <i data-lucide="presentation" style="width:15px;height:15px;"></i>
-          <span id="expoKicker">Paso 01 / 11 — Problema</span>
+          <span id="expoKicker">Paso 01 / 11 — Planteamiento del problema</span>
         </div>
         <div class="expo-progress" id="expoProgress"></div>
       </div>
 
-      <!-- ---------- SLIDE 1: PROBLEMA PLANTEADO ---------- -->
-      <div class="expo-slide active" data-kicker="Problema planteado">
+      <!-- ---------- SLIDE 1: PLANTEAMIENTO DEL PROBLEMA ---------- -->
+      <div class="expo-slide active" data-kicker="Planteamiento del problema">
         <h1 class="expo-title">
-          Un instituto que quiere <span class="accent">conversar con su normativa</span>
+          Consulta de información académica <span class="accent">en lenguaje natural</span>
         </h1>
         <p class="expo-lead">
-          El <strong style="color:#fff;">ISFT 189</strong> dicta tecnicaturas superiores y administra su vida
-          académica en bases relacionales. Pero la respuesta a «¿qué materia necesito para cursar Bases de Datos?»
-          no está en una tabla: está dispersa en planes de estudio, resoluciones y reglamentos.
+          El <strong style="color:#fff;">ISFT 189</strong> administra su actividad académica en bases de datos
+          relacionales. La información requerida —correlatividades, planes de estudio, resoluciones y
+          reglamentos— está dispersa en múltiples fuentes documentales y no puede responderse mediante
+          una consulta tabular directa.
         </p>
         <div class="expo-grid c3">
           <div class="expo-card">
-            <h4><span class="expo-num">01</span> El contexto</h4>
+            <h4><span class="expo-num">01</span> Contexto</h4>
             <p>
               Carreras, planes, correlatividades, mesas y actas modelados en
               <code>PostgreSQL 16</code> con integridad referencial estricta.
-              Una fuente única de verdad para lo transaccional.
+              Fuente única de datos para el dominio transaccional.
             </p>
           </div>
           <div class="expo-card">
-            <h4><span class="expo-num amber">02</span> La pregunta</h4>
+            <h4><span class="expo-num amber">02</span> Problema</h4>
             <p>
-              «¿Puedo rendir Análisis de Sistemas?» exige cruzar correlatividades, condición de cursada
-              y régimen del plan. Es una consulta en <strong style="color:#fff;">lenguaje natural</strong>,
-              no un <code>SELECT</code> que el usuario sepa escribir.
+              Consultas como «¿puedo rendir Análisis de Sistemas?» exigen cruzar correlatividades,
+              condición de cursada y régimen del plan. Se formulan en
+              <strong style="color:#fff;">lenguaje natural</strong>, no en <code>SELECT</code>.
             </p>
           </div>
           <div class="expo-card">
-            <h4><span class="expo-num purple">03</span> La restricción</h4>
+            <h4><span class="expo-num purple">03</span> Restricción</h4>
             <p>
-              <code>LIKE '%correlatividad%'</code> falla: el usuario escribe «requisito» o «prerrequisito».
-              Hace falta búsqueda <strong style="color:#fff;">semántica</strong> sobre los documentos,
-              no coincidencia literal de cadenas.
+              <code>LIKE '%correlatividad%'</code> no es suficiente: el usuario escribe «requisito»
+              o «prerrequisito». Se requiere búsqueda <strong style="color:#fff;">semántica</strong>
+              sobre los documentos, no coincidencia literal de cadenas.
             </p>
           </div>
         </div>
-        <div class="expo-section-label">El camino de una pregunta</div>
+        <div class="expo-section-label">Flujo de procesamiento de una consulta</div>
         <div class="expo-flow">
-          <div class="step"><b>Pregunta</b><span>lenguaje natural<br>«¿qué materias me faltan?»</span></div>
+          <div class="step"><b>Consulta</b><span>lenguaje natural<br>«¿qué materias me faltan?»</span></div>
           <div class="arrow">→</div>
           <div class="step"><b>Embedding</b><span>texto → ℝ³⁸⁴<br>384 dimensiones</span></div>
           <div class="arrow">→</div>
@@ -2501,10 +2502,10 @@ pre.sql-code {
       </div>
 
       <!-- ---------- SLIDE 2: LA BASE EN NÚMEROS ---------- -->
-      <div class="expo-slide" data-kicker="La base en números">
-        <h2 class="expo-title">La base de datos, <span class="accent">en una página</span></h2>
+      <div class="expo-slide" data-kicker="Estadísticas de la base">
+        <h2 class="expo-title">Base de datos: <span class="accent">resumen general</span></h2>
         <p class="expo-lead tight">
-          Todo lo demás es exploración. Este es el resumen ejecutivo del modelo.
+          Indicadores globales del modelo: volumen de tablas, integridad referencial, índices y dominios.
         </p>
         <div class="expo-grid c4">
           <div class="expo-card expo-stat">
@@ -2560,10 +2561,10 @@ pre.sql-code {
 
       <!-- ---------- SLIDE 3: NORMALIZACIÓN 1NF → 3FN ---------- -->
       <div class="expo-slide" data-kicker="Normalización 1NF → 3FN">
-        <h2 class="expo-title">Normalización: <span class="accent">de una planilla a la 3FN</span></h2>
+        <h2 class="expo-title">Normalización: <span class="accent">de 0NF a 3FN</span></h2>
         <p class="expo-lead tight">
-          Ejemplo construido a partir de una planilla de la secretaría. Cada paso elimina un tipo concreto
-          de redundancia.
+          Ejemplo secuencial a partir de una planilla de la secretaría académica.
+          Cada fase elimina un tipo específico de redundancia.
         </p>
         <div class="expo-grid c4">
           <div class="expo-card">
@@ -2578,7 +2579,7 @@ pre.sql-code {
             </p>
           </div>
           <div class="expo-card">
-            <h4><span class="stage-tag step">1NF</span> Se aplanan los grupos</h4>
+            <h4><span class="stage-tag step">1NF</span> Aplanamiento de grupos</h4>
             <pre class="expo-code" data-sql>CURSADA(legajo, apellido, email,
         materia, carrera, resolucion,
         nota, ciclo)
@@ -2589,7 +2590,7 @@ PK: (legajo, materia, ciclo)</pre>
             </p>
           </div>
           <div class="expo-card">
-            <h4><span class="stage-tag step">2NF</span> Fuera lo parcial</h4>
+            <h4><span class="stage-tag step">2NF</span> Eliminación de parciales</h4>
             <pre class="expo-code" data-sql>ALUMNO (legajo, apellido, email)
 MATERIA(materia, carrera, resolucion)
 CURSADA(legajo, materia, ciclo, nota)</pre>
@@ -2600,7 +2601,7 @@ CURSADA(legajo, materia, ciclo, nota)</pre>
             </p>
           </div>
           <div class="expo-card">
-            <h4><span class="stage-tag ok">3FN</span> Fuera lo transitivo</h4>
+            <h4><span class="stage-tag ok">3FN</span> Eliminación de transitivas</h4>
             <pre class="expo-code" data-sql>ALUMNO (legajo, apellido, email)
 CARRERA(carrera, resolucion)
 MATERIA(materia, carrera)
@@ -2626,7 +2627,8 @@ CURSADA(legajo, materia, ciclo, nota)</pre>
       <div class="expo-slide" data-kicker="SQL — división relacional">
         <h2 class="expo-title">SQL I: <span class="accent">división relacional</span></h2>
         <p class="expo-lead tight">
-          «¿Quién cumplió <em>con todas</em> las materias de 1° año?» — R ÷ S. No hay operador de división:
+          Consulta de división relacional <code>R ÷ S</code>: alumnos que completaron
+          <em>todas</em> las materias de 1° año. PostgreSQL no incluye el operador de división;
           se construye con doble <code>NOT EXISTS</code>.
         </p>
         <div class="expo-grid code">
@@ -2681,7 +2683,7 @@ WHERE NOT EXISTS (
       <div class="expo-slide" data-kicker="SQL — función de ventana">
         <h2 class="expo-title">SQL II: <span class="accent">función de ventana</span></h2>
         <p class="expo-lead tight">
-          Calcular el promedio general <em>sin</em> agrupar ni perder el detalle fila por fila:
+          Promedio general calculado <em>sin</em> agrupar ni perder el detalle fila por fila:
           <code>AVG(...) OVER (PARTITION BY ...)</code>.
         </p>
         <div class="expo-grid code">
@@ -2725,7 +2727,7 @@ ORDER BY m.anio_en_plan, m.nombre;</pre>
 
       <!-- ---------- SLIDE 6: ÍNDICES B-TREE ---------- -->
       <div class="expo-slide" data-kicker="Índices B-Tree">
-        <h2 class="expo-title">Índices: <span class="accent">el camino corto hacia la fila</span></h2>
+        <h2 class="expo-title">Índices B-Tree: <span class="accent">acceso directo a filas</span></h2>
         <p class="expo-lead tight">
           Un B-Tree mantiene las claves ordenadas y equilibradas: la búsqueda desciende de raíz a hoja
           en <code>O(log n)</code> en lugar de recorrer la tabla entera.
@@ -2744,7 +2746,7 @@ ORDER BY m.anio_en_plan, m.nombre;</pre>
             <span>en lugar de<br>N filas escaneadas</span>
           </div>
         </div>
-        <div class="expo-section-label">Ejemplo real en el esquema</div>
+        <div class="expo-section-label">Ejemplo sobre el esquema</div>
         <div class="expo-grid c3">
           <div class="expo-card">
             <h4><span class="expo-num">DDL</span> Índice compuesto</h4>
@@ -2757,15 +2759,15 @@ ORDER BY m.anio_en_plan, m.nombre;</pre>
             <ul>
               <li><code>WHERE apellido = 'Pérez'</code> — <strong style="color:#34d399;">sí</strong> usa el índice.</li>
               <li><code>WHERE apellido = 'Pérez' AND nombre = 'Juan'</code> — <strong style="color:#34d399;">sí</strong>.</li>
-              <li><code>WHERE nombre = 'Juan'</code> — <strong style="color:#fb7185;">no</strong>: saltea la primera columna.</li>
+              <li><code>WHERE nombre = 'Juan'</code> — <strong style="color:#fb7185;">no</strong>: omite la primera columna.</li>
             </ul>
           </div>
           <div class="expo-card">
-            <h4><span class="expo-num purple">!</span> Cuándo NO se usa</h4>
+            <h4><span class="expo-num purple">!</span> Casos donde no se usa</h4>
             <ul>
-              <li>Tablas chicas: el seq scan es más barato que tocar el índice.</li>
+              <li>Tablas de baja cantidad de filas: el <code>Seq Scan</code> es más eficiente.</li>
               <li><code>LIKE '%texto%'</code>: el comodín inicial desordena el rango.</li>
-              <li>Columna de baja selectividad: <code>activo = TRUE</code> casi siempre.</li>
+              <li>Columna de baja selectividad: <code>activo = TRUE</code> tiene baja discriminación.</li>
             </ul>
           </div>
         </div>
@@ -2773,10 +2775,10 @@ ORDER BY m.anio_en_plan, m.nombre;</pre>
 
       <!-- ---------- SLIDE 7: ÍNDICE HNSW ---------- -->
       <div class="expo-slide" data-kicker="Índice HNSW">
-        <h2 class="expo-title">Índice HNSW: <span class="accent">vecindad en vez de escaneo</span></h2>
+        <h2 class="expo-title">Índice HNSW: <span class="accent">búsqueda por vecindad</span></h2>
         <p class="expo-lead tight">
-          Un vector de 384 dimensiones contra millones de filas es un escaneo lineal.
-          HNSW convierte la distancia en <strong style="color:#fff;">navegación sobre un grafo</strong> por capas.
+          La comparación de un vector de 384 dimensiones contra toda la tabla implica un escaneo lineal.
+          HNSW resuelve la distancia mediante <strong style="color:#fff;">navegación sobre un grafo</strong> jerárquico.
         </p>
         <div class="expo-flow">
           <div class="step"><b>Capa alta</b><span>escasa · saltos largos<br>encuadre grueso</span></div>
@@ -2804,7 +2806,7 @@ ORDER BY m.anio_en_plan, m.nombre;</pre>
             </ul>
           </div>
           <div class="expo-card">
-            <div class="expo-code-label">La prueba: Q5 fuerza el índice</div>
+            <div class="expo-code-label">Verificación: Q5 fuerza el índice</div>
             <pre class="expo-code" data-sql>SET enable_seqscan = OFF;
 
 EXPLAIN
@@ -2822,9 +2824,10 @@ LIMIT 5;
 
       <!-- ---------- SLIDE 8: STORED PROCEDURES ---------- -->
       <div class="expo-slide" data-kicker="Stored procedures">
-        <h2 class="expo-title">Procedures: <span class="accent">la lógica de negocio dentro de la BD</span></h2>
+        <h2 class="expo-title">Stored procedures: <span class="accent">lógica de negocio en el motor</span></h2>
         <p class="expo-lead tight">
-          Correlatividades y cierre de actas no dependen de la aplicación: la regla vive en el motor, junto al dato.
+          Las reglas de correlatividades y de cierre de actas se ejecutan en el motor de base de datos,
+          junto al dato, con independencia de la aplicación cliente.
         </p>
         <div class="expo-grid code">
           <div class="expo-card">
@@ -2874,10 +2877,10 @@ CALL instituto.cerrar_acta_examen(1, 501);</pre>
 
       <!-- ---------- SLIDE 9: TRIGGERS ---------- -->
       <div class="expo-slide" data-kicker="Triggers">
-        <h2 class="expo-title">Triggers: <span class="accent">reglas que se aplican solas</span></h2>
+        <h2 class="expo-title">Triggers: <span class="accent">restricciones automáticas</span></h2>
         <p class="expo-lead tight">
-          Se disparan ante un <code>INSERT</code>, <code>UPDATE</code> o <code>DELETE</code>:
-          la base se defiende aunque nadie pase por la API.
+          Se ejecutan ante una sentencia <code>INSERT</code>, <code>UPDATE</code> o <code>DELETE</code>:
+          la restricción se aplica aunque el acceso no se realice a través de la API.
         </p>
         <div class="expo-grid code">
           <div class="expo-card">
@@ -2901,7 +2904,7 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
             </p>
           </div>
           <div class="expo-card">
-            <div class="expo-code-label">Los tres disparadores del esquema</div>
+            <div class="expo-code-label">Triggers definidos en el esquema</div>
             <ul>
               <li>
                 <strong style="color:#fff;">trg_asistencia_no_futura</strong> —
@@ -2920,7 +2923,7 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
                 posterior al cierre formal.
               </li>
             </ul>
-            <div class="expo-code-label" style="margin-top:16px;">Se componen entre sí</div>
+            <div class="expo-code-label" style="margin-top:16px;">Composición de los tres triggers</div>
             <pre class="expo-code" data-sql>-- 1) el procedure cambia el estado a CERRADA
 -- 2) el trigger de cierre estampa la fecha
 -- 3) desde ese momento, cualquier UPDATE falla</pre>
@@ -2930,9 +2933,10 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
 
       <!-- ---------- SLIDE 10: BASE VECTORIAL ---------- -->
       <div class="expo-slide" data-kicker="Base vectorial">
-        <h2 class="expo-title">La base vectorial: <span class="accent-green">cómo responde una pregunta</span></h2>
+        <h2 class="expo-title">Base vectorial: <span class="accent-green">proceso de respuesta</span></h2>
         <p class="expo-lead tight">
-          El mismo motor de PostgreSQL sostiene el pipeline completo: no hay infraestructura vectorial aparte.
+          El pipeline completo se ejecuta sobre el motor de PostgreSQL: no se requiere
+          infraestructura vectorial adicional.
         </p>
         <div class="expo-flow">
           <div class="step"><b>01 · Ingesta</b><span>chunking 512 tokens<br>overlap 50<br><code>documentos_metadata</code></span></div>
@@ -2945,7 +2949,7 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
           <div class="arrow">→</div>
           <div class="step"><b>05 · Generación</b><span>fragmentos + pregunta<br>al LLM<br><code>historial_consultas</code></span></div>
         </div>
-        <div class="expo-section-label">Por qué es semántico y no literal</div>
+        <div class="expo-section-label">Búsqueda semántica frente a búsqueda literal</div>
         <div class="expo-grid c4">
           <div class="expo-card">
             <h4><span class="expo-num">ℝ</span> El embedding</h4>
@@ -2965,14 +2969,14 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
             <h4><span class="expo-num amber">k</span> El top-k</h4>
             <p>
               Se recuperan los <code>k</code> vecinos más cercanos y entran como contexto del modelo.
-              El <strong style="color:#fff;">umbral de corte</strong> evita arrastrar ruido.
+              El <strong style="color:#fff;">umbral de corte</strong> evita incluir documentos irrelevantes.
             </p>
           </div>
           <div class="expo-card">
-            <h4><span class="expo-num purple">≠</span> Por qué no LIKE</h4>
+            <h4><span class="expo-num purple">≠</span> Búsqueda literal con LIKE</h4>
             <p>
-              <code>LIKE '%requisito%'</code> solo encuentra esa palabra exacta. Un alumno que escribe
-              «qué necesito para cursar» no obtiene nada.
+              <code>LIKE '%requisito%'</code> únicamente localiza esa cadena exacta.
+              Una consulta como «qué necesito para cursar» no obtiene resultados.
             </p>
           </div>
         </div>
@@ -2980,11 +2984,11 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
 
       <!-- ---------- SLIDE 11: CONCLUSIONES ---------- -->
       <div class="expo-slide" data-kicker="Conclusiones">
-        <h2 class="expo-title">Conclusiones <span class="accent">&amp; aprendizajes</span></h2>
-        <p class="expo-lead tight">Lo que queda de este proyecto.</p>
+        <h2 class="expo-title">Conclusiones <span class="accent">&amp; trabajo futuro</span></h2>
+        <p class="expo-lead tight">Resultados obtenidos y mejoras propuestas.</p>
         <div class="expo-grid c2">
           <div class="expo-card">
-            <h4><span class="expo-num green">✓</span> Lo que funciona</h4>
+            <h4><span class="expo-num green">✓</span> Resultados</h4>
             <ul>
               <li>La integridad la impone la base: 30 FK, 12 ENUM y CHECKs de reglas de negocio reales.</li>
               <li>La normalización llega a 3FN y el modelo refleja las dependencias sin redundancia.</li>
@@ -2993,7 +2997,7 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
             </ul>
           </div>
           <div class="expo-card">
-            <h4><span class="expo-num amber">→</span> Qué haríamos mejor</h4>
+            <h4><span class="expo-num amber">→</span> Mejoras propuestas</h4>
             <ul>
               <li>Vistas materializadas para los informes pesados (analítico del alumno, promedios por carrera).</li>
               <li>Particionamiento de <code>asistencia</code> e <code>historial_consultas</code> por año.</li>
@@ -3004,7 +3008,7 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
         </div>
         <div class="expo-flow" style="margin-top:16px;">
           <div class="step" style="border-color:rgba(59,130,246,.4);">
-            <b style="color:#60a5fa;">Preguntas</b>
+            <b style="color:#60a5fa;">Modo exploración</b>
             <span>Modo exploración: Dashboard, Diccionario con el mapa ER, Arquitectura RAG y Consultas Q1–Q8 con la matriz de integridad.</span>
           </div>
         </div>
