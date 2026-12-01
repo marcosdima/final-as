@@ -1503,6 +1503,598 @@ pre.sql-code {
 }
 
 /* ==========================================================================
+   MODO EXPOSICIÓN (VISTA 0) — Recorrido guiado para el examen final
+   ========================================================================== */
+.expo-shell {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 30px 38px 26px;
+  /* Altura fija: todas las pantallas ocupan el mismo espacio en pantalla,
+     independientemente de cuánto contenido tengan. */
+  min-height: calc(100vh - 170px);
+  max-height: calc(100vh - 170px);
+  display: flex;
+  flex-direction: column;
+}
+
+.expo-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  margin-bottom: 26px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.expo-kicker {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #60a5fa;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.expo-progress { display: flex; gap: 5px; align-items: center; }
+
+.expo-dot {
+  width: 20px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+.expo-dot:hover { background: var(--text-muted); }
+.expo-dot.active { background: #3b82f6; width: 32px; }
+
+/* El contenido largo (p. ej. el ER) scrollea dentro de la pantalla para que
+   la barra de progreso y la navegación siempre queden a la vista. */
+.expo-slide {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 8px;
+  scrollbar-width: thin;
+}
+.expo-slide.active { display: block; animation: expoIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+
+@keyframes expoIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.expo-title {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  line-height: 1.12;
+  color: #fff;
+  margin-bottom: 14px;
+}
+.expo-title .accent { color: #60a5fa; }
+.expo-title .accent-green { color: #34d399; }
+
+.expo-lead {
+  font-size: 17.5px;
+  line-height: 1.62;
+  color: var(--text-secondary);
+  max-width: 940px;
+  margin-bottom: 26px;
+}
+
+.expo-grid { display: grid; gap: 16px; }
+.expo-grid.c2 { grid-template-columns: repeat(2, 1fr); }
+.expo-grid.c3 { grid-template-columns: repeat(3, 1fr); }
+.expo-grid.c4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 1100px) {
+  .expo-grid.c3, .expo-grid.c4 { grid-template-columns: repeat(2, 1fr); }
+  .expo-title { font-size: 30px; }
+  .expo-lead { font-size: 16px; }
+}
+@media (max-width: 700px) {
+  .expo-grid.c2, .expo-grid.c3, .expo-grid.c4 { grid-template-columns: 1fr; }
+  .expo-shell { padding: 20px; }
+}
+
+.expo-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+}
+.expo-card h4 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 9px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.expo-card p {
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+.expo-card ul {
+  list-style: none;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.expo-card ul li {
+  padding-left: 16px;
+  position: relative;
+  margin-bottom: 7px;
+}
+.expo-card ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+
+.expo-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  padding: 2px 7px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+.expo-num.green { color: #34d399; background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.3); }
+.expo-num.amber { color: #fbbf24; background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.3); }
+.expo-num.purple { color: #a78bfa; background: rgba(139,92,246,.12); border-color: rgba(139,92,246,.3); }
+
+.expo-stat .v {
+  font-size: 50px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  color: #fff;
+}
+.expo-stat .l {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+.expo-stat .s {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.expo-flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.expo-flow .step {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  min-width: 168px;
+  flex: 1;
+}
+.expo-flow .step b { display: block; font-size: 13.5px; color: #fff; margin-bottom: 5px; }
+.expo-flow .step span { font-size: 11.5px; color: var(--text-muted); font-family: var(--font-mono); line-height: 1.5; display: block; }
+.expo-flow .arrow { color: var(--text-muted); font-size: 17px; align-self: center; flex: 0 0 auto; }
+
+.expo-section-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  margin: 24px 0 12px;
+}
+
+.expo-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.expo-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+.expo-nav-btn:hover:not(:disabled) { background: #2563eb; border-color: #3b82f6; }
+.expo-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.expo-nav-btn.primary { background: #2563eb; border-color: #3b82f6; }
+.expo-nav-btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+
+.expo-counter {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.expo-counter b { color: #fff; }
+
+.expo-hint { font-size: 12px; color: var(--text-muted); }
+.expo-hint kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: var(--text-secondary);
+}
+
+/* Layout con bloque de código ancho + columna de lectura */
+.expo-grid.code { grid-template-columns: 1.3fr 1fr; }
+@media (max-width: 1100px) { .expo-grid.code { grid-template-columns: 1fr; } }
+
+/* Lead corto (una sola línea) para las pantallas densas */
+.expo-lead.tight { margin-bottom: 18px; }
+
+/* ==========================================================================
+   BLOQUES DE CÓDIGO SQL DENTRO DEL RECORRIDO
+   ========================================================================== */
+.expo-code {
+  background: #0a1120;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 2;
+  scrollbar-width: thin;
+}
+.expo-code .kw { color: #60a5fa; font-weight: 700; }
+.expo-code .cm { color: #64748b; font-style: italic; }
+.expo-code .st { color: #34d399; }
+.expo-code .fn { color: #fbbf24; }
+.expo-code .er { color: #fb7185; font-weight: 700; }
+
+.expo-code-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.expo-code-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+/* Tabla de resultado devuelta por una consulta */
+.res-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: #0a1120;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.res-table th {
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.res-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.res-table tr:last-child td { border-bottom: none; }
+.res-table td.hl { color: #fff; }
+
+/* Pie de nota dentro de una slide */
+.expo-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: rgba(59, 130, 246, 0.07);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.expo-note b { color: #fff; }
+.expo-note code { color: #93c5fd; }
+
+/* Etiqueta de etapa (normalización, capas HNSW, etc.) */
+.stage-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+.stage-tag.ok { background: rgba(16,185,129,.14); border: 1px solid rgba(16,185,129,.35); color: #34d399; }
+.stage-tag.bad { background: rgba(244,63,94,.14); border: 1px solid rgba(244,63,94,.35); color: #fb7185; }
+.stage-tag.step { background: rgba(59,130,246,.14); border: 1px solid rgba(59,130,246,.35); color: #60a5fa; }
+
+/* ==========================================================================
+   MAPA ENTIDAD-RELACIÓN (generado desde TABLES_DATA)
+   ========================================================================== */
+.er-grid {
+  display: grid;
+  /* En pantallas anchas entra 4 clusters por fila: los 7 caben en 2 filas
+     sin necesidad de scrollear dentro de la slide. */
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 14px;
+}
+.er-cluster {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--cluster, #3b82f6);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+.er-cluster-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.er-cluster-head h5 {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #fff;
+}
+.er-cluster-head span { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+
+.er-entity {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.er-entity:last-child { margin-bottom: 0; }
+.er-entity-name {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.er-entity-name:hover { background: rgba(59, 130, 246, 0.16); }
+.er-entity-name .cols-n { font-size: 9.5px; color: var(--text-muted); font-weight: 600; }
+.er-cols { padding: 5px 8px 7px; }
+.er-col {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.er-col .tag {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 0 3px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+  letter-spacing: 0.3px;
+}
+.er-col .tag.pk { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.35); color: #fbbf24; }
+.er-col .tag.fk { background: rgba(59, 130, 246, 0.16); border-color: rgba(59, 130, 246, 0.35); color: #60a5fa; }
+.er-col.is-pk { color: #fde68a; font-weight: 700; }
+.er-col.is-fk { color: #93c5fd; }
+.er-col .to { color: var(--text-muted); }
+.er-more { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); padding-top: 4px; }
+
+/* Vista compacta: una línea por entidad — entra en pantalla sin scrollear */
+.er-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.er-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+.er-legend .lg { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.er-legend .lg.pk { background: #fbbf24; }
+.er-legend .lg.fk { background: #3b82f6; margin-left: 8px; }
+.er-modes { display: flex; gap: 6px; }
+
+.er-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+.er-chip:hover { background: rgba(59, 130, 246, 0.16); }
+.er-chip .nm {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  max-width: 55%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.er-chip .pk-dot { width: 6px; height: 6px; border-radius: 50%; background: #fbbf24; flex-shrink: 0; }
+.er-chip .no-pk { width: 6px; height: 6px; flex-shrink: 0; }
+.er-chip .tg {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-muted);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+.er-chip .tg .arrow-fk { color: #60a5fa; }
+
+/* ==========================================================================
+   MATRIZ DE INTEGRIDAD REFERENCIAL (30 FK)
+   ========================================================================== */
+.fk-rules { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.fk-rule-chip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fk-rule-chip .n { font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+.fk-rule-chip .t { font-size: 11.5px; line-height: 1.35; color: var(--text-secondary); max-width: 190px; }
+.fk-rule-chip .t b { display: block; font-family: var(--font-mono); font-size: 11.5px; color: #fff; }
+.fk-rule-chip.restrict { border-left: 3px solid #f59e0b; }
+.fk-rule-chip.cascade { border-left: 3px solid #f43f5e; }
+.fk-rule-chip.setnull { border-left: 3px solid #8b5cf6; }
+.fk-rule-chip.cross { border-left: 3px solid #10b981; }
+
+.fk-table-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: auto;
+  max-height: 54vh;
+}
+.fk-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.fk-table th {
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 10px 14px;
+  text-align: left;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.fk-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  vertical-align: middle;
+  line-height: 1.45;
+}
+.fk-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+.fk-table .mono { font-family: var(--font-mono); font-size: 11.5px; color: #e2e8f0; }
+.fk-table .arrow-cell { color: var(--text-muted); text-align: center; width: 34px; }
+.fk-table .rule-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.rule-badge.RESTRICT { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+.rule-badge.CASCADE { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
+.rule-badge.SETNULL { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+.fk-table .why { font-size: 12px; color: var(--text-muted); max-width: 340px; }
+.fk-cross-flag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 6px;
+}
+
+/* ==========================================================================
    TOAST NOTIFICATION (FEEDBACK VISUAL)
    ========================================================================== */
 .toast-container {
@@ -1664,6 +2256,57 @@ pre.sql-code {
   font-size: 11px;
   color: #93c5fd;
 }
+/* ==========================================================================
+   UNIFICACIÓN DE ESTILO — Dashboard · Diccionario · RAG · Consultas
+   Misma escala tipográfica, mismo ritmo interior y las mismas superficies
+   que el modo Exposición. No altera la funcionalidad de ninguna vista.
+   ========================================================================== */
+
+/* Cabecera de vista: réplica del título del modo Exposición, a menor escala */
+.view-head { margin-bottom: 22px; }
+.view-head h2 {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1.15;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.view-head h2 .accent { color: #60a5fa; }
+.view-head h2 .accent-green { color: #34d399; }
+.view-head p {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 940px;
+}
+
+/* Radio homogéneo: tarjetas = radius-lg, contenedores = radius-xl */
+.arch-card, .module-card, .table-card, .stat-card { border-radius: var(--radius-lg); }
+.dictionary-table-container, .rag-header-box, .rag-tables-card,
+.query-detail-pane, .fk-table-wrap { border-radius: var(--radius-xl); }
+
+/* Ritmo interior idéntico al de .expo-card */
+.stat-card, .arch-card, .module-card, .table-card,
+.rag-step-card, .rag-tables-card { padding: 20px 22px; }
+
+/* Títulos alineados con la escala del recorrido */
+.section-title, .rag-tables-card h3, .module-card h4,
+.rag-step-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; color: #fff; }
+.arch-card-title { font-size: 18px; }
+.rag-header-box h2 { font-size: 24px; letter-spacing: -0.6px; }
+.query-detail-title { font-size: 20px; letter-spacing: -0.4px; }
+
+/* Cuerpo de texto legible al proyectar */
+.stat-sub, .module-card p, .table-card-desc, .arch-card-desc,
+.rag-step-desc, .rag-table-desc, .rag-header-box p,
+.query-nav-title, .query-detail-desc, .tech-explanation-box,
+.fk-table td, .fk-table .why {
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.dict-table td, .query-result-table td, .detail-table td { font-size: 13px; line-height: 1.55; }
+.rag-step-footer, .meta-pill, .meta-item, .table-meta-bar { font-size: 11.5px; }
 </style>
 </head>
 <body>
@@ -1704,7 +2347,12 @@ pre.sql-code {
   </div>
   
   <nav class="nav-tabs">
-    <button class="tab-btn active" onclick="switchView('dashboard')">
+    <button class="tab-btn active" onclick="switchView('expo')">
+      <i data-lucide="presentation" style="width:16px;height:16px;"></i>
+      Exposición
+      <span class="tab-count">11</span>
+    </button>
+    <button class="tab-btn" onclick="switchView('dashboard')">
       <i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i>
       Dashboard General
     </button>
@@ -1720,7 +2368,7 @@ pre.sql-code {
     <button class="tab-btn" onclick="switchView('validation')">
       <i data-lucide="terminal" style="width:16px;height:16px;"></i>
       Consultas SQL &amp; Álgebra
-      <span class="tab-count">Q1-Q5</span>
+      <span class="tab-count">Q1-Q8</span>
     </button>
     <button class="tab-btn" onclick="switchView('automation')">
       <i data-lucide="workflow" style="width:16px;height:16px;"></i>
@@ -1734,9 +2382,604 @@ pre.sql-code {
 <main class="main-content">
 
   <!-- =========================================================================
+       VISTA 0: EXPOSICIÓN — RECORRIDO GUIADO PARA EL EXAMEN FINAL
+       ========================================================================= -->
+  <section id="view-expo" class="view-section active">
+    <div class="expo-shell">
+      <div class="expo-topbar">
+        <div class="expo-kicker">
+          <i data-lucide="presentation" style="width:15px;height:15px;"></i>
+          <span id="expoKicker">Paso 01 / 11 — Problema</span>
+        </div>
+        <div class="expo-progress" id="expoProgress"></div>
+      </div>
+
+      <!-- ---------- SLIDE 1: PROBLEMA PLANTEADO ---------- -->
+      <div class="expo-slide active" data-kicker="Problema planteado">
+        <h1 class="expo-title">
+          Un instituto que quiere <span class="accent">conversar con su normativa</span>
+        </h1>
+        <p class="expo-lead">
+          El <strong style="color:#fff;">ISFT 189</strong> dicta tecnicaturas superiores y administra su vida
+          académica en bases relacionales. Pero la respuesta a «¿qué materia necesito para cursar Bases de Datos?»
+          no está en una tabla: está dispersa en planes de estudio, resoluciones y reglamentos.
+        </p>
+        <div class="expo-grid c3">
+          <div class="expo-card">
+            <h4><span class="expo-num">01</span> El contexto</h4>
+            <p>
+              Carreras, planes, correlatividades, mesas y actas modelados en
+              <code>PostgreSQL 16</code> con integridad referencial estricta.
+              Una fuente única de verdad para lo transaccional.
+            </p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="expo-num amber">02</span> La pregunta</h4>
+            <p>
+              «¿Puedo rendir Análisis de Sistemas?» exige cruzar correlatividades, condición de cursada
+              y régimen del plan. Es una consulta en <strong style="color:#fff;">lenguaje natural</strong>,
+              no un <code>SELECT</code> que el usuario sepa escribir.
+            </p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="expo-num purple">03</span> La restricción</h4>
+            <p>
+              <code>LIKE '%correlatividad%'</code> falla: el usuario escribe «requisito» o «prerrequisito».
+              Hace falta búsqueda <strong style="color:#fff;">semántica</strong> sobre los documentos,
+              no coincidencia literal de cadenas.
+            </p>
+          </div>
+        </div>
+        <div class="expo-section-label">El camino de una pregunta</div>
+        <div class="expo-flow">
+          <div class="step"><b>Pregunta</b><span>lenguaje natural<br>«¿qué materias me faltan?»</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><b>Embedding</b><span>texto → ℝ³⁸⁴<br>384 dimensiones</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><b>Recuperación</b><span>top-k por similitud<br>índice HNSW</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><b>Contexto + LLM</b><span>fragmentos citados<br>respuesta con fuente</span></div>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 2: LA BASE EN NÚMEROS ---------- -->
+      <div class="expo-slide" data-kicker="La base en números">
+        <h2 class="expo-title">La base de datos, <span class="accent">en una página</span></h2>
+        <p class="expo-lead tight">
+          Todo lo demás es exploración. Este es el resumen ejecutivo del modelo.
+        </p>
+        <div class="expo-grid c4">
+          <div class="expo-card expo-stat">
+            <div class="v">23</div>
+            <div class="l">Tablas relacionales</div>
+            <div class="s">19 en <code>instituto</code> + 4 en <code>isft189</code></div>
+          </div>
+          <div class="expo-card expo-stat">
+            <div class="v">30</div>
+            <div class="l">Claves foráneas</div>
+            <div class="s">25 RESTRICT · 4 CASCADE · 1 SET NULL</div>
+          </div>
+          <div class="expo-card expo-stat">
+            <div class="v">39</div>
+            <div class="l">Índices</div>
+            <div class="s">37 B-Tree + 1 HNSW + 1 GIN</div>
+          </div>
+          <div class="expo-card expo-stat">
+            <div class="v">12</div>
+            <div class="l">Tipos ENUM</div>
+            <div class="s">dominios cerrados, sin valores libres</div>
+          </div>
+          <div class="expo-card expo-stat">
+            <div class="v">2</div>
+            <div class="l">Esquemas</div>
+            <div class="s"><code>instituto</code> OLTP + <code>isft189</code> vectorial</div>
+          </div>
+          <div class="expo-card expo-stat">
+            <div class="v">1</div>
+            <div class="l">FK cross-schema</div>
+            <div class="s">el único puente entre ambos esquemas</div>
+          </div>
+          <div class="expo-card expo-stat">
+            <div class="v">8</div>
+            <div class="l">Consultas de control</div>
+            <div class="s">JOIN · división · ventana · índice</div>
+          </div>
+          <div class="expo-card expo-stat">
+            <div class="v">384</div>
+            <div class="l">Dimensiones del vector</div>
+            <div class="s">pgvector · HNSW · distancia de coseno</div>
+          </div>
+        </div>
+        <div class="expo-note">
+          <i data-lucide="search" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
+          <span>
+            <b>El detalle vive en modo exploración:</b> el mapa de entidades por clusters está en
+            <b>Diccionario de Datos</b> y la matriz completa de las 30 relaciones con su regla de negocio
+            en <b>Consultas SQL → Matriz de Integridad</b>.
+          </span>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 3: NORMALIZACIÓN 1NF → 3FN ---------- -->
+      <div class="expo-slide" data-kicker="Normalización 1NF → 3FN">
+        <h2 class="expo-title">Normalización: <span class="accent">de una planilla a la 3FN</span></h2>
+        <p class="expo-lead tight">
+          Ejemplo construido a partir de una planilla de la secretaría. Cada paso elimina un tipo concreto
+          de redundancia.
+        </p>
+        <div class="expo-grid c4">
+          <div class="expo-card">
+            <h4><span class="stage-tag bad">0NF</span> Planilla de origen</h4>
+            <pre class="expo-code" data-sql>legajo | apellido | materias
+-------+----------+------------------
+1001   | Pérez    | "BD; Prog. II"
+1002   | López    | "Redes; Alg. I"</pre>
+            <p>
+              Celdas con varios valores y columnas repetitivas.
+              <strong style="color:#fb7185;">No cumple 1NF</strong>: no existe clave primaria atómica.
+            </p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="stage-tag step">1NF</span> Se aplanan los grupos</h4>
+            <pre class="expo-code" data-sql>CURSADA(legajo, apellido, email,
+        materia, carrera, resolucion,
+        nota, ciclo)
+PK: (legajo, materia, ciclo)</pre>
+            <p>
+              Un valor por celda y clave definida. Pero <code>apellido</code> depende solo de
+              <code>legajo</code>: <strong style="color:#fb7185;">dependencia parcial → no cumple 2NF</strong>.
+            </p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="stage-tag step">2NF</span> Fuera lo parcial</h4>
+            <pre class="expo-code" data-sql>ALUMNO (legajo, apellido, email)
+MATERIA(materia, carrera, resolucion)
+CURSADA(legajo, materia, ciclo, nota)</pre>
+            <p>
+              Todo atributo depende de la clave completa. Queda
+              <code>carrera → resolucion</code>,
+              <strong style="color:#fb7185;">dependencia transitiva → no cumple 3FN</strong>.
+            </p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="stage-tag ok">3FN</span> Fuera lo transitivo</h4>
+            <pre class="expo-code" data-sql>ALUMNO (legajo, apellido, email)
+CARRERA(carrera, resolucion)
+MATERIA(materia, carrera)
+CURSADA(legajo, materia, ciclo, nota)</pre>
+            <p>
+              Sin grupos repetidos, sin parciales, sin transitivas.
+              <strong style="color:#34d399;">3FN alcanzada.</strong>
+            </p>
+          </div>
+        </div>
+        <div class="expo-note">
+          <i data-lucide="link" style="width:16px;height:16px;flex-shrink:0;color:#34d399;margin-top:2px;"></i>
+          <span>
+            <b>Conexión con el modelo real:</b> la transitividad resuelta aquí es exactamente
+            <code>materia → plan_estudio → carrera</code>, que en el esquema se separa en
+            <code>carrera(id, nombre)</code>, <code>plan_estudio(id, carrera_id, resolucion)</code>
+            y <code>materia(id, plan_estudio_id, nombre)</code>.
+          </span>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 4: SQL I — DIVISIÓN RELACIONAL ---------- -->
+      <div class="expo-slide" data-kicker="SQL — división relacional">
+        <h2 class="expo-title">SQL I: <span class="accent">división relacional</span></h2>
+        <p class="expo-lead tight">
+          «¿Quién cumplió <em>con todas</em> las materias de 1° año?» — R ÷ S. No hay operador de división:
+          se construye con doble <code>NOT EXISTS</code>.
+        </p>
+        <div class="expo-grid code">
+          <div class="expo-card">
+            <div class="expo-code-label">Q4 · consulta completa</div>
+            <pre class="expo-code" data-sql>SELECT
+    a.legajo,
+    a.apellido || ', ' || a.nombre AS alumno,
+    c.nombre AS carrera
+FROM instituto.alumno a
+INNER JOIN instituto.inscripcion_carrera ic_car ON ic_car.alumno_id = a.id
+INNER JOIN instituto.carrera c ON c.id = ic_car.carrera_id
+INNER JOIN instituto.plan_estudio pe ON pe.carrera_id = c.id AND pe.vigente = TRUE
+WHERE NOT EXISTS (
+    -- Materias de 1° año que el estudiante NO regularizó
+    SELECT m.id
+    FROM instituto.materia m
+    WHERE m.plan_estudio_id = pe.id
+      AND m.anio_en_plan = 1
+      AND NOT EXISTS (
+          SELECT 1
+          FROM instituto.inscripcion_cursada ic
+          WHERE ic.alumno_id = a.id
+            AND ic.materia_id = m.id
+            AND ic.condicion IN ('REGULAR', 'PROMOCIONADO')
+      )
+);</pre>
+          </div>
+          <div class="expo-card">
+            <div class="expo-code-label">Resultado</div>
+            <table class="res-table">
+              <thead>
+                <tr><th>legajo</th><th>alumno</th><th>carrera</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="hl">1001</td><td>Pérez, Juan</td><td>Tec. Desarrollo de Software</td></tr>
+                <tr><td class="hl">1002</td><td>Rodríguez, María</td><td>Tec. Desarrollo de Software</td></tr>
+              </tbody>
+            </table>
+            <div class="expo-code-label" style="margin-top:18px;">Qué demuestra</div>
+            <ul>
+              <li><strong style="color:#fff;">División relacional</strong>: la consulta clásica que no se resuelve con un JOIN.</li>
+              <li><strong style="color:#fff;">Doble negación</strong>: «no existe materia que NO haya regularizado» = «regularizó todas».</li>
+              <li><strong style="color:#fff;">Correlación interna</strong>: el subconsulta de adentro referencia al <code>alumno</code> de afuera.</li>
+              <li>Las 8 consultas completas están en <b>Consultas SQL</b>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 5: SQL II — FUNCIÓN DE VENTANA ---------- -->
+      <div class="expo-slide" data-kicker="SQL — función de ventana">
+        <h2 class="expo-title">SQL II: <span class="accent">función de ventana</span></h2>
+        <p class="expo-lead tight">
+          Calcular el promedio general <em>sin</em> agrupar ni perder el detalle fila por fila:
+          <code>AVG(...) OVER (PARTITION BY ...)</code>.
+        </p>
+        <div class="expo-grid code">
+          <div class="expo-card">
+            <div class="expo-code-label">Q8 · consulta completa</div>
+            <pre class="expo-code" data-sql>SELECT
+    a.legajo,
+    a.apellido || ', ' || a.nombre AS alumno,
+    m.nombre AS materia,
+    m.anio_en_plan,
+    ie.nota_final,
+    ROUND(AVG(ie.nota_final) OVER (PARTITION BY a.id), 2) AS promedio_general
+FROM instituto.alumno a
+JOIN instituto.inscripcion_examen ie ON ie.alumno_id = a.id
+JOIN instituto.mesa_examen me ON me.id = ie.mesa_examen_id
+JOIN instituto.materia m ON m.id = me.materia_id
+WHERE a.legajo = 1001 AND ie.nota_final >= 4.00
+ORDER BY m.anio_en_plan, m.nombre;</pre>
+          </div>
+          <div class="expo-card">
+            <div class="expo-code-label">Resultado</div>
+            <table class="res-table">
+              <thead>
+                <tr><th>materia</th><th>año</th><th>nota</th><th>promedio</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="hl">Sist. de Procesamiento</td><td>1</td><td>7.0</td><td>7.67</td></tr>
+                <tr><td class="hl">Programación I</td><td>1</td><td>8.0</td><td>7.67</td></tr>
+                <tr><td class="hl">Bases de Datos</td><td>2</td><td>8.0</td><td>7.67</td></tr>
+              </tbody>
+            </table>
+            <div class="expo-code-label" style="margin-top:18px;">Qué demuestra</div>
+            <ul>
+              <li><strong style="color:#fff;">PARTITION BY</strong> define la ventana: el promedio se reparte por alumno sin <code>GROUP BY</code>.</li>
+              <li><strong style="color:#fff;">No colapsa filas</strong>: a diferencia de <code>GROUP BY</code>, conserva cada materia.</li>
+              <li><strong style="color:#fff;">Se calcula después del WHERE</strong>: el promedio se ve limitado por el filtro de aprobadas.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 6: ÍNDICES B-TREE ---------- -->
+      <div class="expo-slide" data-kicker="Índices B-Tree">
+        <h2 class="expo-title">Índices: <span class="accent">el camino corto hacia la fila</span></h2>
+        <p class="expo-lead tight">
+          Un B-Tree mantiene las claves ordenadas y equilibradas: la búsqueda desciende de raíz a hoja
+          en <code>O(log n)</code> en lugar de recorrer la tabla entera.
+        </p>
+        <div class="expo-flow">
+          <div class="step"><b>WHERE apellido = 'Pérez'</b><span>el planner evalúa<br>el plan de acceso</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><b>Raíz</b><span>1 página<br>guía de rangos</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><b>Nodo intermedio</b><span>1 página<br>acota el rango</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><b>Hoja</b><span>1 página ordenada<br>+ TID hacia la fila</span></div>
+          <div class="arrow">→</div>
+          <div class="step" style="border-color:rgba(16,185,129,.4);">
+            <b style="color:#34d399;">3 lecturas</b>
+            <span>en lugar de<br>N filas escaneadas</span>
+          </div>
+        </div>
+        <div class="expo-section-label">Ejemplo real en el esquema</div>
+        <div class="expo-grid c3">
+          <div class="expo-card">
+            <h4><span class="expo-num">DDL</span> Índice compuesto</h4>
+            <pre class="expo-code" data-sql>CREATE INDEX idx_alumno_apellido_nombre
+    ON instituto.alumno (apellido, nombre);</pre>
+            <p>Alimenta las búsquedas por apellido del diccionario y los listados ordenados alfabéticamente.</p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="expo-num amber">→</span> Prefijo izquierdo</h4>
+            <ul>
+              <li><code>WHERE apellido = 'Pérez'</code> — <strong style="color:#34d399;">sí</strong> usa el índice.</li>
+              <li><code>WHERE apellido = 'Pérez' AND nombre = 'Juan'</code> — <strong style="color:#34d399;">sí</strong>.</li>
+              <li><code>WHERE nombre = 'Juan'</code> — <strong style="color:#fb7185;">no</strong>: saltea la primera columna.</li>
+            </ul>
+          </div>
+          <div class="expo-card">
+            <h4><span class="expo-num purple">!</span> Cuándo NO se usa</h4>
+            <ul>
+              <li>Tablas chicas: el seq scan es más barato que tocar el índice.</li>
+              <li><code>LIKE '%texto%'</code>: el comodín inicial desordena el rango.</li>
+              <li>Columna de baja selectividad: <code>activo = TRUE</code> casi siempre.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 7: ÍNDICE HNSW ---------- -->
+      <div class="expo-slide" data-kicker="Índice HNSW">
+        <h2 class="expo-title">Índice HNSW: <span class="accent">vecindad en vez de escaneo</span></h2>
+        <p class="expo-lead tight">
+          Un vector de 384 dimensiones contra millones de filas es un escaneo lineal.
+          HNSW convierte la distancia en <strong style="color:#fff;">navegación sobre un grafo</strong> por capas.
+        </p>
+        <div class="expo-flow">
+          <div class="step"><b>Capa alta</b><span>escasa · saltos largos<br>encuadre grueso</span></div>
+          <div class="arrow">↓</div>
+          <div class="step"><b>Capas intermedias</b><span>densidad creciente<br>búsqueda greedy</span></div>
+          <div class="arrow">↓</div>
+          <div class="step"><b>Capa 0</b><span>la más densa<br>vecindad precisa</span></div>
+          <div class="arrow">→</div>
+          <div class="step" style="border-color:rgba(16,185,129,.4);">
+            <b style="color:#34d399;">top-k por coseno</b>
+            <span>operador <code>&lt;=&gt;</code><br>k vecinos más cercanos</span>
+          </div>
+        </div>
+        <div class="expo-grid c2" style="margin-top:22px;">
+          <div class="expo-card">
+            <div class="expo-code-label">Índice real del esquema</div>
+            <pre class="expo-code" data-sql>CREATE INDEX idx_vectoriales_hnsw
+    ON isft189.documentos_vectoriales
+    USING hnsw (embedding vector_cosine_ops)
+    WITH (m = 16, ef_construction = 64);</pre>
+            <ul>
+              <li><strong style="color:#fff;">m = 16</strong>: conexiones por nodo en cada capa.</li>
+              <li><strong style="color:#fff;">ef_construction = 64</strong>: ancho de búsqueda al construir.</li>
+              <li><strong style="color:#fff;">vector_cosine_ops</strong>: ordena por 1 − coseno.</li>
+            </ul>
+          </div>
+          <div class="expo-card">
+            <div class="expo-code-label">La prueba: Q5 fuerza el índice</div>
+            <pre class="expo-code" data-sql>SET enable_seqscan = OFF;
+
+EXPLAIN
+SELECT dv.id
+FROM isft189.documentos_vectoriales dv
+ORDER BY dv.embedding &lt;=&gt; $1
+LIMIT 5;
+
+-- Index Scan: idx_vectoriales_hnsw
+-- (cost=0.00..42.18 rows=5)</pre>
+            <p>Sin el índice, el plan sería un <code>Seq Scan</code> sobre toda la tabla.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 8: STORED PROCEDURES ---------- -->
+      <div class="expo-slide" data-kicker="Stored procedures">
+        <h2 class="expo-title">Procedures: <span class="accent">la lógica de negocio dentro de la BD</span></h2>
+        <p class="expo-lead tight">
+          Correlatividades y cierre de actas no dependen de la aplicación: la regla vive en el motor, junto al dato.
+        </p>
+        <div class="expo-grid code">
+          <div class="expo-card">
+            <div class="expo-code-label">FUNCTION · valida correlatividad y da de alta</div>
+            <pre class="expo-code" data-sql>CREATE OR REPLACE FUNCTION instituto.registrar_inscripcion_cursada(
+    p_alumno_id BIGINT, p_materia_id BIGINT, p_ciclo_id BIGINT
+) RETURNS BIGINT LANGUAGE plpgsql AS $$
+DECLARE v_faltan TEXT; v_id BIGINT;
+BEGIN
+    -- Correlatividades PARA_CURSAR todavía no cumplidas
+    SELECT string_agg(m.nombre, ' · ') INTO v_faltan
+      FROM instituto.correlatividad c
+      JOIN instituto.materia m ON m.id = c.materia_correlativa_id
+     WHERE c.materia_id = p_materia_id AND c.tipo = 'PARA_CURSAR'
+       AND NOT EXISTS (
+           SELECT 1 FROM instituto.inscripcion_cursada ic
+            WHERE ic.alumno_id = p_alumno_id
+              AND ic.materia_id = c.materia_correlativa_id
+              AND ic.condicion IN ('REGULAR', 'PROMOCIONADO'));
+    IF v_faltan IS NOT NULL THEN
+        RAISE EXCEPTION 'Correlatividad pendiente: %', v_faltan
+              USING ERRCODE = '23514';
+    END IF;
+    INSERT INTO instituto.inscripcion_cursada (alumno_id, materia_id, ciclo_lectivo_id, condicion)
+    VALUES (p_alumno_id, p_materia_id, p_ciclo_id, 'CURSANDO') RETURNING id INTO v_id;
+    RETURN v_id;
+END $$;</pre>
+          </div>
+          <div class="expo-card">
+            <div class="expo-code-label">Uso y segunda pieza</div>
+            <pre class="expo-code" data-sql>-- La función devuelve el id generado
+SELECT instituto.registrar_inscripcion_cursada(1001, 13, 2);
+
+-- El procedure sí se invoca con CALL y puede
+-- controlar la transacción
+CALL instituto.cerrar_acta_examen(1, 501);</pre>
+            <div class="expo-code-label" style="margin-top:16px;">Por qué dentro de la BD</div>
+            <ul>
+              <li><strong style="color:#fff;">Atomicidad</strong>: validar y guardar ocurre en una sola transacción.</li>
+              <li><strong style="color:#fff;">Una sola verdad</strong>: la regla no se reimplementa en cada cliente.</li>
+              <li><strong style="color:#fff;">Errores controlados</strong>: <code>RAISE EXCEPTION ... USING ERRCODE</code> vuelve al llamador como un error de integridad.</li>
+              <li><strong style="color:#fff;">FUNCTION vs PROCEDURE</strong>: la primera se usa en <code>SELECT</code> y devuelve un valor; la segunda con <code>CALL</code> y puede abrir y cerrar transacciones.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 9: TRIGGERS ---------- -->
+      <div class="expo-slide" data-kicker="Triggers">
+        <h2 class="expo-title">Triggers: <span class="accent">reglas que se aplican solas</span></h2>
+        <p class="expo-lead tight">
+          Se disparan ante un <code>INSERT</code>, <code>UPDATE</code> o <code>DELETE</code>:
+          la base se defiende aunque nadie pase por la API.
+        </p>
+        <div class="expo-grid code">
+          <div class="expo-card">
+            <div class="expo-code-label">Ejemplo completo · auditoría inmutable</div>
+            <pre class="expo-code" data-sql>CREATE OR REPLACE FUNCTION instituto.proteger_acta_cerrada()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+    IF OLD.estado = 'CERRADA' AND NEW.estado = 'CERRADA' THEN
+        RAISE EXCEPTION 'El acta nº % está cerrada: es inmutable', OLD.numero
+              USING ERRCODE = '23514';
+    END IF;
+    RETURN NEW;
+END $$;
+
+CREATE TRIGGER trg_acta_cerrada_inmutable
+    BEFORE UPDATE ON instituto.acta_examen
+    FOR EACH ROW EXECUTE FUNCTION instituto.proteger_acta_cerrada();</pre>
+            <p>
+              <code>BEFORE</code> decide antes de escribir · <code>OLD</code> y <code>NEW</code> son las filas
+              antes y después del cambio · <code>RETURN NEW</code> permite la operación.
+            </p>
+          </div>
+          <div class="expo-card">
+            <div class="expo-code-label">Los tres disparadores del esquema</div>
+            <ul>
+              <li>
+                <strong style="color:#fff;">trg_asistencia_no_futura</strong> —
+                <code>BEFORE INSERT ON asistencia</code>. Rechaza presentismo con
+                <code>fecha_clase &gt; CURRENT_DATE</code>.
+              </li>
+              <li>
+                <strong style="color:#fff;">trg_acta_estampar_cierre</strong> —
+                <code>BEFORE UPDATE ON acta_examen</code>. Cuando el estado pasa a <code>CERRADA</code>,
+                completa <code>fecha_cierre = now()</code> y así se cumple el CHECK
+                <code>ck_acta_examen_cierre_coherente</code>.
+              </li>
+              <li>
+                <strong style="color:#fff;">trg_acta_cerrada_inmutable</strong> —
+                <code>BEFORE UPDATE ON acta_examen</code>. Bloquea cualquier modificación
+                posterior al cierre formal.
+              </li>
+            </ul>
+            <div class="expo-code-label" style="margin-top:16px;">Se componen entre sí</div>
+            <pre class="expo-code" data-sql>-- 1) el procedure cambia el estado a CERRADA
+-- 2) el trigger de cierre estampa la fecha
+-- 3) desde ese momento, cualquier UPDATE falla</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 10: BASE VECTORIAL ---------- -->
+      <div class="expo-slide" data-kicker="Base vectorial">
+        <h2 class="expo-title">La base vectorial: <span class="accent-green">cómo responde una pregunta</span></h2>
+        <p class="expo-lead tight">
+          El mismo motor de PostgreSQL sostiene el pipeline completo: no hay infraestructura vectorial aparte.
+        </p>
+        <div class="expo-flow">
+          <div class="step"><b>01 · Ingesta</b><span>chunking 512 tokens<br>overlap 50<br><code>documentos_metadata</code></span></div>
+          <div class="arrow">→</div>
+          <div class="step"><b>02 · Embedding</b><span>MiniLM-L12-v2<br>texto → ℝ³⁸⁴<br>1.5 KB por fragmento</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><b>03 · Indexación</b><span><code>vector(384)</code><br>HNSW coseno<br>GIN sobre JSONB</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><b>04 · Recuperación</b><span>top-k vecinos<br>operador <code>&lt;=&gt;</code><br>sin escaneo secuencial</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><b>05 · Generación</b><span>fragmentos + pregunta<br>al LLM<br><code>historial_consultas</code></span></div>
+        </div>
+        <div class="expo-section-label">Por qué es semántico y no literal</div>
+        <div class="expo-grid c4">
+          <div class="expo-card">
+            <h4><span class="expo-num">ℝ</span> El embedding</h4>
+            <p>
+              Cada fragmento se convierte en un punto de 384 números. «Correlatividad», «requisito»
+              y «prerrequisito» caen <strong style="color:#fff;">cerca</strong> en ese espacio.
+            </p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="expo-num green">∠</span> La distancia</h4>
+            <p>
+              <code>a &lt;=&gt; b</code> devuelve 1 − coseno: 0 = mismo significado, 2 = opuesto.
+              Solo compara dirección, no magnitud.
+            </p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="expo-num amber">k</span> El top-k</h4>
+            <p>
+              Se recuperan los <code>k</code> vecinos más cercanos y entran como contexto del modelo.
+              El <strong style="color:#fff;">umbral de corte</strong> evita arrastrar ruido.
+            </p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="expo-num purple">≠</span> Por qué no LIKE</h4>
+            <p>
+              <code>LIKE '%requisito%'</code> solo encuentra esa palabra exacta. Un alumno que escribe
+              «qué necesito para cursar» no obtiene nada.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 11: CONCLUSIONES ---------- -->
+      <div class="expo-slide" data-kicker="Conclusiones">
+        <h2 class="expo-title">Conclusiones <span class="accent">&amp; aprendizajes</span></h2>
+        <p class="expo-lead tight">Lo que queda de este proyecto.</p>
+        <div class="expo-grid c2">
+          <div class="expo-card">
+            <h4><span class="expo-num green">✓</span> Lo que funciona</h4>
+            <ul>
+              <li>La integridad la impone la base: 30 FK, 12 ENUM y CHECKs de reglas de negocio reales.</li>
+              <li>La normalización llega a 3FN y el modelo refleja las dependencias sin redundancia.</li>
+              <li>Las consultas cubren desde un INNER JOIN hasta división relacional y funciones de ventana.</li>
+              <li>El esquema relacional y el vectorial conviven con un único puente controlado.</li>
+            </ul>
+          </div>
+          <div class="expo-card">
+            <h4><span class="expo-num amber">→</span> Qué haríamos mejor</h4>
+            <ul>
+              <li>Vistas materializadas para los informes pesados (analítico del alumno, promedios por carrera).</li>
+              <li>Particionamiento de <code>asistencia</code> e <code>historial_consultas</code> por año.</li>
+              <li>Tests automatizados de integridad y replanificación de índices con <code>EXPLAIN ANALYZE</code>.</li>
+              <li>Umbral de similitud configurable por tipo de documento en la recuperación RAG.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="expo-flow" style="margin-top:16px;">
+          <div class="step" style="border-color:rgba(59,130,246,.4);">
+            <b style="color:#60a5fa;">Preguntas</b>
+            <span>Modo exploración: Dashboard, Diccionario con el mapa ER, Arquitectura RAG y Consultas Q1–Q8 con la matriz de integridad.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- NAVEGACIÓN DEL RECORRIDO ---------- -->
+      <div class="expo-nav">
+        <button class="expo-nav-btn" id="expoPrev" onclick="expoPrev()">
+          <i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Anterior
+        </button>
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+          <span class="expo-hint"><kbd>←</kbd> <kbd>→</kbd> para navegar</span>
+          <span class="expo-counter" id="expoCounter"><b>01</b> / 11</span>
+        </div>
+        <button class="expo-nav-btn primary" id="expoNext" onclick="expoNext()">
+          Siguiente <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
        VISTA 1: DASHBOARD GENERAL
        ========================================================================= -->
-  <section id="view-dashboard" class="view-section active">
+  <section id="view-dashboard" class="view-section">
+    <div class="view-head">
+      <h2>Dashboard <span class="accent">General</span></h2>
+      <p>
+        Resumen ejecutivo del modelo: métricas globales, comparativa de los dos esquemas
+        y agrupación de las 23 tablas por módulo funcional.
+      </p>
+    </div>
+
     <!-- Tarjetas de Métricas Globales (KPIs) -->
     <div class="stats-grid">
       <div class="stat-card">
@@ -1770,9 +3013,9 @@ pre.sql-code {
           </div>
           <span class="badge-tag">Rendimiento</span>
         </div>
-        <div class="stat-value">28</div>
+        <div class="stat-value">39</div>
         <div class="stat-label">Índices de Búsqueda</div>
-        <div class="stat-sub">B-Tree + HNSW Cosine + GIN JSONB</div>
+        <div class="stat-sub">37 B-Tree + 1 HNSW Cosine + 1 GIN JSONB</div>
       </div>
       
       <div class="stat-card">
@@ -1959,6 +3202,14 @@ pre.sql-code {
        VISTA 2: DICCIONARIO DE DATOS
        ========================================================================= -->
   <section id="view-dictionary" class="view-section">
+    <div class="view-head">
+      <h2>Diccionario <span class="accent">de Datos</span></h2>
+      <p>
+        Ficha técnica de cada tabla: columnas, tipos, claves, restricciones e índices.
+        Tres vistas — tarjetas, tabla compacta o mapa Entidad-Relación por clusters.
+      </p>
+    </div>
+
     <!-- Toolbar de Búsqueda y Filtros -->
     <div class="dictionary-toolbar">
       <div class="search-box">
@@ -1992,6 +3243,9 @@ pre.sql-code {
         <button class="toggle-btn" id="btnViewTable" title="Vista tabular compacta" onclick="setViewMode('table')">
           <i data-lucide="list" style="width:16px;height:16px;"></i>
         </button>
+        <button class="toggle-btn" id="btnViewEr" title="Mapa Entidad-Relación" onclick="setViewMode('er')">
+          <i data-lucide="git-fork" style="width:16px;height:16px;"></i>
+        </button>
       </div>
     </div>
 
@@ -2020,10 +3274,25 @@ pre.sql-code {
         </tbody>
       </table>
     </div>
+
+    <!-- Mapa Entidad-Relación: 7 clusters funcionales generados desde TABLES_DATA -->
+    <div id="erMapContainer" style="display:none;">
+      <div class="er-toolbar">
+        <div class="er-legend">
+          <span class="lg pk"></span> clave primaria
+          <span class="lg fk"></span> FK → tabla destino
+        </div>
+        <div class="er-modes">
+          <button class="val-view-toggle-btn active" id="btnErCompact" onclick="setErMode('compact')">Resumen</button>
+          <button class="val-view-toggle-btn" id="btnErCols" onclick="setErMode('columns')">Columnas</button>
+        </div>
+      </div>
+      <div class="er-grid" id="expoErMap"></div>
+    </div>
   </section>
 
   <!-- =========================================================================
-       VISTA 3: DIAGRAMAS ER & ARQUITECTURA RAG
+       VISTA 3: ARQUITECTURA RAG & MOTOR VECTORIAL
        ========================================================================= -->
   <section id="view-rag" class="view-section">
     <!-- Header / Contexto RAG -->
@@ -2191,12 +3460,71 @@ pre.sql-code {
   </section>
 
   <section id="view-validation" class="view-section">
-    <div class="queries-layout">
-      <!-- Barra lateral de Consultas (Q1 - Q5) -->
-      <div class="queries-sidebar" id="queriesSidebar"></div>
+    <div class="view-head">
+      <h2>Consultas SQL <span class="accent">&amp; Álgebra</span></h2>
+      <p>
+        Ocho consultas de verificación ordenadas por complejidad —desde un INNER JOIN hasta
+        división relacional y funciones de ventana— más la matriz completa de integridad referencial.
+      </p>
+    </div>
 
-      <!-- Panel de Detalle de la Consulta Activa -->
-      <div class="query-detail-pane" id="queryDetailPane"></div>
+    <!-- Sub-navegación: Consultas SQL / Matriz de Integridad Referencial -->
+    <div class="val-subnav">
+      <button class="val-view-toggle-btn active" id="btnValQueries" onclick="switchValidationTab('queries')">
+        <i data-lucide="terminal" style="width:15px;height:15px;"></i>
+        Consultas SQL <span style="font-family:var(--font-mono);font-size:11px;opacity:.75;">Q1-Q8</span>
+      </button>
+      <button class="val-view-toggle-btn" id="btnValFk" onclick="switchValidationTab('fk')">
+        <i data-lucide="git-branch" style="width:15px;height:15px;"></i>
+        Matriz de Integridad <span style="font-family:var(--font-mono);font-size:11px;opacity:.75;">30 FK</span>
+      </button>
+    </div>
+
+    <!-- Sub-vista A: Matriz de Consultas -->
+    <div id="valQueriesView">
+      <div class="queries-layout">
+        <!-- Barra lateral de Consultas (Q1 - Q8) -->
+        <div class="queries-sidebar" id="queriesSidebar"></div>
+
+        <!-- Panel de Detalle de la Consulta Activa -->
+        <div class="query-detail-pane" id="queryDetailPane"></div>
+      </div>
+    </div>
+
+    <!-- Sub-vista B: Matriz de Claves Foráneas -->
+    <div id="valFkView" style="display:none;">
+      <div class="dictionary-toolbar" style="margin-bottom:16px;">
+        <div class="search-box">
+          <i data-lucide="search" class="search-icon" style="width:16px;height:16px;"></i>
+          <input type="text" id="fkSearchInput" class="search-input"
+                 placeholder="Buscar por tabla origen, destino, columna o regla..."
+                 oninput="renderForeignKeyMatrix()">
+        </div>
+        <div class="filter-group">
+          <button class="filter-pill active" id="fkFilterAll" onclick="filterFk('ALL')">Todas (30)</button>
+          <button class="filter-pill" id="fkFilterRestrict" onclick="filterFk('RESTRICT')">RESTRICT</button>
+          <button class="filter-pill" id="fkFilterCascade" onclick="filterFk('CASCADE')">CASCADE</button>
+          <button class="filter-pill" id="fkFilterSetNull" onclick="filterFk('SET NULL')">SET NULL</button>
+          <button class="filter-pill" id="fkFilterCross" onclick="filterFk('CROSS')">Cross-schema</button>
+        </div>
+      </div>
+      <div class="results-counter" id="fkCounter">Mostrando 30 de 30 relaciones</div>
+      <div class="fk-table-wrap">
+        <table class="fk-table">
+          <thead>
+            <tr>
+              <th>Tabla origen</th>
+              <th>Columna</th>
+              <th></th>
+              <th>Tabla destino</th>
+              <th>ON DELETE</th>
+              <th>ON UPDATE</th>
+              <th>Regla de negocio</th>
+            </tr>
+          </thead>
+          <tbody id="fkTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -2577,7 +3905,7 @@ SELECT id, fecha, nivel, origen, mensaje, detalle
 <script>
 // Base de datos inyectada
 const TABLES_DATA = [{"id": "instituto.usuario", "name": "usuario", "schema": "instituto", "module": "PK-SEC", "moduleName": "Seguridad y Control de Acceso", "description": "Cuentas institucionales con credenciales hash (bcrypt), estado y rol RBAC para autenticación unificada en el sistema académico.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador único secuencial de la cuenta institucional."}, {"name": "nombre", "type": "VARCHAR(100)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Nombre y apellido completo del usuario registrado."}, {"name": "email", "type": "VARCHAR(150)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Correo electrónico corporativo (@isft189.edu.ar o @alumno...)."}, {"name": "password_hash", "type": "VARCHAR(255)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Hash criptográfico de la contraseña computado mediante bcrypt."}, {"name": "rol", "type": "instituto.rol_usuario", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Rol RBAC: ALUMNO, DOCENTE, PRECEPTOR o ADMINISTRADOR."}, {"name": "fecha_alta", "type": "TIMESTAMPTZ", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "now()", "description": "Marca temporal de creación y activación de la cuenta."}, {"name": "activo", "type": "BOOLEAN", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "TRUE", "description": "Flag de habilitación lógica para bloqueo preventivo de accesos."}], "constraints": [{"name": "pk_usuario", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "uq_usuario_email", "type": "UNIQUE", "definition": "UNIQUE (email)"}, {"name": "ck_usuario_nombre_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(nombre)) > 0)"}, {"name": "ck_usuario_email_formato", "type": "CHECK", "definition": "CHECK (email ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')"}], "indexes": [{"name": "idx_usuario_rol", "type": "B-Tree", "columns": "rol", "notes": "Optimiza filtrado por roles RBAC en autenticación y listados."}, {"name": "idx_usuario_activo", "type": "B-Tree", "columns": "activo", "notes": "Acelera búsquedas de cuentas activas en queries de login."}], "ddl": "CREATE TABLE instituto.usuario (\n    id            BIGSERIAL             PRIMARY KEY,\n    nombre        VARCHAR(100)          NOT NULL,\n    email         VARCHAR(150)          NOT NULL,\n    password_hash VARCHAR(255)          NOT NULL,\n    rol           instituto.rol_usuario NOT NULL,\n    fecha_alta    TIMESTAMPTZ           NOT NULL DEFAULT now(),\n    activo        BOOLEAN               NOT NULL DEFAULT TRUE,\n\n    CONSTRAINT uq_usuario_email UNIQUE (email),\n    CONSTRAINT ck_usuario_nombre_no_vacio CHECK (length(btrim(nombre)) > 0),\n    CONSTRAINT ck_usuario_email_formato CHECK (email ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')\n);\n\nCREATE INDEX idx_usuario_rol ON instituto.usuario (rol);\nCREATE INDEX idx_usuario_activo ON instituto.usuario (activo);"}, {"id": "instituto.aviso", "name": "aviso", "schema": "instituto", "module": "PK-SEC", "moduleName": "Seguridad y Control de Acceso", "description": "Comunicados y circulares oficiales emitidas por la administración para toda la comunidad o segmentadas por rol.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Clave primaria del comunicado institucional."}, {"name": "publicado_por_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.usuario.id", "defaultValue": "", "description": "Usuario emisor (generalmente administrador o directivo)."}, {"name": "titulo", "type": "VARCHAR(200)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Encabezado y asunto del aviso institucional."}, {"name": "cuerpo", "type": "TEXT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Contenido completo de la comunicación o resolución oficial."}, {"name": "fecha_publicacion", "type": "TIMESTAMPTZ", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "now()", "description": "Fecha y hora exacta de emisión para ordenamiento cronológico."}, {"name": "dirigido_a", "type": "instituto.rol_usuario", "nullable": true, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "NULL", "description": "Segmentación por rol. NULL representa difusión general a toda la institución."}], "constraints": [{"name": "pk_aviso", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_aviso_usuario", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (publicado_por_id) REFERENCES instituto.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "ck_aviso_titulo_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(titulo)) > 0)"}, {"name": "ck_aviso_cuerpo_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(cuerpo)) > 0)"}], "indexes": [{"name": "idx_aviso_fecha", "type": "B-Tree", "columns": "fecha_publicacion DESC", "notes": "Acelera la cartelera digital cronológica descendente."}, {"name": "idx_aviso_dirigido", "type": "B-Tree", "columns": "dirigido_a", "notes": "Filtra avisos pertinentes según el rol de la sesión iniciada."}], "ddl": "CREATE TABLE instituto.aviso (\n    id                 BIGSERIAL             PRIMARY KEY,\n    publicado_por_id   BIGINT                NOT NULL,\n    titulo             VARCHAR(200)          NOT NULL,\n    cuerpo             TEXT                  NOT NULL,\n    fecha_publicacion  TIMESTAMPTZ           NOT NULL DEFAULT now(),\n    dirigido_a         instituto.rol_usuario NULL,\n\n    CONSTRAINT fk_aviso_usuario FOREIGN KEY (publicado_por_id)\n        REFERENCES instituto.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT ck_aviso_titulo_no_vacio CHECK (length(btrim(titulo)) > 0),\n    CONSTRAINT ck_aviso_cuerpo_no_vacio CHECK (length(btrim(cuerpo)) > 0)\n);\n\nCREATE INDEX idx_aviso_fecha ON instituto.aviso (fecha_publicacion DESC);\nCREATE INDEX idx_aviso_dirigido ON instituto.aviso (dirigido_a);"}, {"id": "instituto.carrera", "name": "carrera", "schema": "instituto", "module": "PK-CUR", "moduleName": "Estructura Curricular", "description": "Ofertas académicas y tecnicaturas superiores oficiales impartidas en el ISFT 189.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador numérico único de la carrera."}, {"name": "nombre", "type": "VARCHAR(150)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Denominación oficial de la tecnicatura."}, {"name": "titulo_otorgado", "type": "VARCHAR(200)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Título habilitante otorgado por la Dirección General de Escuelas."}, {"name": "activa", "type": "BOOLEAN", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "TRUE", "description": "Estado de matriculación vigente de la oferta formativa."}], "constraints": [{"name": "pk_carrera", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "uq_carrera_nombre", "type": "UNIQUE", "definition": "UNIQUE (nombre)"}, {"name": "ck_carrera_nombre_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(nombre)) > 0)"}, {"name": "ck_carrera_titulo_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(titulo_otorgado)) > 0)"}], "indexes": [], "ddl": "CREATE TABLE instituto.carrera (\n    id              BIGSERIAL        PRIMARY KEY,\n    nombre          VARCHAR(150)     NOT NULL,\n    titulo_otorgado VARCHAR(200)     NOT NULL,\n    activa          BOOLEAN          NOT NULL DEFAULT TRUE,\n\n    CONSTRAINT uq_carrera_nombre UNIQUE (nombre),\n    CONSTRAINT ck_carrera_nombre_no_vacio CHECK (length(btrim(nombre)) > 0),\n    CONSTRAINT ck_carrera_titulo_no_vacio CHECK (length(btrim(titulo_otorgado)) > 0)\n);"}, {"id": "instituto.plan_estudio", "name": "plan_estudio", "schema": "instituto", "module": "PK-CUR", "moduleName": "Estructura Curricular", "description": "Planes curriculares de una carrera asociados a resoluciones ministeriales y cohortes de validez.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador único de la resolución curricular."}, {"name": "carrera_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.carrera.id", "defaultValue": "", "description": "Carrera a la que pertenece la estructura de materias."}, {"name": "anio", "type": "INT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Año de aprobación ministerial del plan de estudio."}, {"name": "resolucion", "type": "VARCHAR(100)", "nullable": true, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "NULL", "description": "Número formal de resolución ministerial (ej. Res. 6175/03)."}, {"name": "vigente", "type": "BOOLEAN", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "TRUE", "description": "Indica si es el plan curricular abierto para nuevas inscripciones."}], "constraints": [{"name": "pk_plan_estudio", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_plan_estudio_carrera", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (carrera_id) REFERENCES instituto.carrera (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "uq_plan_estudio_carrera_anio", "type": "UNIQUE", "definition": "UNIQUE (carrera_id, anio)"}, {"name": "ck_plan_estudio_anio_valido", "type": "CHECK", "definition": "CHECK (anio BETWEEN 1990 AND 2100)"}], "indexes": [{"name": "idx_plan_estudio_carrera", "type": "B-Tree", "columns": "carrera_id", "notes": "Acelera navegación jerárquica de carrera a sus planes."}], "ddl": "CREATE TABLE instituto.plan_estudio (\n    id          BIGSERIAL    PRIMARY KEY,\n    carrera_id  BIGINT       NOT NULL,\n    anio        INT          NOT NULL,\n    resolucion  VARCHAR(100),\n    vigente     BOOLEAN      NOT NULL DEFAULT TRUE,\n\n    CONSTRAINT fk_plan_estudio_carrera FOREIGN KEY (carrera_id)\n        REFERENCES instituto.carrera (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT uq_plan_estudio_carrera_anio UNIQUE (carrera_id, anio),\n    CONSTRAINT ck_plan_estudio_anio_valido CHECK (anio BETWEEN 1990 AND 2100)\n);\n\nCREATE INDEX idx_plan_estudio_carrera ON instituto.plan_estudio (carrera_id);"}, {"id": "instituto.materia", "name": "materia", "schema": "instituto", "module": "PK-CUR", "moduleName": "Estructura Curricular", "description": "Unidades curriculares con asignación de año de cursada (1..5) y carga horaria semanal/anual.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador unívoco de la materia."}, {"name": "plan_estudio_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.plan_estudio.id", "defaultValue": "", "description": "Plan curricular al que pertenece la unidad formativa."}, {"name": "nombre", "type": "VARCHAR(150)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Nombre de la asignatura (ej. Base de Datos, Algoritmos)."}, {"name": "anio_en_plan", "type": "INT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Año de la carrera en el que se cursa (1 a 5)."}, {"name": "carga_horaria", "type": "INT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Total de horas cátedra reglamentarias."}], "constraints": [{"name": "pk_materia", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_materia_plan", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (plan_estudio_id) REFERENCES instituto.plan_estudio (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "uq_materia_plan_nombre", "type": "UNIQUE", "definition": "UNIQUE (plan_estudio_id, nombre)"}, {"name": "ck_materia_nombre_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(nombre)) > 0)"}, {"name": "ck_materia_anio_en_plan", "type": "CHECK", "definition": "CHECK (anio_en_plan BETWEEN 1 AND 5)"}, {"name": "ck_materia_carga_horaria", "type": "CHECK", "definition": "CHECK (carga_horaria > 0)"}], "indexes": [{"name": "idx_materia_plan", "type": "B-Tree", "columns": "plan_estudio_id", "notes": "Permite listar materias de un plan rápidamente."}, {"name": "idx_materia_anio", "type": "B-Tree", "columns": "anio_en_plan", "notes": "Filtra materias por año formativo (1°, 2°, 3°)."}], "ddl": "CREATE TABLE instituto.materia (\n    id              BIGSERIAL    PRIMARY KEY,\n    plan_estudio_id BIGINT       NOT NULL,\n    nombre          VARCHAR(150) NOT NULL,\n    anio_en_plan    INT          NOT NULL,\n    carga_horaria   INT          NOT NULL,\n\n    CONSTRAINT fk_materia_plan FOREIGN KEY (plan_estudio_id)\n        REFERENCES instituto.plan_estudio (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT uq_materia_plan_nombre UNIQUE (plan_estudio_id, nombre),\n    CONSTRAINT ck_materia_nombre_no_vacio CHECK (length(btrim(nombre)) > 0),\n    CONSTRAINT ck_materia_anio_en_plan CHECK (anio_en_plan BETWEEN 1 AND 5),\n    CONSTRAINT ck_materia_carga_horaria CHECK (carga_horaria > 0)\n);\n\nCREATE INDEX idx_materia_plan ON instituto.materia (plan_estudio_id);\nCREATE INDEX idx_materia_anio ON instituto.materia (anio_en_plan);"}, {"id": "instituto.correlatividad", "name": "correlatividad", "schema": "instituto", "module": "PK-CUR", "moduleName": "Estructura Curricular", "description": "Régimen de prerrequisitos correlativos entre materias para cursar o rendir examen final.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador de la regla correlativa."}, {"name": "materia_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.materia.id", "defaultValue": "", "description": "Materia dependiente que exige el requisito."}, {"name": "materia_correlativa_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.materia.id", "defaultValue": "", "description": "Materia que actúa como requisito previo."}, {"name": "tipo", "type": "instituto.tipo_correlatividad", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Tipo de exigencia: PARA_CURSAR o PARA_RENDIR."}], "constraints": [{"name": "pk_correlatividad", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_correlatividad_materia", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (materia_id) REFERENCES instituto.materia (id) ON DELETE CASCADE ON UPDATE CASCADE"}, {"name": "fk_correlatividad_requisito", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (materia_correlativa_id) REFERENCES instituto.materia (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "uq_correlatividad_tipo", "type": "UNIQUE", "definition": "UNIQUE (materia_id, materia_correlativa_id, tipo)"}, {"name": "ck_correlatividad_no_reflexiva", "type": "CHECK", "definition": "CHECK (materia_id <> materia_correlativa_id)"}], "indexes": [{"name": "idx_correlatividad_materia", "type": "B-Tree", "columns": "materia_id", "notes": "Acelera verificación de requisitos de una materia."}, {"name": "idx_correlatividad_requisito", "type": "B-Tree", "columns": "materia_correlativa_id", "notes": "Permite resolver dependencias inversas."}], "ddl": "CREATE TABLE instituto.correlatividad (\n    id                     BIGSERIAL    PRIMARY KEY,\n    materia_id             BIGINT       NOT NULL,\n    materia_correlativa_id BIGINT       NOT NULL,\n    tipo                   instituto.tipo_correlatividad NOT NULL,\n\n    CONSTRAINT fk_correlatividad_materia FOREIGN KEY (materia_id)\n        REFERENCES instituto.materia (id) ON DELETE CASCADE ON UPDATE CASCADE,\n    CONSTRAINT fk_correlatividad_requisito FOREIGN KEY (materia_correlativa_id)\n        REFERENCES instituto.materia (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT uq_correlatividad_tipo UNIQUE (materia_id, materia_correlativa_id, tipo),\n    CONSTRAINT ck_correlatividad_no_reflexiva CHECK (materia_id <> materia_correlativa_id)\n);\n\nCREATE INDEX idx_correlatividad_materia ON instituto.correlatividad (materia_id);\nCREATE INDEX idx_correlatividad_requisito ON instituto.correlatividad (materia_correlativa_id);"}, {"id": "instituto.ciclo_lectivo", "name": "ciclo_lectivo", "schema": "instituto", "module": "PK-CUR", "moduleName": "Estructura Curricular", "description": "Períodos académicos anuales con control de estado (ABIERTO o CERRADO).", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador unívoco del ciclo lectivo."}, {"name": "anio", "type": "INT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Año calendario del ciclo académico (2000-2100)."}, {"name": "estado", "type": "instituto.estado_ciclo", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "'ABIERTO'", "description": "Estado operativo: ABIERTO o CERRADO."}], "constraints": [{"name": "pk_ciclo_lectivo", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "uq_ciclo_lectivo_anio", "type": "UNIQUE", "definition": "UNIQUE (anio)"}, {"name": "ck_ciclo_lectivo_anio_valido", "type": "CHECK", "definition": "CHECK (anio BETWEEN 2000 AND 2100)"}], "indexes": [], "ddl": "CREATE TABLE instituto.ciclo_lectivo (\n    id     BIGSERIAL             PRIMARY KEY,\n    anio   INT                   NOT NULL UNIQUE,\n    estado instituto.estado_ciclo NOT NULL DEFAULT 'ABIERTO',\n\n    CONSTRAINT ck_ciclo_lectivo_anio_valido CHECK (anio BETWEEN 2000 AND 2100)\n);"}, {"id": "instituto.periodo_inscripcion", "name": "periodo_inscripcion", "schema": "instituto", "module": "PK-CUR", "moduleName": "Estructura Curricular", "description": "Ventanas temporales oficiales para matriculación ordinaria a cursadas y mesas de examen.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador de la ventana de inscripción."}, {"name": "ciclo_lectivo_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.ciclo_lectivo.id", "defaultValue": "", "description": "Ciclo lectivo sobre el cual rige la ventana."}, {"name": "tipo", "type": "instituto.tipo_periodo", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Tipo de período: CURSADA o EXAMEN."}, {"name": "fecha_inicio", "type": "DATE", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Fecha inicial de habilitación del formulario."}, {"name": "fecha_fin", "type": "DATE", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Fecha límite de cierre ordinario."}], "constraints": [{"name": "pk_periodo_inscripcion", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_periodo_inscripcion_ciclo", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (ciclo_lectivo_id) REFERENCES instituto.ciclo_lectivo (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "ck_periodo_inscripcion_rango_fechas", "type": "CHECK", "definition": "CHECK (fecha_fin >= fecha_inicio)"}], "indexes": [{"name": "idx_periodo_inscripcion_ciclo", "type": "B-Tree", "columns": "ciclo_lectivo_id", "notes": "Filtra períodos por año académico vigente."}], "ddl": "CREATE TABLE instituto.periodo_inscripcion (\n    id               BIGSERIAL               PRIMARY KEY,\n    ciclo_lectivo_id BIGINT                  NOT NULL,\n    tipo             instituto.tipo_periodo  NOT NULL,\n    fecha_inicio     DATE                    NOT NULL,\n    fecha_fin        DATE                    NOT NULL,\n\n    CONSTRAINT fk_periodo_inscripcion_ciclo FOREIGN KEY (ciclo_lectivo_id)\n        REFERENCES instituto.ciclo_lectivo (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT ck_periodo_inscripcion_rango_fechas CHECK (fecha_fin >= fecha_inicio)\n);\n\nCREATE INDEX idx_periodo_inscripcion_ciclo ON instituto.periodo_inscripcion (ciclo_lectivo_id);"}, {"id": "instituto.alumno", "name": "alumno", "schema": "instituto", "module": "PK-ALU", "moduleName": "Alumnos y Legajos", "description": "Legajos de estudiantes, datos patronímicos, DNI único y vinculación con la cuenta de usuario.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador interno del alumno."}, {"name": "usuario_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.usuario.id", "defaultValue": "", "description": "Cuenta de autenticación vinculada 1:1."}, {"name": "legajo", "type": "INT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Número único oficial de legajo estudiantil."}, {"name": "nombre", "type": "VARCHAR(100)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Nombres del alumno."}, {"name": "apellido", "type": "VARCHAR(100)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Apellidos del alumno."}, {"name": "dni", "type": "VARCHAR(20)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Documento nacional de identidad único."}, {"name": "fecha_nacimiento", "type": "DATE", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Fecha de nacimiento para cómputo de edad y trámites."}, {"name": "email", "type": "VARCHAR(150)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Correo de contacto del estudiante."}, {"name": "telefono", "type": "VARCHAR(50)", "nullable": true, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "NULL", "description": "Teléfono particular o móvil."}, {"name": "estado", "type": "instituto.estado_alumno", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "'ACTIVO'", "description": "Condición institucional: ACTIVO o BAJA."}], "constraints": [{"name": "pk_alumno", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_alumno_usuario", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (usuario_id) REFERENCES instituto.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "uq_alumno_usuario_id", "type": "UNIQUE", "definition": "UNIQUE (usuario_id)"}, {"name": "uq_alumno_legajo", "type": "UNIQUE", "definition": "UNIQUE (legajo)"}, {"name": "uq_alumno_dni", "type": "UNIQUE", "definition": "UNIQUE (dni)"}, {"name": "ck_alumno_nombre_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(nombre)) > 0)"}, {"name": "ck_alumno_apellido_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(apellido)) > 0)"}, {"name": "ck_alumno_dni_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(dni)) > 0)"}, {"name": "ck_alumno_email_formato", "type": "CHECK", "definition": "CHECK (email ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')"}], "indexes": [{"name": "idx_alumno_apellido_nombre", "type": "B-Tree", "columns": "apellido, nombre", "notes": "Ordenamiento rápido alfabético para padrones y actas."}, {"name": "idx_alumno_estado", "type": "B-Tree", "columns": "estado", "notes": "Filtro rápido de alumnos activos en inscripciones."}], "ddl": "CREATE TABLE instituto.alumno (\n    id               BIGSERIAL               PRIMARY KEY,\n    usuario_id       BIGINT                  NOT NULL UNIQUE,\n    legajo           INT                     NOT NULL UNIQUE,\n    nombre           VARCHAR(100)            NOT NULL,\n    apellido         VARCHAR(100)            NOT NULL,\n    dni              VARCHAR(20)             NOT NULL UNIQUE,\n    fecha_nacimiento DATE                    NOT NULL,\n    email            VARCHAR(150)            NOT NULL,\n    telefono         VARCHAR(50),\n    estado           instituto.estado_alumno NOT NULL DEFAULT 'ACTIVO',\n\n    CONSTRAINT fk_alumno_usuario FOREIGN KEY (usuario_id)\n        REFERENCES instituto.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT ck_alumno_nombre_no_vacio CHECK (length(btrim(nombre)) > 0),\n    CONSTRAINT ck_alumno_apellido_no_vacio CHECK (length(btrim(apellido)) > 0),\n    CONSTRAINT ck_alumno_dni_no_vacio CHECK (length(btrim(dni)) > 0),\n    CONSTRAINT ck_alumno_email_formato CHECK (email ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')\n);\n\nCREATE INDEX idx_alumno_apellido_nombre ON instituto.alumno (apellido, nombre);\nCREATE INDEX idx_alumno_estado ON instituto.alumno (estado);"}, {"id": "instituto.inscripcion_carrera", "name": "inscripcion_carrera", "schema": "instituto", "module": "PK-ALU", "moduleName": "Alumnos y Legajos", "description": "Matriculación formal de un alumno en una tecnicatura superior.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador de la matrícula a carrera."}, {"name": "alumno_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.alumno.id", "defaultValue": "", "description": "Alumno matriculado en la institución."}, {"name": "carrera_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.carrera.id", "defaultValue": "", "description": "Carrera técnica elegida."}, {"name": "fecha_inscripcion", "type": "DATE", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "CURRENT_DATE", "description": "Fecha del acto administrativo de matrícula."}, {"name": "estado", "type": "instituto.estado_inscripcion_carrera", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "'ACTIVA'", "description": "Estado de la matrícula: ACTIVA o BAJA."}], "constraints": [{"name": "pk_inscripcion_carrera", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_inscripcion_carrera_alumno", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (alumno_id) REFERENCES instituto.alumno (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "fk_inscripcion_carrera_carrera", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (carrera_id) REFERENCES instituto.carrera (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "uq_inscripcion_carrera_alumno_carrera", "type": "UNIQUE", "definition": "UNIQUE (alumno_id, carrera_id)"}], "indexes": [{"name": "idx_inscripcion_carrera_alumno", "type": "B-Tree", "columns": "alumno_id", "notes": "Recupera carreras cursadas por un alumno."}, {"name": "idx_inscripcion_carrera_carrera", "type": "B-Tree", "columns": "carrera_id", "notes": "Permite obtener la matrícula activa por carrera."}], "ddl": "CREATE TABLE instituto.inscripcion_carrera (\n    id                BIGSERIAL                            PRIMARY KEY,\n    alumno_id         BIGINT                               NOT NULL,\n    carrera_id        BIGINT                               NOT NULL,\n    fecha_inscripcion DATE                                 NOT NULL DEFAULT CURRENT_DATE,\n    estado            instituto.estado_inscripcion_carrera NOT NULL DEFAULT 'ACTIVA',\n\n    CONSTRAINT fk_inscripcion_carrera_alumno FOREIGN KEY (alumno_id)\n        REFERENCES instituto.alumno (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT fk_inscripcion_carrera_carrera FOREIGN KEY (carrera_id)\n        REFERENCES instituto.carrera (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT uq_inscripcion_carrera_alumno_carrera UNIQUE (alumno_id, carrera_id)\n);\n\nCREATE INDEX idx_inscripcion_carrera_alumno ON instituto.inscripcion_carrera (alumno_id);\nCREATE INDEX idx_inscripcion_carrera_carrera ON instituto.inscripcion_carrera (carrera_id);"}, {"id": "instituto.docente", "name": "docente", "schema": "instituto", "module": "PK-DOC", "moduleName": "Planta Docente", "description": "Legajos de profesores, número de CUIL oficial y vinculación con la cuenta institucional de usuario.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador único del profesor."}, {"name": "usuario_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.usuario.id", "defaultValue": "", "description": "Cuenta de acceso RBAC vinculada 1:1."}, {"name": "legajo", "type": "INT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Número de legajo docente institucional."}, {"name": "nombre", "type": "VARCHAR(150)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Nombre completo del docente."}, {"name": "cuil", "type": "VARCHAR(20)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Código Único de Identificación Laboral tributario."}, {"name": "email", "type": "VARCHAR(150)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Correo institucional del docente."}, {"name": "activo", "type": "BOOLEAN", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "TRUE", "description": "Estado de actividad en planta funcional."}], "constraints": [{"name": "pk_docente", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_docente_usuario", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (usuario_id) REFERENCES instituto.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "uq_docente_usuario_id", "type": "UNIQUE", "definition": "UNIQUE (usuario_id)"}, {"name": "uq_docente_legajo", "type": "UNIQUE", "definition": "UNIQUE (legajo)"}, {"name": "uq_docente_cuil", "type": "UNIQUE", "definition": "UNIQUE (cuil)"}, {"name": "ck_docente_nombre_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(nombre)) > 0)"}, {"name": "ck_docente_cuil_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(cuil)) > 0)"}, {"name": "ck_docente_email_formato", "type": "CHECK", "definition": "CHECK (email ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')"}], "indexes": [{"name": "idx_docente_nombre", "type": "B-Tree", "columns": "nombre", "notes": "Búsqueda rápida por nombre de docente en asignaciones."}], "ddl": "CREATE TABLE instituto.docente (\n    id         BIGSERIAL    PRIMARY KEY,\n    usuario_id BIGINT       NOT NULL UNIQUE,\n    legajo     INT          NOT NULL UNIQUE,\n    nombre     VARCHAR(150) NOT NULL,\n    cuil       VARCHAR(20)  NOT NULL UNIQUE,\n    email      VARCHAR(150) NOT NULL,\n    activo     BOOLEAN      NOT NULL DEFAULT TRUE,\n\n    CONSTRAINT fk_docente_usuario FOREIGN KEY (usuario_id)\n        REFERENCES instituto.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT ck_docente_nombre_no_vacio CHECK (length(btrim(nombre)) > 0),\n    CONSTRAINT ck_docente_cuil_no_vacio CHECK (length(btrim(cuil)) > 0),\n    CONSTRAINT ck_docente_email_formato CHECK (email ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')\n);\n\nCREATE INDEX idx_docente_nombre ON instituto.docente (nombre);"}, {"id": "instituto.asignacion_materia", "name": "asignacion_materia", "schema": "instituto", "module": "PK-DOC", "moduleName": "Planta Docente", "description": "Designación formal de cátedras a docentes titulares u observadores por ciclo lectivo.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador de la designación académica."}, {"name": "docente_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.docente.id", "defaultValue": "", "description": "Docente a quien se le asigna la cátedra."}, {"name": "materia_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.materia.id", "defaultValue": "", "description": "Materia curricular asignada."}, {"name": "ciclo_lectivo_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.ciclo_lectivo.id", "defaultValue": "", "description": "Ciclo lectivo del ciclo lectivo correspondiente."}, {"name": "cargo", "type": "instituto.cargo_docente", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "'TITULAR'", "description": "Cargo: TITULAR u OBSERVADOR."}], "constraints": [{"name": "pk_asignacion_materia", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_asignacion_materia_docente", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (docente_id) REFERENCES instituto.docente (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "fk_asignacion_materia_materia", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (materia_id) REFERENCES instituto.materia (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "fk_asignacion_materia_ciclo", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (ciclo_lectivo_id) REFERENCES instituto.ciclo_lectivo (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "uq_asignacion_materia_docente_materia_ciclo_cargo", "type": "UNIQUE", "definition": "UNIQUE (docente_id, materia_id, ciclo_lectivo_id, cargo)"}], "indexes": [{"name": "idx_asignacion_materia_docente", "type": "B-Tree", "columns": "docente_id", "notes": "Permite consultar nóminas de cátedras del docente."}, {"name": "idx_asignacion_materia_materia_ciclo", "type": "B-Tree", "columns": "materia_id, ciclo_lectivo_id", "notes": "Resuelve docentes a cargo de una materia en un ciclo."}], "ddl": "CREATE TABLE instituto.asignacion_materia (\n    id               BIGSERIAL                PRIMARY KEY,\n    docente_id       BIGINT                   NOT NULL,\n    materia_id       BIGINT                   NOT NULL,\n    ciclo_lectivo_id BIGINT                   NOT NULL,\n    cargo            instituto.cargo_docente  NOT NULL DEFAULT 'TITULAR',\n\n    CONSTRAINT fk_asignacion_materia_docente FOREIGN KEY (docente_id)\n        REFERENCES instituto.docente (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT fk_asignacion_materia_materia FOREIGN KEY (materia_id)\n        REFERENCES instituto.materia (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT fk_asignacion_materia_ciclo FOREIGN KEY (ciclo_lectivo_id)\n        REFERENCES instituto.ciclo_lectivo (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT uq_asignacion_materia_docente_materia_ciclo_cargo\n        UNIQUE (docente_id, materia_id, ciclo_lectivo_id, cargo)\n);\n\nCREATE INDEX idx_asignacion_materia_docente ON instituto.asignacion_materia (docente_id);\nCREATE INDEX idx_asignacion_materia_materia_ciclo ON instituto.asignacion_materia (materia_id, ciclo_lectivo_id);"}, {"id": "instituto.inscripcion_cursada", "name": "inscripcion_cursada", "schema": "instituto", "module": "PK-CURS", "moduleName": "Cursadas y Asistencias", "description": "Registro de cursado regular en aula, seguimiento de condición final y flags de matriculación.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador de la cursada del alumno."}, {"name": "materia_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.materia.id", "defaultValue": "", "description": "Materia curricular cursada."}, {"name": "alumno_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.alumno.id", "defaultValue": "", "description": "Estudiante matriculado en la cursada."}, {"name": "ciclo_lectivo_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.ciclo_lectivo.id", "defaultValue": "", "description": "Ciclo lectivo en el cual se cursa."}, {"name": "fecha", "type": "DATE", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "CURRENT_DATE", "description": "Fecha del alta de inscripción."}, {"name": "condicion", "type": "instituto.condicion_cursada", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "'CURSANDO'", "description": "Condición académica: CURSANDO, REGULAR, PROMOCIONADO o LIBRE."}, {"name": "fuera_de_termino", "type": "BOOLEAN", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "FALSE", "description": "Flag de inscripción extemporánea autorizada por preceptoría."}], "constraints": [{"name": "pk_inscripcion_cursada", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_inscripcion_cursada_materia", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (materia_id) REFERENCES instituto.materia (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "fk_inscripcion_cursada_alumno", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (alumno_id) REFERENCES instituto.alumno (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "fk_inscripcion_cursada_ciclo", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (ciclo_lectivo_id) REFERENCES instituto.ciclo_lectivo (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "uq_inscripcion_cursada_alumno_materia_ciclo", "type": "UNIQUE", "definition": "UNIQUE (alumno_id, materia_id, ciclo_lectivo_id)"}], "indexes": [{"name": "idx_inscripcion_cursada_alumno", "type": "B-Tree", "columns": "alumno_id", "notes": "Consulta historial de cursadas del estudiante."}, {"name": "idx_inscripcion_cursada_materia_ciclo", "type": "B-Tree", "columns": "materia_id, ciclo_lectivo_id", "notes": "Generación de listas de cursada y planillas docentes."}, {"name": "idx_inscripcion_cursada_condicion", "type": "B-Tree", "columns": "condicion", "notes": "Filtro rápido por condición final obtenida."}], "ddl": "CREATE TABLE instituto.inscripcion_cursada (\n    id               BIGSERIAL                    PRIMARY KEY,\n    materia_id       BIGINT                       NOT NULL,\n    alumno_id        BIGINT                       NOT NULL,\n    ciclo_lectivo_id BIGINT                       NOT NULL,\n    fecha            DATE                         NOT NULL DEFAULT CURRENT_DATE,\n    condicion        instituto.condicion_cursada  NOT NULL DEFAULT 'CURSANDO',\n    fuera_de_termino BOOLEAN                      NOT NULL DEFAULT FALSE,\n\n    CONSTRAINT fk_inscripcion_cursada_materia FOREIGN KEY (materia_id)\n        REFERENCES instituto.materia (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT fk_inscripcion_cursada_alumno FOREIGN KEY (alumno_id)\n        REFERENCES instituto.alumno (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT fk_inscripcion_cursada_ciclo FOREIGN KEY (ciclo_lectivo_id)\n        REFERENCES instituto.ciclo_lectivo (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT uq_inscripcion_cursada_alumno_materia_ciclo\n        UNIQUE (alumno_id, materia_id, ciclo_lectivo_id)\n);\n\nCREATE INDEX idx_inscripcion_cursada_alumno ON instituto.inscripcion_cursada (alumno_id);\nCREATE INDEX idx_inscripcion_cursada_materia_ciclo ON instituto.inscripcion_cursada (materia_id, ciclo_lectivo_id);\nCREATE INDEX idx_inscripcion_cursada_condicion ON instituto.inscripcion_cursada (condicion);"}, {"id": "instituto.asistencia", "name": "asistencia", "schema": "instituto", "module": "PK-CURS", "moduleName": "Cursadas y Asistencias", "description": "Registro de presentismo clase por clase para cómputo de porcentaje de asistencia exigido.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador único de la toma de asistencia."}, {"name": "inscripcion_cursada_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.inscripcion_cursada.id", "defaultValue": "", "description": "Cursada a la que corresponde la clase."}, {"name": "fecha_clase", "type": "DATE", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Fecha del día lectivo de dictado de clase."}, {"name": "presente", "type": "BOOLEAN", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "TRUE si estuvo presente; FALSE en caso de inasistencia."}], "constraints": [{"name": "pk_asistencia", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_asistencia_cursada", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (inscripcion_cursada_id) REFERENCES instituto.inscripcion_cursada (id) ON DELETE CASCADE ON UPDATE CASCADE"}, {"name": "uq_asistencia_cursada_fecha", "type": "UNIQUE", "definition": "UNIQUE (inscripcion_cursada_id, fecha_clase)"}], "indexes": [{"name": "idx_asistencia_cursada", "type": "B-Tree", "columns": "inscripcion_cursada_id", "notes": "Cómputo instantáneo de porcentaje de asistencia (Q4)."}], "ddl": "CREATE TABLE instituto.asistencia (\n    id                     BIGSERIAL PRIMARY KEY,\n    inscripcion_cursada_id BIGINT    NOT NULL,\n    fecha_clase            DATE      NOT NULL,\n    presente               BOOLEAN   NOT NULL,\n\n    CONSTRAINT fk_asistencia_cursada FOREIGN KEY (inscripcion_cursada_id)\n        REFERENCES instituto.inscripcion_cursada (id) ON DELETE CASCADE ON UPDATE CASCADE,\n    CONSTRAINT uq_asistencia_cursada_fecha UNIQUE (inscripcion_cursada_id, fecha_clase)\n);\n\nCREATE INDEX idx_asistencia_cursada ON instituto.asistencia (inscripcion_cursada_id);"}, {"id": "instituto.calificacion_parcial", "name": "calificacion_parcial", "schema": "instituto", "module": "PK-CURS", "moduleName": "Cursadas y Asistencias", "description": "Calificaciones parciales (1 a 10) de exámenes parciales y trabajos prácticos en cursada.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador de la calificación parcial."}, {"name": "inscripcion_cursada_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.inscripcion_cursada.id", "defaultValue": "", "description": "Cursada del alumno evaluado."}, {"name": "instancia", "type": "instituto.instancia_evaluacion", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Tipo de instancia: PARCIAL o TRABAJO_PRACTICO."}, {"name": "numero_instancia", "type": "INT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "1", "description": "Número de evaluación (1° Parcial, 2° Parcial, Recuperatorio...)."}, {"name": "nota", "type": "NUMERIC(4,2)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Nota numérica en escala 1.00 a 10.00."}, {"name": "fecha_carga", "type": "DATE", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "CURRENT_DATE", "description": "Fecha del registro de la nota."}], "constraints": [{"name": "pk_calificacion_parcial", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_calificacion_parcial_cursada", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (inscripcion_cursada_id) REFERENCES instituto.inscripcion_cursada (id) ON DELETE CASCADE ON UPDATE CASCADE"}, {"name": "uq_calificacion_parcial_instancia", "type": "UNIQUE", "definition": "UNIQUE (inscripcion_cursada_id, instancia, numero_instancia)"}, {"name": "ck_calificacion_parcial_nota_rango", "type": "CHECK", "definition": "CHECK (nota >= 1.00 AND nota <= 10.00)"}, {"name": "ck_calificacion_parcial_numero_positivo", "type": "CHECK", "definition": "CHECK (numero_instancia >= 1)"}], "indexes": [{"name": "idx_calificacion_parcial_cursada", "type": "B-Tree", "columns": "inscripcion_cursada_id", "notes": "Consolidación de notas parciales para planilla oficial (Q5)."}], "ddl": "CREATE TABLE instituto.calificacion_parcial (\n    id                     BIGSERIAL                      PRIMARY KEY,\n    inscripcion_cursada_id BIGINT                         NOT NULL,\n    instancia              instituto.instancia_evaluacion NOT NULL,\n    numero_instancia       INT                            NOT NULL DEFAULT 1,\n    nota                   NUMERIC(4,2)                   NOT NULL,\n    fecha_carga            DATE                           NOT NULL DEFAULT CURRENT_DATE,\n\n    CONSTRAINT fk_calificacion_parcial_cursada FOREIGN KEY (inscripcion_cursada_id)\n        REFERENCES instituto.inscripcion_cursada (id) ON DELETE CASCADE ON UPDATE CASCADE,\n    CONSTRAINT uq_calificacion_parcial_instancia\n        UNIQUE (inscripcion_cursada_id, instancia, numero_instancia),\n    CONSTRAINT ck_calificacion_parcial_nota_rango CHECK (nota >= 1.00 AND nota <= 10.00),\n    CONSTRAINT ck_calificacion_parcial_numero_positivo CHECK (numero_instancia >= 1)\n);\n\nCREATE INDEX idx_calificacion_parcial_cursada ON instituto.calificacion_parcial (inscripcion_cursada_id);"}, {"id": "instituto.mesa_examen", "name": "mesa_examen", "schema": "instituto", "module": "PK-EXAM", "moduleName": "Exámenes y Actas", "description": "Turnos de exámenes finales con conformación de tribunal evaluador (docente titular y observador).", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador de la mesa examinadora."}, {"name": "materia_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.materia.id", "defaultValue": "", "description": "Materia evaluada en el turno final."}, {"name": "ciclo_lectivo_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.ciclo_lectivo.id", "defaultValue": "", "description": "Ciclo lectivo del turno de examen."}, {"name": "fecha", "type": "DATE", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Día calendarizado del examen final."}, {"name": "hora", "type": "TIME", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Horario formal de constitución del tribunal."}, {"name": "docente_titular_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.docente.id", "defaultValue": "", "description": "Docente titular presidente de mesa."}, {"name": "docente_observador_id", "type": "BIGINT", "nullable": true, "isPk": false, "isFk": true, "fkTarget": "instituto.docente.id", "defaultValue": "NULL", "description": "Docente vocal u observador (opcional)."}], "constraints": [{"name": "pk_mesa_examen", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_mesa_examen_materia", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (materia_id) REFERENCES instituto.materia (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "fk_mesa_examen_ciclo", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (ciclo_lectivo_id) REFERENCES instituto.ciclo_lectivo (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "fk_mesa_examen_docente_titular", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (docente_titular_id) REFERENCES instituto.docente (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "fk_mesa_examen_docente_observador", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (docente_observador_id) REFERENCES instituto.docente (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "ck_mesa_examen_docentes_distintos", "type": "CHECK", "definition": "CHECK (docente_observador_id IS NULL OR docente_titular_id <> docente_observador_id)"}], "indexes": [{"name": "idx_mesa_examen_materia", "type": "B-Tree", "columns": "materia_id", "notes": "Filtra mesas por materia en turnos finales."}, {"name": "idx_mesa_examen_fecha", "type": "B-Tree", "columns": "fecha", "notes": "Orden cronológico de cronograma de exámenes."}, {"name": "idx_mesa_examen_titular", "type": "B-Tree", "columns": "docente_titular_id", "notes": "Consulta de mesas asignadas al titular (Q6)."}, {"name": "idx_mesa_examen_observador", "type": "B-Tree", "columns": "docente_observador_id", "notes": "Consulta de mesas donde es observador."}], "ddl": "CREATE TABLE instituto.mesa_examen (\n    id                    BIGSERIAL    PRIMARY KEY,\n    materia_id            BIGINT       NOT NULL,\n    ciclo_lectivo_id      BIGINT       NOT NULL,\n    fecha                 DATE         NOT NULL,\n    hora                  TIME         NOT NULL,\n    docente_titular_id    BIGINT       NOT NULL,\n    docente_observador_id BIGINT,\n\n    CONSTRAINT fk_mesa_examen_materia FOREIGN KEY (materia_id)\n        REFERENCES instituto.materia (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT fk_mesa_examen_ciclo FOREIGN KEY (ciclo_lectivo_id)\n        REFERENCES instituto.ciclo_lectivo (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT fk_mesa_examen_docente_titular FOREIGN KEY (docente_titular_id)\n        REFERENCES instituto.docente (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT fk_mesa_examen_docente_observador FOREIGN KEY (docente_observador_id)\n        REFERENCES instituto.docente (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT ck_mesa_examen_docentes_distintos CHECK (docente_observador_id IS NULL OR docente_titular_id <> docente_observador_id)\n);\n\nCREATE INDEX idx_mesa_examen_materia ON instituto.mesa_examen (materia_id);\nCREATE INDEX idx_mesa_examen_fecha ON instituto.mesa_examen (fecha);\nCREATE INDEX idx_mesa_examen_titular ON instituto.mesa_examen (docente_titular_id);\nCREATE INDEX idx_mesa_examen_observador ON instituto.mesa_examen (docente_observador_id);"}, {"id": "instituto.acta_examen", "name": "acta_examen", "schema": "instituto", "module": "PK-EXAM", "moduleName": "Exámenes y Actas", "description": "Actas oficiales de examen final con numeración correlativa única e inmutabilidad garantizada al cerrarse.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador del acta ministerial."}, {"name": "mesa_examen_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.mesa_examen.id", "defaultValue": "", "description": "Mesa de examen asociada unívocamente (1:1)."}, {"name": "numero", "type": "INT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Número de folio oficial del libro de actas."}, {"name": "estado", "type": "instituto.estado_acta", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "'ABIERTA'", "description": "Estado: ABIERTA (edición) o CERRADA (bloqueada)."}, {"name": "fecha_cierre", "type": "TIMESTAMPTZ", "nullable": true, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "NULL", "description": "Sello de tiempo legal de clausura del acta."}], "constraints": [{"name": "pk_acta_examen", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_acta_examen_mesa", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (mesa_examen_id) REFERENCES instituto.mesa_examen (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "uq_acta_examen_mesa_id", "type": "UNIQUE", "definition": "UNIQUE (mesa_examen_id)"}, {"name": "uq_acta_examen_numero", "type": "UNIQUE", "definition": "UNIQUE (numero)"}, {"name": "ck_acta_examen_cierre_coherente", "type": "CHECK", "definition": "CHECK ((estado = 'ABIERTA' AND fecha_cierre IS NULL) OR (estado = 'CERRADA' AND fecha_cierre IS NOT NULL))"}], "indexes": [], "ddl": "CREATE TABLE instituto.acta_examen (\n    id             BIGSERIAL             PRIMARY KEY,\n    mesa_examen_id BIGINT                NOT NULL UNIQUE,\n    numero         INT                   NOT NULL UNIQUE,\n    estado         instituto.estado_acta NOT NULL DEFAULT 'ABIERTA',\n    fecha_cierre   TIMESTAMPTZ,\n\n    CONSTRAINT fk_acta_examen_mesa FOREIGN KEY (mesa_examen_id)\n        REFERENCES instituto.mesa_examen (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT ck_acta_examen_cierre_coherente CHECK ((estado = 'ABIERTA' AND fecha_cierre IS NULL) OR (estado = 'CERRADA' AND fecha_cierre IS NOT NULL))\n);"}, {"id": "instituto.inscripcion_examen", "name": "inscripcion_examen", "schema": "instituto", "module": "PK-EXAM", "moduleName": "Exámenes y Actas", "description": "Inscripción de alumnos al turno de examen, nota final asentada y condición en acta oficial.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador de la inscripción al examen."}, {"name": "mesa_examen_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.mesa_examen.id", "defaultValue": "", "description": "Mesa de examen final constituida."}, {"name": "alumno_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.alumno.id", "defaultValue": "", "description": "Alumno inscripto a rendir."}, {"name": "acta_examen_id", "type": "BIGINT", "nullable": true, "isPk": false, "isFk": true, "fkTarget": "instituto.acta_examen.id", "defaultValue": "NULL", "description": "Acta oficial donde se asienta la nota."}, {"name": "fecha", "type": "DATE", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "CURRENT_DATE", "description": "Fecha del registro de inscripción."}, {"name": "fuera_de_termino", "type": "BOOLEAN", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "FALSE", "description": "Flag de inscripción extemporánea autorizada."}, {"name": "nota_final", "type": "NUMERIC(4,2)", "nullable": true, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "NULL", "description": "Nota definitiva del examen (1.00 a 10.00; >= 4 aprueba)."}, {"name": "estado", "type": "instituto.estado_inscripcion_examen", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "'INSCRIPTO'", "description": "Estado: INSCRIPTO o ANULADO."}], "constraints": [{"name": "pk_inscripcion_examen", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_inscripcion_examen_mesa", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (mesa_examen_id) REFERENCES instituto.mesa_examen (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "fk_inscripcion_examen_alumno", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (alumno_id) REFERENCES instituto.alumno (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "fk_inscripcion_examen_acta", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (acta_examen_id) REFERENCES instituto.acta_examen (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "uq_inscripcion_examen_alumno_mesa", "type": "UNIQUE", "definition": "UNIQUE (alumno_id, mesa_examen_id)"}, {"name": "ck_inscripcion_examen_nota_rango", "type": "CHECK", "definition": "CHECK (nota_final IS NULL OR (nota_final >= 1.00 AND nota_final <= 10.00))"}], "indexes": [{"name": "idx_inscripcion_examen_alumno", "type": "B-Tree", "columns": "alumno_id", "notes": "Cálculo de historia académica y promedio (Q8)."}, {"name": "idx_inscripcion_examen_mesa", "type": "B-Tree", "columns": "mesa_examen_id", "notes": "Recuperación de inscriptos en una mesa."}, {"name": "idx_inscripcion_examen_acta", "type": "B-Tree", "columns": "acta_examen_id", "notes": "Listado de notas registradas en un acta (Q7)."}], "ddl": "CREATE TABLE instituto.inscripcion_examen (\n    id               BIGSERIAL                           PRIMARY KEY,\n    mesa_examen_id   BIGINT                              NOT NULL,\n    alumno_id        BIGINT                              NOT NULL,\n    acta_examen_id   BIGINT,\n    fecha            DATE                                NOT NULL DEFAULT CURRENT_DATE,\n    fuera_de_termino BOOLEAN                             NOT NULL DEFAULT FALSE,\n    nota_final       NUMERIC(4,2),\n    estado           instituto.estado_inscripcion_examen NOT NULL DEFAULT 'INSCRIPTO',\n\n    CONSTRAINT fk_inscripcion_examen_mesa FOREIGN KEY (mesa_examen_id)\n        REFERENCES instituto.mesa_examen (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT fk_inscripcion_examen_alumno FOREIGN KEY (alumno_id)\n        REFERENCES instituto.alumno (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT fk_inscripcion_examen_acta FOREIGN KEY (acta_examen_id)\n        REFERENCES instituto.acta_examen (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT uq_inscripcion_examen_alumno_mesa UNIQUE (alumno_id, mesa_examen_id),\n    CONSTRAINT ck_inscripcion_examen_nota_rango CHECK (nota_final IS NULL OR (nota_final >= 1.00 AND nota_final <= 10.00))\n);\n\nCREATE INDEX idx_inscripcion_examen_alumno ON instituto.inscripcion_examen (alumno_id);\nCREATE INDEX idx_inscripcion_examen_mesa ON instituto.inscripcion_examen (mesa_examen_id);\nCREATE INDEX idx_inscripcion_examen_acta ON instituto.inscripcion_examen (acta_examen_id);"}, {"id": "instituto.plantilla_documento", "name": "plantilla_documento", "schema": "instituto", "module": "PK-DOCUM", "moduleName": "Gestión Documental", "description": "Repositorio institucional de modelos en blanco descargables (constancias, actas modelo, certificados).", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador de la plantilla oficial."}, {"name": "cargada_por_usuario_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "instituto.usuario.id", "defaultValue": "", "description": "Usuario responsable de la carga del documento."}, {"name": "nombre", "type": "VARCHAR(150)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Nombre representativo del modelo."}, {"name": "tipo_acta", "type": "VARCHAR(100)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Clasificación formal del trámite."}, {"name": "archivo", "type": "VARCHAR(255)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Ruta o URI del archivo descargable (PDF/DOCX)."}, {"name": "version", "type": "INT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "1", "description": "Número secuencial de revisión documental."}, {"name": "fecha_carga", "type": "TIMESTAMPTZ", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "now()", "description": "Fecha y hora de actualización en el repositorio."}], "constraints": [{"name": "pk_plantilla_documento", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_plantilla_documento_usuario", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (cargada_por_usuario_id) REFERENCES instituto.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "ck_plantilla_documento_nombre_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(nombre)) > 0)"}, {"name": "ck_plantilla_documento_archivo_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(archivo)) > 0)"}, {"name": "ck_plantilla_documento_version_positiva", "type": "CHECK", "definition": "CHECK (version >= 1)"}], "indexes": [{"name": "idx_plantilla_documento_tipo", "type": "B-Tree", "columns": "tipo_acta", "notes": "Filtro rápido de modelos por tipo de trámite."}], "ddl": "CREATE TABLE instituto.plantilla_documento (\n    id                     BIGSERIAL    PRIMARY KEY,\n    cargada_por_usuario_id BIGINT       NOT NULL,\n    nombre                 VARCHAR(150) NOT NULL,\n    tipo_acta              VARCHAR(100) NOT NULL,\n    archivo                VARCHAR(255) NOT NULL,\n    version                INT          NOT NULL DEFAULT 1,\n    fecha_carga            TIMESTAMPTZ  NOT NULL DEFAULT now(),\n\n    CONSTRAINT fk_plantilla_documento_usuario FOREIGN KEY (cargada_por_usuario_id)\n        REFERENCES instituto.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT ck_plantilla_documento_nombre_no_vacio CHECK (length(btrim(nombre)) > 0),\n    CONSTRAINT ck_plantilla_documento_archivo_no_vacio CHECK (length(btrim(archivo)) > 0),\n    CONSTRAINT ck_plantilla_documento_version_positiva CHECK (version >= 1)\n);\n\nCREATE INDEX idx_plantilla_documento_tipo ON instituto.plantilla_documento (tipo_acta);"}, {"id": "isft189.usuarios", "name": "usuarios", "schema": "isft189", "module": "RAG-CORE", "moduleName": "Asistente Virtual RAG", "description": "Usuarios identificados para control de acceso, trazabilidad y auditoría de consultas al chatbot RAG.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador único en el esquema RAG."}, {"name": "nombre", "type": "VARCHAR(100)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Nombre de la persona o perfil de prueba."}, {"name": "email", "type": "VARCHAR(100)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Email único de identificación."}, {"name": "rol", "type": "VARCHAR(20)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "'ALUMNO'", "description": "Rol RBAC: ALUMNO, DOCENTE, PRECEPTOR, ADMINISTRADOR."}, {"name": "fecha_registro", "type": "TIMESTAMPTZ", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "now()", "description": "Fecha y hora de registro en el servicio de chat."}], "constraints": [{"name": "pk_usuarios_isft189", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "uq_usuarios_email_isft189", "type": "UNIQUE", "definition": "UNIQUE (email)"}, {"name": "ck_usuarios_nombre_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(nombre)) > 0)"}, {"name": "ck_usuarios_email_valido", "type": "CHECK", "definition": "CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$')"}, {"name": "ck_usuarios_rol_valido", "type": "CHECK", "definition": "CHECK (rol IN ('ALUMNO', 'DOCENTE', 'PRECEPTOR', 'ADMINISTRADOR'))"}], "indexes": [{"name": "idx_usuarios_email", "type": "B-Tree", "columns": "email", "notes": "Búsqueda directa por email en middleware de autenticación."}], "ddl": "CREATE TABLE isft189.usuarios (\n    id             BIGSERIAL        PRIMARY KEY,\n    nombre         VARCHAR(100)     NOT NULL,\n    email          VARCHAR(100)     NOT NULL UNIQUE,\n    rol            VARCHAR(20)      NOT NULL DEFAULT 'ALUMNO',\n    fecha_registro TIMESTAMPTZ      NOT NULL DEFAULT now(),\n\n    CONSTRAINT ck_usuarios_nombre_no_vacio CHECK (length(btrim(nombre)) > 0),\n    CONSTRAINT ck_usuarios_email_valido CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$'),\n    CONSTRAINT ck_usuarios_rol_valido CHECK (rol IN ('ALUMNO', 'DOCENTE', 'PRECEPTOR', 'ADMINISTRADOR'))\n);\n\nCREATE INDEX idx_usuarios_email ON isft189.usuarios (email);"}, {"id": "isft189.documentos_metadata", "name": "documentos_metadata", "schema": "isft189", "module": "RAG-CORE", "moduleName": "Asistente Virtual RAG", "description": "Registro estructurado de documentos institucionales (planes de estudio, reglamentos, resoluciones) con vínculo cross-schema a carrera.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador del documento indexado."}, {"name": "titulo", "type": "VARCHAR(200)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Título representativo del documento oficial."}, {"name": "tipo_documento", "type": "isft189.tipo_documento", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Categoría: plan_estudio, reglamento, correlatividades, resolucion, otro."}, {"name": "fecha_subida", "type": "TIMESTAMPTZ", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "now()", "description": "Momento de la ingesta en el almacén vectorial."}, {"name": "carrera_id", "type": "BIGINT", "nullable": true, "isPk": false, "isFk": true, "fkTarget": "instituto.carrera.id", "defaultValue": "NULL", "description": "Clave foránea cross-schema hacia instituto.carrera.id (NULL = transversal)."}, {"name": "activo", "type": "BOOLEAN", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "TRUE", "description": "Flag de disponibilidad para el retrieval del bot."}], "constraints": [{"name": "pk_documentos_metadata", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_documentos_carrera", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (carrera_id) REFERENCES instituto.carrera (id) ON DELETE RESTRICT ON UPDATE CASCADE"}, {"name": "ck_documentos_titulo_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(titulo)) > 0)"}], "indexes": [{"name": "idx_documentos_tipo", "type": "B-Tree", "columns": "tipo_documento", "notes": "Filtro preliminar de documentos por categoría."}, {"name": "idx_documentos_carrera", "type": "B-Tree", "columns": "carrera_id", "notes": "Filtra contexto documental según carrera del alumno."}, {"name": "idx_documentos_activo", "type": "B-Tree", "columns": "activo", "notes": "Excluye documentos obsoletos o archivados."}], "ddl": "CREATE TABLE isft189.documentos_metadata (\n    id             BIGSERIAL              PRIMARY KEY,\n    titulo         VARCHAR(200)           NOT NULL,\n    tipo_documento isft189.tipo_documento NOT NULL,\n    fecha_subida   TIMESTAMPTZ            NOT NULL DEFAULT now(),\n    carrera_id     BIGINT                 NULL,\n    activo         BOOLEAN                NOT NULL DEFAULT TRUE,\n\n    CONSTRAINT fk_documentos_carrera FOREIGN KEY (carrera_id)\n        REFERENCES instituto.carrera (id) ON DELETE RESTRICT ON UPDATE CASCADE,\n    CONSTRAINT ck_documentos_titulo_no_vacio CHECK (length(btrim(titulo)) > 0)\n);\n\nCREATE INDEX idx_documentos_tipo ON isft189.documentos_metadata (tipo_documento);\nCREATE INDEX idx_documentos_carrera ON isft189.documentos_metadata (carrera_id);\nCREATE INDEX idx_documentos_activo ON isft189.documentos_metadata (activo);"}, {"id": "isft189.documentos_vectoriales", "name": "documentos_vectoriales", "schema": "isft189", "module": "RAG-CORE", "moduleName": "Asistente Virtual RAG", "description": "Fragmentos textuales (chunks) de 384 dimensiones con metadatos JSONB e índice HNSW para búsqueda semántica por similitud de coseno.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador unívoco del chunk semántico."}, {"name": "documento_id", "type": "BIGINT", "nullable": false, "isPk": false, "isFk": true, "fkTarget": "isft189.documentos_metadata.id", "defaultValue": "", "description": "Documento padre al que pertenece el fragmento."}, {"name": "contenido", "type": "TEXT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Texto sinóptico extraído y chunked del documento original."}, {"name": "metadata", "type": "JSONB", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "'{}'::jsonb", "description": "Metadatos flexibles (página, sección, carrera_id, tokens)."}, {"name": "embedding", "type": "VECTOR(384)", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Vector flotante denso de 384 dimensiones generado por FastEmbed."}, {"name": "fecha_creacion", "type": "TIMESTAMPTZ", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "now()", "description": "Marca de tiempo de vectorización del fragmento."}], "constraints": [{"name": "pk_documentos_vectoriales", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_vectoriales_documento", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (documento_id) REFERENCES isft189.documentos_metadata (id) ON DELETE CASCADE ON UPDATE CASCADE"}, {"name": "ck_vectoriales_contenido_no_vacio", "type": "CHECK", "definition": "CHECK (length(btrim(contenido)) > 0)"}], "indexes": [{"name": "idx_vectoriales_hnsw", "type": "HNSW", "columns": "embedding vector_cosine_ops", "notes": "HNSW (m=16, ef_construction=64) para recuperación KNN ultra-rápida con distancia coseno (<=>)."}, {"name": "idx_vectoriales_metadata_gin", "type": "GIN", "columns": "metadata", "notes": "Acelera filtros relacionales sobre propiedades dinámicas JSONB."}, {"name": "idx_vectoriales_documento_id", "type": "B-Tree", "columns": "documento_id", "notes": "Borrado e indexación en cascada de chunks por documento."}], "ddl": "CREATE TABLE isft189.documentos_vectoriales (\n    id             BIGSERIAL        PRIMARY KEY,\n    documento_id   BIGINT           NOT NULL,\n    contenido      TEXT             NOT NULL,\n    metadata       JSONB            NOT NULL DEFAULT '{}'::jsonb,\n    embedding      VECTOR(384)      NOT NULL,\n    fecha_creacion TIMESTAMPTZ      NOT NULL DEFAULT now(),\n\n    CONSTRAINT fk_vectoriales_documento FOREIGN KEY (documento_id)\n        REFERENCES isft189.documentos_metadata (id) ON DELETE CASCADE ON UPDATE CASCADE,\n    CONSTRAINT ck_vectoriales_contenido_no_vacio CHECK (length(btrim(contenido)) > 0)\n);\n\n-- Indice HNSW optimizado para busquedas por similitud de coseno (<=>)\nCREATE INDEX idx_vectoriales_hnsw\n    ON isft189.documentos_vectoriales\n    USING hnsw (embedding vector_cosine_ops)\n    WITH (m = 16, ef_construction = 64);\n\n-- Indice GIN para acelerar filtros relacionales sobre metadatos JSONB\nCREATE INDEX idx_vectoriales_metadata_gin\n    ON isft189.documentos_vectoriales\n    USING gin (metadata);\n\nCREATE INDEX idx_vectoriales_documento_id\n    ON isft189.documentos_vectoriales (documento_id);"}, {"id": "isft189.historial_consultas", "name": "historial_consultas", "schema": "isft189", "module": "RAG-CORE", "moduleName": "Asistente Virtual RAG", "description": "Auditoría completa e historial de interacciones, preguntas formuladas y respuestas sintetizadas por el asistente RAG.", "columns": [{"name": "id", "type": "BIGSERIAL", "nullable": false, "isPk": true, "isFk": false, "fkTarget": "", "defaultValue": "nextval(...)", "description": "Identificador único de la interacción conversacional."}, {"name": "usuario_id", "type": "BIGINT", "nullable": true, "isPk": false, "isFk": true, "fkTarget": "isft189.usuarios.id", "defaultValue": "NULL", "description": "Usuario autenticado emisor de la consulta (NULL si fue pública)."}, {"name": "pregunta", "type": "TEXT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Prompt o pregunta formulada en lenguaje natural por el usuario."}, {"name": "respuesta", "type": "TEXT", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "", "description": "Respuesta sintetizada por el modelo LLM enriquecida con contexto RAG."}, {"name": "fecha_consulta", "type": "TIMESTAMPTZ", "nullable": false, "isPk": false, "isFk": false, "fkTarget": "", "defaultValue": "now()", "description": "Timestamp exacto de la respuesta generada."}], "constraints": [{"name": "pk_historial_consultas", "type": "PRIMARY KEY", "definition": "PRIMARY KEY (id)"}, {"name": "fk_historial_usuario", "type": "FOREIGN KEY", "definition": "FOREIGN KEY (usuario_id) REFERENCES isft189.usuarios (id) ON DELETE SET NULL ON UPDATE CASCADE"}, {"name": "ck_historial_pregunta_no_vacia", "type": "CHECK", "definition": "CHECK (length(btrim(pregunta)) > 0)"}, {"name": "ck_historial_respuesta_no_vacia", "type": "CHECK", "definition": "CHECK (length(btrim(respuesta)) > 0)"}], "indexes": [{"name": "idx_historial_usuario", "type": "B-Tree", "columns": "usuario_id", "notes": "Permite recuperar conversaciones pasadas del usuario."}, {"name": "idx_historial_fecha_consulta", "type": "B-Tree", "columns": "fecha_consulta DESC", "notes": "Auditoría cronológica de uso del asistente para preceptoría/admin."}], "ddl": "CREATE TABLE isft189.historial_consultas (\n    id             BIGSERIAL    PRIMARY KEY,\n    usuario_id     BIGINT       NULL,\n    pregunta       TEXT         NOT NULL,\n    respuesta      TEXT         NOT NULL,\n    fecha_consulta TIMESTAMPTZ  NOT NULL DEFAULT now(),\n\n    CONSTRAINT fk_historial_usuario FOREIGN KEY (usuario_id)\n        REFERENCES isft189.usuarios (id) ON DELETE SET NULL ON UPDATE CASCADE,\n    CONSTRAINT ck_historial_pregunta_no_vacia CHECK (length(btrim(pregunta)) > 0),\n    CONSTRAINT ck_historial_respuesta_no_vacia CHECK (length(btrim(respuesta)) > 0)\n);\n\nCREATE INDEX idx_historial_usuario ON isft189.historial_consultas (usuario_id);\nCREATE INDEX idx_historial_fecha_consulta ON isft189.historial_consultas (fecha_consulta DESC);"}];
-const VALIDATION_QUERIES = [{"id": "Q1", "name": "INNER JOIN — Estructura Curricular y Asignaturas Vigentes", "desc": "Cruza estrictamente carreras, planes de estudio vigentes y sus materias correspondientes con carga horaria y año de cursada.", "sql": "SELECT \n    c.nombre AS carrera,\n    p.anio AS anio_plan,\n    p.resolucion,\n    m.anio_en_plan AS anio_cursada,\n    m.nombre AS materia,\n    m.carga_horaria\nFROM instituto.carrera c\nINNER JOIN instituto.plan_estudio p ON p.carrera_id = c.id\nINNER JOIN instituto.materia m ON m.plan_estudio_id = p.id\nWHERE p.vigente = TRUE\nORDER BY c.nombre, m.anio_en_plan, m.nombre;", "columns": ["carrera", "anio_plan", "resolucion", "anio_cursada", "materia", "carga_horaria"], "rows": [["Tecnicatura Superior en Desarrollo de Software", 2019, "Res. 5847/19", 1, "Programación I", 128], ["Tecnicatura Superior en Desarrollo de Software", 2019, "Res. 5847/19", 1, "Sistemas de Procesamiento de Datos", 96], ["Tecnicatura Superior en Desarrollo de Software", 2019, "Res. 5847/19", 2, "Bases de Datos", 128], ["Tecnicatura Superior en Análisis, Desarrollo y Prog.", 2003, "Res. 6175-03", 1, "Algoritmos y Estructuras de Datos I", 128], ["Tecnicatura Superior en Análisis, Desarrollo y Prog.", 2003, "Res. 6175-03", 2, "Análisis de Sistemas", 128]], "category": "Estructura Curricular & JOIN Multitabla"}, {"id": "Q2", "name": "LEFT JOIN — Mesas de Examen y Postulantes Inscriptos", "desc": "Lista todas las mesas de examen programadas junto con sus inscriptos, preservando turnos que no posean postulantes matriculados (NULL).", "sql": "SELECT \n    me.id AS mesa_id,\n    m.nombre AS materia,\n    me.fecha AS fecha_mesa,\n    dt.nombre AS docente_titular,\n    a.legajo AS legajo_alumno,\n    COALESCE(a.apellido || ', ' || a.nombre, 'SIN_INSCRIPTOS') AS alumno,\n    ie.nota_final,\n    COALESCE(act.estado::text, 'SIN_ACTA') AS estado_acta\nFROM instituto.mesa_examen me\nINNER JOIN instituto.materia m ON m.id = me.materia_id\nINNER JOIN instituto.docente dt ON dt.id = me.docente_titular_id\nLEFT JOIN instituto.acta_examen act ON act.mesa_examen_id = me.id\nLEFT JOIN instituto.inscripcion_examen ie ON ie.mesa_examen_id = me.id\nLEFT JOIN instituto.alumno a ON a.id = ie.alumno_id\nORDER BY me.fecha DESC, m.nombre;", "columns": ["mesa_id", "materia", "fecha_mesa", "docente_titular", "legajo_alumno", "alumno", "nota_final", "estado_acta"], "rows": [[1, "Bases de Datos", "2024-12-10", "Gómez, Carlos", 1001, "Pérez, Juan", 8.0, "CERRADA"], [1, "Bases de Datos", "2024-12-10", "Gómez, Carlos", 1002, "Rodríguez, María", 7.5, "CERRADA"], [2, "Programación II", "2024-12-12", "López, Mariana", 1001, "Pérez, Juan", 9.0, "ABIERTA"], [3, "Redes y Comunicaciones", "2024-12-15", "Fernández, Roberto", "-", "SIN_INSCRIPTOS", "-", "ABIERTA"]], "category": "Mesas de Examen & Outer Joins"}, {"id": "Q3", "name": "RIGHT JOIN — Asignación de Cátedras vs Oferta Curricular", "desc": "Asocia docentes designados a cada materia mediante un RIGHT JOIN sobre la tabla curricular, revelando materias del ciclo lectivo que aún no poseen docente designado.", "sql": "SELECT \n    m.id AS materia_id,\n    m.nombre AS materia,\n    m.anio_en_plan,\n    am.ciclo_lectivo_id,\n    COALESCE(am.cargo::text, 'SIN_CARGO') AS cargo_docente,\n    COALESCE(d.nombre, 'VACANTE / SIN DOCENTE') AS docente_designado\nFROM instituto.asignacion_materia am\nINNER JOIN instituto.docente d ON d.id = am.docente_id\nRIGHT JOIN instituto.materia m ON m.id = am.materia_id AND am.ciclo_lectivo_id = 2\nORDER BY m.anio_en_plan, m.nombre;", "columns": ["materia_id", "materia", "anio_en_plan", "ciclo_lectivo_id", "cargo_docente", "docente_designado"], "rows": [[1, "Algoritmos y Estructuras de Datos I", 1, 2, "TITULAR", "Alvarez, Patricia"], [2, "Sistemas y Organizaciones", 1, 2, "TITULAR", "Benítez, Marcos"], [3, "Arquitectura de Computadores", 1, 2, "SIN_CARGO", "VACANTE / SIN DOCENTE"], [13, "Bases de Datos", 2, 2, "TITULAR", "Gómez, Carlos"]], "category": "Asignación de Cátedras & Cobertura Docente"}, {"id": "Q4", "name": "DIVISIÓN RELACIONAL — Alumnos que Regularizaron Todo 1° Año", "desc": "Operación algebraica de división relacional (R ÷ S): identifica a los estudiantes que han cursado y obtenido condición REGULAR o PROMOCIONADO en la totalidad de las materias del 1° año de su plan.", "sql": "SELECT \n    a.id AS alumno_id,\n    a.legajo,\n    a.apellido || ', ' || a.nombre AS alumno,\n    c.nombre AS carrera\nFROM instituto.alumno a\nINNER JOIN instituto.inscripcion_carrera ic_car ON ic_car.alumno_id = a.id\nINNER JOIN instituto.carrera c ON c.id = ic_car.carrera_id\nINNER JOIN instituto.plan_estudio pe ON pe.carrera_id = c.id AND pe.vigente = TRUE\nWHERE NOT EXISTS (\n    -- Materias de 1° año del plan que el estudiante NO ha regularizado\n    SELECT m.id \n    FROM instituto.materia m\n    WHERE m.plan_estudio_id = pe.id\n      AND m.anio_en_plan = 1\n      AND NOT EXISTS (\n          SELECT 1 \n          FROM instituto.inscripcion_cursada ic\n          WHERE ic.alumno_id = a.id\n            AND ic.materia_id = m.id\n            AND ic.condicion IN ('REGULAR', 'PROMOCIONADO')\n      )\n);", "columns": ["alumno_id", "legajo", "alumno", "carrera"], "rows": [[1, 1001, "Pérez, Juan", "Tecnicatura Superior en Desarrollo de Software"], [2, 1002, "Rodríguez, María", "Tecnicatura Superior en Desarrollo de Software"]], "category": "Álgebra Relacional — División & Regularidad"}, {"id": "Q5", "name": "USO DE ÍNDICE — Búsqueda Semántica con Índice HNSW (Coseno <=>)", "desc": "Recuperación vectorial de fragmentos documentales por similitud semántica forzando Index Scan sobre el índice HNSW 'idx_vectoriales_hnsw' (distancia coseno <=>).", "sql": "-- Forzado de uso de índice HNSW multidimensional para similitud coseno (<=>)\nSET enable_seqscan = OFF;\n\nSELECT \n    dv.id AS vector_id,\n    dm.titulo AS documento_origen,\n    dm.tipo_documento,\n    ROUND((1 - (dv.embedding <=> '[0.012,-0.045,0.089,...]'::vector(384)))::numeric, 4) AS similitud_coseno,\n    LEFT(dv.contenido, 160) || '...' AS fragmento_recuperado\nFROM isft189.documentos_vectoriales dv\nINNER JOIN isft189.documentos_metadata dm ON dm.id = dv.documento_id\nWHERE dm.activo = TRUE\nORDER BY dv.embedding <=> '[0.012,-0.045,0.089,...]'::vector(384)\nLIMIT 5;", "columns": ["vector_id", "documento_origen", "tipo_documento", "similitud_coseno", "fragmento_recuperado"], "rows": [[101, "Plan de Estudios Res. 5847/19 - Desarrollo de Software", "plan_estudio", 0.8942, "El egresado de la Tecnicatura Superior en Desarrollo de Software estará capacitado para diseñar, construir y verificar artefactos de software complejos..."], [104, "Régimen Académico Institucional 2024", "reglamento", 0.8415, "Las condiciones de acreditación final requieren un mínimo del 75% de asistencia a las clases presenciales y aprobación de evaluaciones parciales..."], [118, "Plan de Estudios Res. 6175-03 - Análisis de Sistemas", "plan_estudio", 0.793, "Estructura de correlatividades: Para cursar Análisis de Sistemas se requiere tener regularizada la unidad curricular Algoritmos y Estructuras de Datos I..."]], "category": "Búsqueda Semántica Vectorial con pgvector HNSW"}];
+const VALIDATION_QUERIES = [{"id": "Q1", "name": "INNER JOIN — Estructura Curricular y Asignaturas Vigentes", "desc": "Cruza estrictamente carreras, planes de estudio vigentes y sus materias correspondientes con carga horaria y año de cursada.", "sql": "SELECT \n    c.nombre AS carrera,\n    p.anio AS anio_plan,\n    p.resolucion,\n    m.anio_en_plan AS anio_cursada,\n    m.nombre AS materia,\n    m.carga_horaria\nFROM instituto.carrera c\nINNER JOIN instituto.plan_estudio p ON p.carrera_id = c.id\nINNER JOIN instituto.materia m ON m.plan_estudio_id = p.id\nWHERE p.vigente = TRUE\nORDER BY c.nombre, m.anio_en_plan, m.nombre;", "columns": ["carrera", "anio_plan", "resolucion", "anio_cursada", "materia", "carga_horaria"], "rows": [["Tecnicatura Superior en Desarrollo de Software", 2019, "Res. 5847/19", 1, "Programación I", 128], ["Tecnicatura Superior en Desarrollo de Software", 2019, "Res. 5847/19", 1, "Sistemas de Procesamiento de Datos", 96], ["Tecnicatura Superior en Desarrollo de Software", 2019, "Res. 5847/19", 2, "Bases de Datos", 128], ["Tecnicatura Superior en Análisis, Desarrollo y Prog.", 2003, "Res. 6175-03", 1, "Algoritmos y Estructuras de Datos I", 128], ["Tecnicatura Superior en Análisis, Desarrollo y Prog.", 2003, "Res. 6175-03", 2, "Análisis de Sistemas", 128]], "category": "Estructura Curricular & JOIN Multitabla"}, {"id": "Q2", "name": "LEFT JOIN — Mesas de Examen y Postulantes Inscriptos", "desc": "Lista todas las mesas de examen programadas junto con sus inscriptos, preservando turnos que no posean postulantes matriculados (NULL).", "sql": "SELECT \n    me.id AS mesa_id,\n    m.nombre AS materia,\n    me.fecha AS fecha_mesa,\n    dt.nombre AS docente_titular,\n    a.legajo AS legajo_alumno,\n    COALESCE(a.apellido || ', ' || a.nombre, 'SIN_INSCRIPTOS') AS alumno,\n    ie.nota_final,\n    COALESCE(act.estado::text, 'SIN_ACTA') AS estado_acta\nFROM instituto.mesa_examen me\nINNER JOIN instituto.materia m ON m.id = me.materia_id\nINNER JOIN instituto.docente dt ON dt.id = me.docente_titular_id\nLEFT JOIN instituto.acta_examen act ON act.mesa_examen_id = me.id\nLEFT JOIN instituto.inscripcion_examen ie ON ie.mesa_examen_id = me.id\nLEFT JOIN instituto.alumno a ON a.id = ie.alumno_id\nORDER BY me.fecha DESC, m.nombre;", "columns": ["mesa_id", "materia", "fecha_mesa", "docente_titular", "legajo_alumno", "alumno", "nota_final", "estado_acta"], "rows": [[1, "Bases de Datos", "2024-12-10", "Gómez, Carlos", 1001, "Pérez, Juan", 8.0, "CERRADA"], [1, "Bases de Datos", "2024-12-10", "Gómez, Carlos", 1002, "Rodríguez, María", 7.5, "CERRADA"], [2, "Programación II", "2024-12-12", "López, Mariana", 1001, "Pérez, Juan", 9.0, "ABIERTA"], [3, "Redes y Comunicaciones", "2024-12-15", "Fernández, Roberto", "-", "SIN_INSCRIPTOS", "-", "ABIERTA"]], "category": "Mesas de Examen & Outer Joins"}, {"id": "Q3", "name": "RIGHT JOIN — Asignación de Cátedras vs Oferta Curricular", "desc": "Asocia docentes designados a cada materia mediante un RIGHT JOIN sobre la tabla curricular, revelando materias del ciclo lectivo que aún no poseen docente designado.", "sql": "SELECT \n    m.id AS materia_id,\n    m.nombre AS materia,\n    m.anio_en_plan,\n    am.ciclo_lectivo_id,\n    COALESCE(am.cargo::text, 'SIN_CARGO') AS cargo_docente,\n    COALESCE(d.nombre, 'VACANTE / SIN DOCENTE') AS docente_designado\nFROM instituto.asignacion_materia am\nINNER JOIN instituto.docente d ON d.id = am.docente_id\nRIGHT JOIN instituto.materia m ON m.id = am.materia_id AND am.ciclo_lectivo_id = 2\nORDER BY m.anio_en_plan, m.nombre;", "columns": ["materia_id", "materia", "anio_en_plan", "ciclo_lectivo_id", "cargo_docente", "docente_designado"], "rows": [[1, "Algoritmos y Estructuras de Datos I", 1, 2, "TITULAR", "Alvarez, Patricia"], [2, "Sistemas y Organizaciones", 1, 2, "TITULAR", "Benítez, Marcos"], [3, "Arquitectura de Computadores", 1, 2, "SIN_CARGO", "VACANTE / SIN DOCENTE"], [13, "Bases de Datos", 2, 2, "TITULAR", "Gómez, Carlos"]], "category": "Asignación de Cátedras & Cobertura Docente"}, {"id": "Q4", "name": "DIVISIÓN RELACIONAL — Alumnos que Regularizaron Todo 1° Año", "desc": "Operación algebraica de división relacional (R ÷ S): identifica a los estudiantes que han cursado y obtenido condición REGULAR o PROMOCIONADO en la totalidad de las materias del 1° año de su plan.", "sql": "SELECT \n    a.id AS alumno_id,\n    a.legajo,\n    a.apellido || ', ' || a.nombre AS alumno,\n    c.nombre AS carrera\nFROM instituto.alumno a\nINNER JOIN instituto.inscripcion_carrera ic_car ON ic_car.alumno_id = a.id\nINNER JOIN instituto.carrera c ON c.id = ic_car.carrera_id\nINNER JOIN instituto.plan_estudio pe ON pe.carrera_id = c.id AND pe.vigente = TRUE\nWHERE NOT EXISTS (\n    -- Materias de 1° año del plan que el estudiante NO ha regularizado\n    SELECT m.id \n    FROM instituto.materia m\n    WHERE m.plan_estudio_id = pe.id\n      AND m.anio_en_plan = 1\n      AND NOT EXISTS (\n          SELECT 1 \n          FROM instituto.inscripcion_cursada ic\n          WHERE ic.alumno_id = a.id\n            AND ic.materia_id = m.id\n            AND ic.condicion IN ('REGULAR', 'PROMOCIONADO')\n      )\n);", "columns": ["alumno_id", "legajo", "alumno", "carrera"], "rows": [[1, 1001, "Pérez, Juan", "Tecnicatura Superior en Desarrollo de Software"], [2, 1002, "Rodríguez, María", "Tecnicatura Superior en Desarrollo de Software"]], "category": "Álgebra Relacional — División & Regularidad"}, {"id": "Q5", "name": "USO DE ÍNDICE — Búsqueda Semántica con Índice HNSW (Coseno <=>)", "desc": "Recuperación vectorial de fragmentos documentales por similitud semántica forzando Index Scan sobre el índice HNSW 'idx_vectoriales_hnsw' (distancia coseno <=>).", "sql": "-- Forzado de uso de índice HNSW multidimensional para similitud coseno (<=>)\nSET enable_seqscan = OFF;\n\nSELECT \n    dv.id AS vector_id,\n    dm.titulo AS documento_origen,\n    dm.tipo_documento,\n    ROUND((1 - (dv.embedding <=> '[0.012,-0.045,0.089,...]'::vector(384)))::numeric, 4) AS similitud_coseno,\n    LEFT(dv.contenido, 160) || '...' AS fragmento_recuperado\nFROM isft189.documentos_vectoriales dv\nINNER JOIN isft189.documentos_metadata dm ON dm.id = dv.documento_id\nWHERE dm.activo = TRUE\nORDER BY dv.embedding <=> '[0.012,-0.045,0.089,...]'::vector(384)\nLIMIT 5;", "columns": ["vector_id", "documento_origen", "tipo_documento", "similitud_coseno", "fragmento_recuperado"], "rows": [[101, "Plan de Estudios Res. 5847/19 - Desarrollo de Software", "plan_estudio", 0.8942, "El egresado de la Tecnicatura Superior en Desarrollo de Software estará capacitado para diseñar, construir y verificar artefactos de software complejos..."], [104, "Régimen Académico Institucional 2024", "reglamento", 0.8415, "Las condiciones de acreditación final requieren un mínimo del 75% de asistencia a las clases presenciales y aprobación de evaluaciones parciales..."], [118, "Plan de Estudios Res. 6175-03 - Análisis de Sistemas", "plan_estudio", 0.793, "Estructura de correlatividades: Para cursar Análisis de Sistemas se requiere tener regularizada la unidad curricular Algoritmos y Estructuras de Datos I..."]], "category": "Búsqueda Semántica Vectorial con pgvector HNSW"}, {"id": "Q6", "name": "AGREGACIÓN + LEFT JOIN — Cronograma de Mesas y Tribunales", "desc": "Lista el cronograma de exámenes finales con el tribunal evaluador completo, el estado del acta y el conteo de postulantes, preservando las mesas aún sin acta abierta.", "sql": "SELECT \n    me.id AS mesa_id,\n    m.nombre AS materia,\n    me.fecha,\n    me.hora,\n    dt.nombre AS docente_titular,\n    COALESCE(dob.nombre, 'Sin observador') AS docente_observador,\n    act.numero AS numero_acta,\n    act.estado AS estado_acta,\n    COUNT(ie.id) AS total_inscriptos\nFROM instituto.mesa_examen me\nJOIN instituto.materia m ON m.id = me.materia_id\nJOIN instituto.docente dt ON dt.id = me.docente_titular_id\nLEFT JOIN instituto.docente dob ON dob.id = me.docente_observador_id\nLEFT JOIN instituto.acta_examen act ON act.mesa_examen_id = me.id\nLEFT JOIN instituto.inscripcion_examen ie ON ie.mesa_examen_id = me.id\nGROUP BY me.id, m.nombre, me.fecha, me.hora, dt.nombre, dob.nombre, act.numero, act.estado\nORDER BY me.fecha DESC, me.hora;", "columns": ["mesa_id", "materia", "fecha", "hora", "docente_titular", "docente_observador", "numero_acta", "estado_acta", "total_inscriptos"], "rows": [[3, "Redes y Comunicaciones", "2024-12-15", "10:00", "Fernández, Roberto", "Sin observador", "-", "ABIERTA", 0], [2, "Programación II", "2024-12-12", "09:00", "López, Mariana", "Sin observador", "-", "ABIERTA", 1], [1, "Bases de Datos", "2024-12-10", "14:00", "Gómez, Carlos", "Alvarez, Patricia", 501, "CERRADA", 2]], "category": "Agregación & Cronograma de Tribunales"}, {"id": "Q7", "name": "AUDITORÍA — Acta Oficial Cerrada con Calificaciones Definitivas", "desc": "Certifica un acta de examen cerrada: número de folio, fecha de cierre, notas finales asentadas y resultado homologado de cada postulante.", "sql": "SELECT \n    act.numero AS numero_acta,\n    act.estado AS estado_acta,\n    act.fecha_cierre,\n    m.nombre AS materia,\n    a.legajo,\n    a.apellido || ', ' || a.nombre AS alumno,\n    ie.nota_final,\n    CASE \n        WHEN ie.nota_final >= 4.00 THEN 'APROBADO'\n        WHEN ie.nota_final IS NOT NULL THEN 'DESAPROBADO'\n        ELSE 'PENDIENTE'\n    END AS resultado\nFROM instituto.acta_examen act\nJOIN instituto.mesa_examen me ON me.id = act.mesa_examen_id\nJOIN instituto.materia m ON m.id = me.materia_id\nJOIN instituto.inscripcion_examen ie ON ie.mesa_examen_id = me.id\nJOIN instituto.alumno a ON a.id = ie.alumno_id\nWHERE act.numero = 501\nORDER BY a.apellido, a.nombre;", "columns": ["numero_acta", "estado_acta", "fecha_cierre", "materia", "legajo", "alumno", "nota_final", "resultado"], "rows": [[501, "CERRADA", "2024-12-10 18:30", "Bases de Datos", 1001, "Pérez, Juan", 8.0, "APROBADO"], [501, "CERRADA", "2024-12-10 18:30", "Bases de Datos", 1002, "Rodríguez, María", 7.5, "APROBADO"]], "category": "Auditoría de Actas & Inmutabilidad"}, {"id": "Q8", "name": "FUNCIÓN DE VENTANA — Historia Académica y Promedio Ponderado", "desc": "Computa el analítico oficial del alumno con AVG() OVER (PARTITION BY): obtiene el promedio general sin perder el detalle fila por fila de cada materia aprobada.", "sql": "SELECT \n    a.legajo,\n    a.apellido || ', ' || a.nombre AS alumno,\n    m.nombre AS materia,\n    m.anio_en_plan,\n    ie.fecha AS fecha_aprobacion,\n    ie.nota_final,\n    ROUND(AVG(ie.nota_final) OVER (PARTITION BY a.id), 2) AS promedio_general\nFROM instituto.alumno a\nJOIN instituto.inscripcion_examen ie ON ie.alumno_id = a.id\nJOIN instituto.mesa_examen me ON me.id = ie.mesa_examen_id\nJOIN instituto.materia m ON m.id = me.materia_id\nWHERE a.legajo = 1001 AND ie.nota_final >= 4.00\nORDER BY m.anio_en_plan, m.nombre;", "columns": ["legajo", "alumno", "materia", "anio_cursada", "fecha_aprobacion", "nota_final", "promedio_general"], "rows": [[1001, "Pérez, Juan", "Sistemas de Procesamiento de Datos", 1, "2024-07-05", 7.0, 7.67], [1001, "Pérez, Juan", "Programación I", 1, "2024-11-20", 8.0, 7.67], [1001, "Pérez, Juan", "Bases de Datos", 2, "2024-12-10", 8.0, 7.67]], "category": "Álgebra Relacional — Función de Ventana"}];
 const FOREIGN_KEYS_MATRIX = [{"source": "instituto.aviso", "sourceCol": "publicado_por_id", "target": "instituto.usuario", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Integridad de autoría del comunicado institucional."}, {"source": "instituto.plan_estudio", "sourceCol": "carrera_id", "target": "instituto.carrera", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Una carrera preserva sus planes oficiales históricos."}, {"source": "instituto.materia", "sourceCol": "plan_estudio_id", "target": "instituto.plan_estudio", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Inmutabilidad de unidades curriculares asignadas al plan."}, {"source": "instituto.correlatividad", "sourceCol": "materia_id", "target": "instituto.materia", "targetCol": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "cross": false, "rule": "Al suprimir una materia se eliminan sus dependencias activas."}, {"source": "instituto.correlatividad", "sourceCol": "materia_correlativa_id", "target": "instituto.materia", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "No se permite borrar materias que sean requisito de otras."}, {"source": "instituto.periodo_inscripcion", "sourceCol": "ciclo_lectivo_id", "target": "instituto.ciclo_lectivo", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Las ventanas de calendario dependen del ciclo lectivo."}, {"source": "instituto.alumno", "sourceCol": "usuario_id", "target": "instituto.usuario", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Vínculo 1:1 entre legajo físico de estudiante y cuenta de usuario."}, {"source": "instituto.inscripcion_carrera", "sourceCol": "alumno_id", "target": "instituto.alumno", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Preservación histórica de la matrícula del estudiante."}, {"source": "instituto.inscripcion_carrera", "sourceCol": "carrera_id", "target": "instituto.carrera", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "No se puede eliminar una carrera con estudiantes inscriptos."}, {"source": "instituto.docente", "sourceCol": "usuario_id", "target": "instituto.usuario", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Vínculo 1:1 entre legajo docente y credenciales institucionales."}, {"source": "instituto.asignacion_materia", "sourceCol": "docente_id", "target": "instituto.docente", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Auditoría de designaciones docentes en cátedras."}, {"source": "instituto.asignacion_materia", "sourceCol": "materia_id", "target": "instituto.materia", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "No se permite suprimir materias con docentes designados."}, {"source": "instituto.asignacion_materia", "sourceCol": "ciclo_lectivo_id", "target": "instituto.ciclo_lectivo", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Asignación contextualizada por año lectivo."}, {"source": "instituto.inscripcion_cursada", "sourceCol": "materia_id", "target": "instituto.materia", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Seguridad histórica del plan de cursadas."}, {"source": "instituto.inscripcion_cursada", "sourceCol": "alumno_id", "target": "instituto.alumno", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "El legajo de cursada no se destruye para preservar actas."}, {"source": "instituto.inscripcion_cursada", "sourceCol": "ciclo_lectivo_id", "target": "instituto.ciclo_lectivo", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Ciclo académico de la cursada."}, {"source": "instituto.asistencia", "sourceCol": "inscripcion_cursada_id", "target": "instituto.inscripcion_cursada", "targetCol": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "cross": false, "rule": "Eliminación subordinada en cascada del presentismo."}, {"source": "instituto.calificacion_parcial", "sourceCol": "inscripcion_cursada_id", "target": "instituto.inscripcion_cursada", "targetCol": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "cross": false, "rule": "Eliminación subordinada en cascada de parciales."}, {"source": "instituto.mesa_examen", "sourceCol": "materia_id", "target": "instituto.materia", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "La mesa examinadora certifica una materia oficial."}, {"source": "instituto.mesa_examen", "sourceCol": "ciclo_lectivo_id", "target": "instituto.ciclo_lectivo", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Ciclo lectivo del turno evaluador."}, {"source": "instituto.mesa_examen", "sourceCol": "docente_titular_id", "target": "instituto.docente", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Presidente del tribunal de examen final."}, {"source": "instituto.mesa_examen", "sourceCol": "docente_observador_id", "target": "instituto.docente", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Vocal u observador del tribunal examinador."}, {"source": "instituto.acta_examen", "sourceCol": "mesa_examen_id", "target": "instituto.mesa_examen", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Vínculo 1:1 único e inmutable entre mesa y acta digital."}, {"source": "instituto.inscripcion_examen", "sourceCol": "mesa_examen_id", "target": "instituto.mesa_examen", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Turno en el cual se inscribió el postulante."}, {"source": "instituto.inscripcion_examen", "sourceCol": "alumno_id", "target": "instituto.alumno", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Estudiante evaluado en examen final."}, {"source": "instituto.inscripcion_examen", "sourceCol": "acta_examen_id", "target": "instituto.acta_examen", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Asentamiento obligatorio en el acta formal definitiva."}, {"source": "instituto.plantilla_documento", "sourceCol": "cargada_por_usuario_id", "target": "instituto.usuario", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": false, "rule": "Trazabilidad del responsable de subida del modelo oficial."}, {"source": "isft189.documentos_metadata", "sourceCol": "carrera_id", "target": "instituto.carrera", "targetCol": "id", "onDelete": "RESTRICT", "onUpdate": "CASCADE", "cross": true, "rule": "Clave foránea cross-schema: vincula documentos RAG con la carrera del esquema académico."}, {"source": "isft189.documentos_vectoriales", "sourceCol": "documento_id", "target": "isft189.documentos_metadata", "targetCol": "id", "onDelete": "CASCADE", "onUpdate": "CASCADE", "cross": false, "rule": "Cascada completa: eliminar un documento remueve todos sus chunks y vectores HNSW asociados."}, {"source": "isft189.historial_consultas", "sourceCol": "usuario_id", "target": "isft189.usuarios", "targetCol": "id", "onDelete": "SET NULL", "onUpdate": "CASCADE", "cross": false, "rule": "Preservación de auditoría: si un usuario es borrado, se conserva la pregunta/respuesta con usuario NULL."}];
 
 
@@ -2616,15 +3944,62 @@ const MotionEngine = {
   }
 };
 
+/* ==========================================================================
+   RESALTADO DE SINTAXIS SQL (sin dependencias externas)
+   Resalta los bloques marcados con data-sql y el panel de consultas.
+   ========================================================================== */
+const SQL_KEYWORDS = [
+  'SELECT','FROM','WHERE','INNER','LEFT','RIGHT','OUTER','FULL','JOIN','ON','AND','OR',
+  'NOT','EXISTS','NULL','AS','ORDER','BY','GROUP','HAVING','LIMIT','INSERT','INTO','VALUES',
+  'UPDATE','SET','DELETE','CREATE','REPLACE','FUNCTION','PROCEDURE','RETURNS','RETURN',
+  'BEGIN','END','DECLARE','IF','THEN','ELSE','ELSIF','RAISE','EXCEPTION','NOTICE','FOUND',
+  'RETURNING','LANGUAGE','TRIGGER','BEFORE','AFTER','EACH','ROW','EXECUTE','WHEN','CASE',
+  'IN','BETWEEN','IS','TRUE','FALSE','DEFAULT','PRIMARY','KEY','FOREIGN','REFERENCES',
+  'CONSTRAINT','CHECK','UNIQUE','INDEX','USING','WITH','OVER','PARTITION','DISTINCT',
+  'COALESCE','SECURITY','DEFINER','VOID','NEW','OLD','PLPGSQL','BIGINT','INT','TEXT',
+  'NUMERIC','TIMESTAMPTZ','DATE','BOOLEAN','VARCHAR','ERRCODE','CURRENT_DATE','USING'
+];
+const SQL_FUNCTIONS = ['string_agg','count','avg','round','coalesce','now','length','btrim',
+  'current_date','left','right','to_char','concat','to_jsonb'];
+
+function highlightSqlText(raw) {
+  let s = raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  // 1) comentarios de una línea
+  s = s.replace(/(--[^\n]*)/g, '<span class="cm">$1</span>');
+  // 2) literales de cadena
+  s = s.replace(/('[^'\n]*')/g, '<span class="st">$1</span>');
+  // 3) palabras clave y funciones
+  const kw = SQL_KEYWORDS.join('|');
+  const fn = SQL_FUNCTIONS.join('|');
+  s = s.replace(new RegExp(`\\b(${kw})\\b`, 'g'), '<span class="kw">$1</span>');
+  s = s.replace(new RegExp(`\\b(${fn})\\b`, 'g'), '<span class="fn">$1</span>');
+
+  return s;
+}
+
+function highlightCodeBlocks() {
+  document.querySelectorAll('pre[data-sql]:not([data-highlighted])').forEach(pre => {
+    pre.innerHTML = highlightSqlText(pre.textContent);
+    pre.setAttribute('data-highlighted', '1');
+  });
+}
+
 // Estado reactivo de la aplicación
-const AppState = {
-  currentView: 'dashboard',
+const AppState = {  currentView: 'expo',
   schemaFilter: 'ALL',
   moduleFilter: 'ALL',
   searchTerm: '',
   viewMode: 'grid',
   activeDrawerTable: null,
-  activeQueryId: 'Q1'
+  activeQueryId: 'Q1',
+  expoSlide: 0,
+  validationTab: 'queries',
+  fkFilter: 'ALL',
+  erMode: 'compact'
 };
 
 // Inicialización de la aplicación
@@ -2633,9 +4008,14 @@ document.addEventListener('DOMContentLoaded', () => {
     lucide.createIcons();
   }
 
+  renderExpoProgress();
+  renderExpoSlide(0);
+  renderErMap();
+  renderForeignKeyMatrix();
   renderDictionary();
   renderQueriesNav();
   renderQueryDetail('Q1');
+  highlightCodeBlocks();
   setupKeyboardShortcuts();
 });
 
@@ -2654,6 +4034,14 @@ function setupKeyboardShortcuts() {
       if (input) input.focus();
     } else if (e.key === 'Escape') {
       closeDrawerDirect();
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      // Navegación del modo exposición (solo con el modal cerrado y sin foco en un input)
+      const drawerOpen = document.getElementById('drawerBackdrop').classList.contains('active');
+      const tag = document.activeElement ? document.activeElement.tagName : 'BODY';
+      if (AppState.currentView === 'expo' && !drawerOpen && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+        if (e.key === 'ArrowRight') expoNext(); else expoPrev();
+      }
     }
   });
 }
@@ -2661,22 +4049,22 @@ function setupKeyboardShortcuts() {
 // Cambio de Vistas Principales
 function switchView(viewName) {
   AppState.currentView = viewName;
-  const views = ['dashboard', 'dictionary', 'rag', 'validation', 'automation'];
+  const views = ['expo', 'dashboard', 'dictionary', 'rag', 'validation', 'automation'];
   const buttons = document.querySelectorAll('.nav-tabs .tab-btn');
   buttons.forEach((btn, idx) => {
     btn.classList.toggle('active', views[idx] === viewName);
   });
-  
+
   const sections = document.querySelectorAll('.view-section');
   sections.forEach(sec => sec.classList.remove('active'));
-  
+
   const targetId = (viewName === 'rag' || viewName === 'diagrams') ? 'view-rag' : `view-${viewName}`;
   const target = document.getElementById(targetId);
   if (target) {
     target.classList.add('active');
     MotionEngine.animateView(target);
   }
-  
+
   if (window.lucide) lucide.createIcons();
 }
 
@@ -2712,9 +4100,19 @@ function setViewMode(mode) {
   AppState.viewMode = mode;
   document.getElementById('btnViewGrid').classList.toggle('active', mode === 'grid');
   document.getElementById('btnViewTable').classList.toggle('active', mode === 'table');
-  
+  document.getElementById('btnViewEr').classList.toggle('active', mode === 'er');
+
   document.getElementById('tablesGridContainer').style.display = (mode === 'grid') ? 'grid' : 'none';
   document.getElementById('tablesTableContainer').style.display = (mode === 'table') ? 'block' : 'none';
+  document.getElementById('erMapContainer').style.display = (mode === 'er') ? 'block' : 'none';
+
+  const counter = document.getElementById('resultsCounter');
+  if (counter) counter.style.display = (mode === 'er') ? 'none' : 'block';
+
+  if (mode === 'er') {
+    renderErMap();
+    if (window.lucide) lucide.createIcons();
+  }
 }
 
 // Renderizado reactivo del Diccionario
@@ -2887,7 +4285,7 @@ function inspectTable(tableId) {
   }
   
   // Llenar DDL
-  document.getElementById('drawerDdlCode').textContent = table.ddl;
+  document.getElementById('drawerDdlCode').innerHTML = highlightSqlText(table.ddl);
   
   // Reset botón copy
   const btnCopy = document.getElementById('btnCopyDdl');
@@ -2949,29 +4347,211 @@ function copyCurrentDdl() {
   });
 }
 
-// Diagramas Sub-tabs
-function switchDiagramTab(subtab) {
-  AppState.diagramSubtab = subtab;
-  const btnEr = document.getElementById('btnSubtabER');
-  const btnRag = document.getElementById('btnSubtabRAG');
+/* ==========================================================================
+   MODO EXPOSICIÓN — RECORRIDO SECUENCIAL (11 PANTALLAS)
+   ========================================================================== */
+function getExpoSlides() {
+  return Array.from(document.querySelectorAll('#view-expo .expo-slide'));
+}
 
-  if (btnEr) btnEr.classList.toggle('active', subtab === 'er');
-  if (btnRag) btnRag.classList.toggle('active', subtab === 'rag');
-  
-  const erCont = document.getElementById('subtab-er-container');
-  const ragCont = document.getElementById('subtab-rag-container');
+function renderExpoProgress() {
+  const slides = getExpoSlides();
+  const progress = document.getElementById('expoProgress');
+  if (!progress) return;
+  progress.innerHTML = slides.map((_, i) =>
+    `<button class="expo-dot ${i === AppState.expoSlide ? 'active' : ''}" title="Pantalla ${i + 1}" onclick="expoGo(${i})"></button>`
+  ).join('');
+}
 
-  if (erCont) erCont.style.display = (subtab === 'er') ? 'block' : 'none';
-  if (ragCont) ragCont.style.display = (subtab === 'rag') ? 'block' : 'none';
-  
-  if (subtab === 'er') {
-    MotionEngine.animateView(erCont);
-    requestAnimationFrame(() => {
-      setTimeout(fitCompiledSvg, 30);
-    });
-  } else if (subtab === 'rag') {
-    MotionEngine.animateView(ragCont);
-  }
+function renderExpoSlide(index) {
+  const slides = getExpoSlides();
+  if (!slides.length) return;
+
+  const clamped = Math.max(0, Math.min(index, slides.length - 1));
+  AppState.expoSlide = clamped;
+
+  slides.forEach((slide, i) => slide.classList.toggle('active', i === clamped));
+
+  const kicker = document.getElementById('expoKicker');
+  const counter = document.getElementById('expoCounter');
+  const label = slides[clamped].dataset.kicker || '';
+  const num = String(clamped + 1).padStart(2, '0');
+  const total = String(slides.length).padStart(2, '0');
+
+  if (kicker) kicker.textContent = `Paso ${num} / ${total} — ${label}`;
+  if (counter) counter.innerHTML = `<b>${num}</b> / ${total}`;
+
+  const prev = document.getElementById('expoPrev');
+  const next = document.getElementById('expoNext');
+  if (prev) prev.disabled = clamped === 0;
+  if (next) next.disabled = clamped === slides.length - 1;
+
+  renderExpoProgress();
+  if (window.lucide) lucide.createIcons();
+}
+
+function expoGo(index) { renderExpoSlide(index); }
+function expoNext() { renderExpoSlide(AppState.expoSlide + 1); }
+function expoPrev() { renderExpoSlide(AppState.expoSlide - 1); }
+
+/* ==========================================================================
+   MAPA ENTIDAD-RELACIÓN — generado desde TABLES_DATA
+   ========================================================================== */
+const MODULE_COLORS = {
+  'PK-SEC': '#3b82f6',
+  'PK-CUR': '#10b981',
+  'PK-ALU': '#8b5cf6',
+  'PK-DOC': '#06b6d4',
+  'PK-CURS': '#f59e0b',
+  'PK-EXAM': '#f43f5e',
+  'PK-DOCUM': '#64748b',
+  'RAG-CORE': '#10b981'
+};
+
+function renderErMap() {
+  const container = document.getElementById('expoErMap');
+  if (!container) return;
+
+  const compact = AppState.erMode !== 'columns';
+  const order = ['PK-SEC', 'PK-CUR', 'PK-ALU', 'PK-DOC', 'PK-CURS', 'PK-EXAM', 'PK-DOCUM'];
+  const institutoTables = TABLES_DATA.filter(t => t.schema === 'instituto');
+
+  container.innerHTML = order.map(mod => {
+    const tables = institutoTables.filter(t => t.module === mod);
+    if (!tables.length) return '';
+    const name = tables[0].moduleName;
+
+    const entities = tables.map(t => {
+      const pk = t.columns.find(c => c.isPk);
+      const fks = t.columns.filter(c => c.isFk);
+      const rest = t.columns.filter(c => !c.isPk && !c.isFk);
+
+      // --- Vista compacta: una línea por entidad (PK + destinos de las FK) ---
+      if (compact) {
+        const targets = [...new Set(fks.map(c => {
+          const parts = (c.fkTarget || '').split('.');
+          return parts.length >= 2 ? parts[1] : (c.fkTarget || '?');
+        }))];
+        const tg = targets.length
+          ? `<span class="tg"><span class="arrow-fk">→</span> ${targets.join(' · ')}</span>`
+          : `<span class="tg">sin FK</span>`;
+        const pkMark = pk ? '<span class="pk-dot"></span>' : '<span class="no-pk"></span>';
+        return `
+          <div class="er-chip" onclick="inspectTable('${t.id}')"
+               title="${t.name} — ${t.columns.length} columnas · ${fks.length} FK">
+            <span class="nm">${pkMark}${t.name}</span>${tg}
+          </div>`;
+      }
+
+      // --- Vista detallada: columnas con PK / FK / muestra de atributos ---
+      const rows = [];
+      if (pk) {
+        rows.push(`<div class="er-col is-pk"><span class="tag pk">PK</span>${pk.name}</div>`);
+      }
+      fks.forEach(c => {
+        // fkTarget viene como "esquema.tabla.columna": mostramos la tabla destino.
+        const parts = (c.fkTarget || '').split('.');
+        const target = parts.length >= 2 ? parts[1] : (c.fkTarget || '?');
+        rows.push(`<div class="er-col is-fk"><span class="tag fk">FK</span>${c.name}<span class="to">→ ${target}</span></div>`);
+      });
+      rest.slice(0, 1).forEach(c => {
+        rows.push(`<div class="er-col">${c.name}</div>`);
+      });
+
+      const extra = t.columns.length - rows.length;
+      const more = extra > 0 ? `<div class="er-more">+ ${extra} columna${extra > 1 ? 's' : ''} más…</div>` : '';
+
+      return `
+        <div class="er-entity">
+          <div class="er-entity-name" onclick="inspectTable('${t.id}')" title="Abrir ficha técnica de ${t.name}">
+            <span>${t.name}</span>
+            <span class="cols-n">${t.columns.length}c</span>
+          </div>
+          <div class="er-cols">${rows.join('')}${more}</div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="er-cluster" style="--cluster:${MODULE_COLORS[mod] || '#3b82f6'}">
+        <div class="er-cluster-head">
+          <h5>${name}</h5>
+          <span>${tables.length} tabla${tables.length > 1 ? 's' : ''}</span>
+        </div>
+        ${entities}
+      </div>`;
+  }).join('');
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function setErMode(mode) {
+  AppState.erMode = mode;
+  const compactBtn = document.getElementById('btnErCompact');
+  const colsBtn = document.getElementById('btnErCols');
+  if (compactBtn) compactBtn.classList.toggle('active', mode === 'compact');
+  if (colsBtn) colsBtn.classList.toggle('active', mode === 'columns');
+  renderErMap();
+}
+
+/* ==========================================================================
+   SUB-VISTAS DE LA SECCIÓN CONSULTAS: QUERIES / MATRIZ FK
+   ========================================================================== */
+function switchValidationTab(tab) {
+  AppState.validationTab = tab;
+  document.getElementById('btnValQueries').classList.toggle('active', tab === 'queries');
+  document.getElementById('btnValFk').classList.toggle('active', tab === 'fk');
+  document.getElementById('valQueriesView').style.display = (tab === 'queries') ? 'block' : 'none';
+  document.getElementById('valFkView').style.display = (tab === 'fk') ? 'block' : 'none';
+  if (tab === 'fk') renderForeignKeyMatrix();
+  if (window.lucide) lucide.createIcons();
+}
+
+function filterFk(rule) {
+  AppState.fkFilter = rule;
+  document.getElementById('fkFilterAll').classList.toggle('active', rule === 'ALL');
+  document.getElementById('fkFilterRestrict').classList.toggle('active', rule === 'RESTRICT');
+  document.getElementById('fkFilterCascade').classList.toggle('active', rule === 'CASCADE');
+  document.getElementById('fkFilterSetNull').classList.toggle('active', rule === 'SET NULL');
+  document.getElementById('fkFilterCross').classList.toggle('active', rule === 'CROSS');
+  renderForeignKeyMatrix();
+}
+
+function renderForeignKeyMatrix() {
+  const tbody = document.getElementById('fkTableBody');
+  const counter = document.getElementById('fkCounter');
+  if (!tbody) return;
+
+  const input = document.getElementById('fkSearchInput');
+  const term = input ? input.value.trim().toLowerCase() : '';
+
+  const filtered = FOREIGN_KEYS_MATRIX.filter(fk => {
+    if (AppState.fkFilter === 'CROSS' && !fk.cross) return false;
+    if (['RESTRICT', 'CASCADE', 'SET NULL'].includes(AppState.fkFilter) && fk.onDelete !== AppState.fkFilter) {
+      return false;
+    }
+    if (term) {
+      const haystack = `${fk.source} ${fk.sourceCol} ${fk.target} ${fk.targetCol} ${fk.rule} ${fk.onDelete}`.toLowerCase();
+      if (!haystack.includes(term)) return false;
+    }
+    return true;
+  });
+
+  if (counter) counter.textContent = `Mostrando ${filtered.length} de ${FOREIGN_KEYS_MATRIX.length} relaciones`;
+
+  tbody.innerHTML = filtered.map(fk => {
+    const ruleClass = fk.onDelete === 'SET NULL' ? 'SETNULL' : fk.onDelete;
+    return `
+      <tr>
+        <td class="mono">${fk.source}</td>
+        <td class="mono" style="color:#93c5fd;">${fk.sourceCol}</td>
+        <td class="arrow-cell">→</td>
+        <td class="mono">${fk.target}${fk.cross ? '<span class="fk-cross-flag">CROSS</span>' : ''}</td>
+        <td><span class="rule-badge ${ruleClass}">${fk.onDelete}</span></td>
+        <td><span class="rule-badge ${fk.onUpdate === 'SET NULL' ? 'SETNULL' : fk.onUpdate}">${fk.onUpdate}</span></td>
+        <td class="why">${fk.rule}</td>
+      </tr>`;
+  }).join('');
+
   if (window.lucide) lucide.createIcons();
 }
 
@@ -3012,7 +4592,7 @@ function renderQueryDetail(queryId) {
     <div class="query-detail-desc">${q.desc}</div>
     
     <div class="ddl-container" style="margin-bottom:20px;">
-      <pre class="sql-code">${q.sql}</pre>
+      <pre class="sql-code">${highlightSqlText(q.sql)}</pre>
     </div>
     
     <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:8px;">
@@ -3051,9 +4631,6 @@ function copyQueryCode(queryId) {
     if (window.lucide) lucide.createIcons();
   });
 }
-
-// Render Matriz de Claves Foráneas
-
 
 // Helper de Toast Notifications
 function showToast(message) {
