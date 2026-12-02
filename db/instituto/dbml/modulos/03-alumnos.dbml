@@ -1,0 +1,66 @@
+// ============================================================================
+// 3. ALUMNOS Y LEGAJOS
+// Tablas: alumno, inscripcion_carrera
+// (Definición completa de 'alumno' — se referencia desde 05-cursadas y 06-examenes)
+// Enums: estado_alumno, estado_inscripcion_carrera
+// ============================================================================
+
+Enum estado_alumno {
+  ACTIVO
+  BAJA
+}
+
+Enum estado_inscripcion_carrera {
+  ACTIVA
+  BAJA
+}
+
+Table alumno {
+  id bigint [pk, increment]
+  usuario_id bigint [not null, unique]
+  legajo int [not null, unique]
+  nombre varchar(100) [not null]
+  apellido varchar(100) [not null]
+  dni varchar(20) [not null, unique]
+  fecha_nacimiento date [not null]
+  email varchar(150) [not null]
+  telefono varchar(50)
+  estado estado_alumno [not null, default: 'ACTIVO']
+
+  Note: 'Legajo y datos personales del estudiante (RF-001 a RF-004).'
+}
+
+Table inscripcion_carrera {
+  id bigint [pk, increment]
+  alumno_id bigint [not null]
+  carrera_id bigint [not null]
+  fecha_inscripcion date [not null, default: `CURRENT_DATE`]
+  estado estado_inscripcion_carrera [not null, default: 'ACTIVA']
+
+  indexes {
+    (alumno_id, carrera_id) [unique]
+  }
+
+  Note: 'Matriculación formal del alumno en una carrera (RF-018).'
+}
+
+// ---- Tablas de referencia desde otros módulos (solo PK para dibujar conexión) ----
+// Definición completa de 'usuario' en 01-seguridad.dbml
+// Definición completa de 'carrera' en 02-curricular.dbml
+Table usuario {
+  id bigint [pk]
+}
+Table carrera {
+  id bigint [pk]
+}
+
+// ---- Relaciones internas ----
+Ref: inscripcion_carrera.alumno_id > alumno.id [delete: restrict, update: cascade]
+
+// ---- Relaciones cruzadas (conexión visual en este módulo) ----
+Ref: inscripcion_carrera.carrera_id > carrera.id [delete: restrict, update: cascade]
+Ref: alumno.usuario_id - usuario.id [delete: restrict, update: cascade]
+
+// ---- Usado desde otros módulos (ver comentarios allá) ----
+// inscripcion_cursada.alumno_id > alumno.id          [ver 05-cursadas.dbml]
+// inscripcion_examen.alumno_id > alumno.id           [ver 06-examenes.dbml]

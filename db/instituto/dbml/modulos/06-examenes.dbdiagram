@@ -1,0 +1,61 @@
+{
+  "version": "4.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "relationshipMode": "All",
+    "tablePositions": [
+      {
+        "name": "mesa_examen",
+        "schemaName": "public",
+        "x": 215.83327915403595,
+        "y": -735.9433860137228
+      },
+      {
+        "name": "acta_examen",
+        "schemaName": "public",
+        "x": 901.1983998704764,
+        "y": -766.9773602328053
+      },
+      {
+        "name": "inscripcion_examen",
+        "schemaName": "public",
+        "x": 672.6328322561255,
+        "y": -398.76396342946396
+      },
+      {
+        "name": "materia",
+        "schemaName": "public",
+        "x": -245.2907409146428,
+        "y": -735.9433860137228
+      },
+      {
+        "name": "ciclo_lectivo",
+        "schemaName": "public",
+        "x": -271.2875670865178,
+        "y": -603.1777280941603
+      },
+      {
+        "name": "docente",
+        "schemaName": "public",
+        "x": -245.7128600552678,
+        "y": -482.96910888503135
+      },
+      {
+        "name": "alumno",
+        "schemaName": "public",
+        "x": 440.6525472862844,
+        "y": -263.43436820877355
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [],
+    "elementPositions": [],
+    "groupCollapseStates": [],
+    "linkPaths": []
+  },
+  "views": {}
+}

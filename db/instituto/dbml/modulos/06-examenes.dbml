@@ -1,0 +1,84 @@
+// ============================================================================
+// 6. MESAS DE EXAMEN Y ACTAS
+// Tablas: mesa_examen, acta_examen, inscripcion_examen
+// (Definición completa de 'mesa_examen' — se referencia desde acta_examen e inscripcion_examen)
+// Enums: estado_acta, estado_inscripcion_examen
+// ============================================================================
+
+Enum estado_acta {
+  ABIERTA
+  CERRADA
+}
+
+Enum estado_inscripcion_examen {
+  INSCRIPTO
+  ANULADO
+}
+
+Table mesa_examen {
+  id bigint [pk, increment]
+  materia_id bigint [not null]
+  ciclo_lectivo_id bigint [not null]
+  fecha date [not null]
+  hora time [not null]
+  docente_titular_id bigint [not null]
+  docente_observador_id bigint [null]
+
+  Note: 'Mesa evaluadora programada con tribunal docente (RF-017, RF-023).'
+}
+
+Table acta_examen {
+  id bigint [pk, increment]
+  mesa_examen_id bigint [not null, unique]
+  numero int [not null, unique]
+  estado estado_acta [not null, default: 'ABIERTA']
+  fecha_cierre timestamptz [null]
+
+  Note: 'Acta digital oficial; cerrada queda bloqueada e inmutable (RF-034 a RF-036).'
+}
+
+Table inscripcion_examen {
+  id bigint [pk, increment]
+  mesa_examen_id bigint [not null]
+  alumno_id bigint [not null]
+  acta_examen_id bigint [null]
+  fecha date [not null, default: `CURRENT_DATE`]
+  fuera_de_termino boolean [not null, default: false]
+  nota_final numeric(4,2) [null]
+  estado estado_inscripcion_examen [not null, default: 'INSCRIPTO']
+
+  indexes {
+    (alumno_id, mesa_examen_id) [unique]
+  }
+
+  Note: 'Inscripción a final y calificación asentada en el acta (RF-024 a RF-027, RF-035).'
+}
+
+// ---- Tablas de referencia desde otros módulos (solo PK para dibujar conexión) ----
+// Definición completa de 'materia' y 'ciclo_lectivo' en 02-curricular.dbml
+// Definición completa de 'docente' en 04-docentes.dbml
+// Definición completa de 'alumno' en 03-alumnos.dbml
+Table materia {
+  id bigint [pk]
+}
+Table ciclo_lectivo {
+  id bigint [pk]
+}
+Table docente {
+  id bigint [pk]
+}
+Table alumno {
+  id bigint [pk]
+}
+
+// ---- Relaciones internas ----
+Ref: acta_examen.mesa_examen_id - mesa_examen.id [delete: restrict, update: cascade]
+Ref: inscripcion_examen.mesa_examen_id > mesa_examen.id [delete: restrict, update: cascade]
+Ref: inscripcion_examen.acta_examen_id > acta_examen.id [delete: restrict, update: cascade]
+
+// ---- Relaciones cruzadas (conexión visual en este módulo) ----
+Ref: mesa_examen.materia_id > materia.id [delete: restrict, update: cascade]
+Ref: mesa_examen.ciclo_lectivo_id > ciclo_lectivo.id [delete: restrict, update: cascade]
+Ref: mesa_examen.docente_titular_id > docente.id [delete: restrict, update: cascade]
+Ref: mesa_examen.docente_observador_id > docente.id [delete: restrict, update: cascade]
+Ref: inscripcion_examen.alumno_id > alumno.id [delete: restrict, update: cascade]

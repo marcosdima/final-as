@@ -1,0 +1,49 @@
+{
+  "version": "4.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "relationshipMode": "All",
+    "tablePositions": [
+      {
+        "name": "docente",
+        "schemaName": "public",
+        "x": -42.10728270689129,
+        "y": 22.55751857695435
+      },
+      {
+        "name": "asignacion_materia",
+        "schemaName": "public",
+        "x": 525.16845703125,
+        "y": 122
+      },
+      {
+        "name": "usuario",
+        "schemaName": "public",
+        "x": -325.8269718928135,
+        "y": 22.55751857695435
+      },
+      {
+        "name": "materia",
+        "schemaName": "public",
+        "x": 860.5605556227094,
+        "y": 273.0896155143017
+      },
+      {
+        "name": "ciclo_lectivo",
+        "schemaName": "public",
+        "x": 253.50323744783182,
+        "y": 273.0896155143017
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [],
+    "elementPositions": [],
+    "groupCollapseStates": [],
+    "linkPaths": []
+  },
+  "views": {}
+}

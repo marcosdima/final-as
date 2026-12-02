@@ -1,0 +1,84 @@
+// ============================================================================
+// 5. CURSADAS, ASISTENCIAS Y PARCIALES
+// Tablas: inscripcion_cursada, asistencia, calificacion_parcial
+// (Definición completa de 'inscripcion_cursada' — se referencia desde asistencia y calificacion_parcial)
+// Enums: condicion_cursada, instancia_evaluacion
+// ============================================================================
+
+Enum condicion_cursada {
+  CURSANDO
+  REGULAR
+  PROMOCIONADO
+  LIBRE
+}
+
+Enum instancia_evaluacion {
+  PARCIAL
+  TRABAJO_PRACTICO
+}
+
+Table inscripcion_cursada {
+  id bigint [pk, increment]
+  materia_id bigint [not null]
+  alumno_id bigint [not null]
+  ciclo_lectivo_id bigint [not null]
+  fecha date [not null, default: `CURRENT_DATE`]
+  condicion condicion_cursada [not null, default: 'CURSANDO']
+  fuera_de_termino boolean [not null, default: false]
+
+  indexes {
+    (alumno_id, materia_id, ciclo_lectivo_id) [unique]
+  }
+
+  Note: 'Inscripción a materia y condición final alcanzada (RF-019, RF-020, RF-032).'
+}
+
+Table asistencia {
+  id bigint [pk, increment]
+  inscripcion_cursada_id bigint [not null]
+  fecha_clase date [not null]
+  presente boolean [not null]
+
+  indexes {
+    (inscripcion_cursada_id, fecha_clase) [unique]
+  }
+
+  Note: 'Presentismo por clase para cálculo de porcentaje (RF-028, RF-029).'
+}
+
+Table calificacion_parcial {
+  id bigint [pk, increment]
+  inscripcion_cursada_id bigint [not null]
+  instancia instancia_evaluacion [not null]
+  numero_instancia int [not null, default: 1]
+  nota numeric(4,2) [not null]
+  fecha_carga date [not null, default: `CURRENT_DATE`]
+
+  indexes {
+    (inscripcion_cursada_id, instancia, numero_instancia) [unique]
+  }
+
+  Note: 'Calificación de parcial o trabajo práctico en la cursada (RF-030, RF-031).'
+}
+
+// ---- Tablas de referencia desde otros módulos (solo PK para dibujar conexión) ----
+// Definición completa de 'alumno' en 03-alumnos.dbml
+// Definición completa de 'materia' y 'ciclo_lectivo' en 02-curricular.dbml
+Table alumno {
+  id bigint [pk]
+}
+Table materia {
+  id bigint [pk]
+}
+Table ciclo_lectivo {
+  id bigint [pk]
+}
+
+// ---- Relaciones internas ----
+Ref: asistencia.inscripcion_cursada_id > inscripcion_cursada.id [delete: cascade, update: cascade]
+Ref: calificacion_parcial.inscripcion_cursada_id > inscripcion_cursada.id [delete: cascade, update: cascade]
+
+// ---- Relaciones cruzadas (conexión visual en este módulo) ----
+Ref: inscripcion_cursada.alumno_id > alumno.id [delete: restrict, update: cascade]
+Ref: inscripcion_cursada.materia_id > materia.id [delete: restrict, update: cascade]
+Ref: inscripcion_cursada.ciclo_lectivo_id > ciclo_lectivo.id [delete: restrict, update: cascade]

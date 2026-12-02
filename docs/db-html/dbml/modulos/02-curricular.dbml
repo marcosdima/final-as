@@ -1,0 +1,102 @@
+// ============================================================================
+// 2. ESTRUCTURA CURRICULAR Y CICLO LECTIVO
+// Tablas: carrera, plan_estudio, materia, correlatividad, ciclo_lectivo, periodo_inscripcion
+// Enums: tipo_correlatividad, estado_ciclo, tipo_periodo
+// ============================================================================
+
+Enum tipo_correlatividad {
+  PARA_CURSAR
+  PARA_RENDIR
+}
+
+Enum estado_ciclo {
+  ABIERTO
+  CERRADO
+}
+
+Enum tipo_periodo {
+  CURSADA
+  EXAMEN
+}
+
+Table carrera {
+  id bigint [pk, increment]
+  nombre varchar(150) [not null, unique]
+  titulo_otorgado varchar(200) [not null]
+  activa boolean [not null, default: true]
+
+  Note: 'Carrera terciaria dictada en la institución (RF-005, RF-006).'
+}
+
+Table plan_estudio {
+  id bigint [pk, increment]
+  carrera_id bigint [not null]
+  anio int [not null]
+  resolucion varchar(100)
+  vigente boolean [not null, default: true]
+
+  indexes {
+    (carrera_id, anio) [unique]
+  }
+
+  Note: 'Plan de estudios formal asociado a una carrera (RF-007).'
+}
+
+Table materia {
+  id bigint [pk, increment]
+  plan_estudio_id bigint [not null]
+  nombre varchar(150) [not null]
+  anio_en_plan int [not null]
+  carga_horaria int [not null]
+
+  indexes {
+    (plan_estudio_id, nombre) [unique]
+  }
+
+  Note: 'Materia o unidad curricular perteneciente a un plan de estudio (RF-008).'
+}
+
+Table correlatividad {
+  id bigint [pk, increment]
+  materia_id bigint [not null]
+  materia_correlativa_id bigint [not null]
+  tipo tipo_correlatividad [not null]
+
+  indexes {
+    (materia_id, materia_correlativa_id, tipo) [unique]
+  }
+
+  Note: 'Régimen de correlatividades para cursar (RF-021) o rendir final (RF-009, RF-026).'
+}
+
+Table ciclo_lectivo {
+  id bigint [pk, increment]
+  anio int [not null, unique]
+  estado estado_ciclo [not null, default: 'ABIERTO']
+
+  Note: 'Año lectivo institucional (RF-010).'
+}
+
+Table periodo_inscripcion {
+  id bigint [pk, increment]
+  ciclo_lectivo_id bigint [not null]
+  tipo tipo_periodo [not null]
+  fecha_inicio date [not null]
+  fecha_fin date [not null]
+
+  Note: 'Ventana temporal habilitada para inscripciones ordinarias (RF-010).'
+}
+
+// ---- Relaciones internas ----
+Ref: plan_estudio.carrera_id > carrera.id [delete: restrict, update: cascade]
+Ref: materia.plan_estudio_id > plan_estudio.id [delete: restrict, update: cascade]
+Ref: correlatividad.materia_id > materia.id [delete: cascade, update: cascade]
+Ref: correlatividad.materia_correlativa_id > materia.id [delete: restrict, update: cascade]
+Ref: periodo_inscripcion.ciclo_lectivo_id > ciclo_lectivo.id [delete: restrict, update: cascade]
+
+// ---- Referencias cruzadas (ver otros módulos) ----
+// asignacion_materia.ciclo_lectivo_id > ciclo_lectivo.id        [ver 04-docentes.dbml]
+// inscripcion_cursada.ciclo_lectivo_id > ciclo_lectivo.id       [ver 05-cursadas.dbml]
+// inscripcion_carrera.carrera_id > carrera.id                   [ver 03-alumnos.dbml]
+// mesa_examen.ciclo_lectivo_id > ciclo_lectivo.id               [ver 06-examenes.dbml]
+// mesa_examen.materia_id > materia.id                           [ver 06-examenes.dbml]

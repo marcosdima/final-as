@@ -1,0 +1,55 @@
+{
+  "version": "4.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "relationshipMode": "All",
+    "tablePositions": [
+      {
+        "name": "inscripcion_cursada",
+        "schemaName": "public",
+        "x": 444.08251953125,
+        "y": 12
+      },
+      {
+        "name": "asistencia",
+        "schemaName": "public",
+        "x": 975.79736328125,
+        "y": -139.5633906758958
+      },
+      {
+        "name": "calificacion_parcial",
+        "schemaName": "public",
+        "x": 975.79736328125,
+        "y": 218
+      },
+      {
+        "name": "alumno",
+        "schemaName": "public",
+        "x": -9.34695643322476,
+        "y": 80.31026058631937
+      },
+      {
+        "name": "materia",
+        "schemaName": "public",
+        "x": -10.318147839474761,
+        "y": -14.620521172638405
+      },
+      {
+        "name": "ciclo_lectivo",
+        "schemaName": "public",
+        "x": -36.73709315197476,
+        "y": 187.1713914902282
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [],
+    "elementPositions": [],
+    "groupCollapseStates": [],
+    "linkPaths": []
+  },
+  "views": {}
+}

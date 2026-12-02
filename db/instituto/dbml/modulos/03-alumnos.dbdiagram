@@ -1,0 +1,43 @@
+{
+  "version": "4.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "relationshipMode": "All",
+    "tablePositions": [
+      {
+        "name": "alumno",
+        "schemaName": "public",
+        "x": 12,
+        "y": 12
+      },
+      {
+        "name": "inscripcion_carrera",
+        "schemaName": "public",
+        "x": 538.9130859375,
+        "y": 12
+      },
+      {
+        "name": "usuario",
+        "schemaName": "public",
+        "x": -289.93375598025233,
+        "y": 51.605809115431725
+      },
+      {
+        "name": "carrera",
+        "schemaName": "public",
+        "x": 1049.5281389963354,
+        "y": 76
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [],
+    "elementPositions": [],
+    "groupCollapseStates": [],
+    "linkPaths": []
+  },
+  "views": {}
+}

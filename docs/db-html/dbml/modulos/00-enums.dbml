@@ -1,0 +1,62 @@
+// ============================================================================
+// 0. ENUMS — Dominios de valores cerrados (compartidos por todos los módulos)
+// ============================================================================
+
+Enum rol_usuario {
+  ALUMNO
+  DOCENTE
+  PRECEPTOR
+  ADMINISTRADOR
+}
+
+Enum tipo_correlatividad {
+  PARA_CURSAR
+  PARA_RENDIR
+}
+
+Enum estado_ciclo {
+  ABIERTO
+  CERRADO
+}
+
+Enum tipo_periodo {
+  CURSADA
+  EXAMEN
+}
+
+Enum estado_alumno {
+  ACTIVO
+  BAJA
+}
+
+Enum estado_inscripcion_carrera {
+  ACTIVA
+  BAJA
+}
+
+Enum cargo_docente {
+  TITULAR
+  OBSERVADOR
+}
+
+Enum condicion_cursada {
+  CURSANDO
+  REGULAR
+  PROMOCIONADO
+  LIBRE
+}
+
+Enum instancia_evaluacion {
+  PARCIAL
+  TRABAJO_PRACTICO
+}
+
+Enum estado_acta {
+  ABIERTA
+  CERRADA
+}
+
+Enum estado_inscripcion_examen {
+  INSCRIPTO
+  ANULADO
+}

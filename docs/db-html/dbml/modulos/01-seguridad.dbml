@@ -1,0 +1,45 @@
+// ============================================================================
+// 1. SEGURIDAD Y ACCESOS
+// Tablas: usuario, aviso
+// (Definición completa de 'usuario' — se referencia desde otros módulos)
+// Enum: rol_usuario
+// ============================================================================
+
+Enum rol_usuario {
+  ALUMNO
+  DOCENTE
+  PRECEPTOR
+  ADMINISTRADOR
+}
+
+Table usuario {
+  id bigint [pk, increment]
+  nombre varchar(100) [not null]
+  email varchar(150) [not null, unique]
+  password_hash varchar(255) [not null]
+  rol rol_usuario [not null]
+  fecha_alta timestamptz [not null, default: `now()`]
+  activo boolean [not null, default: true]
+
+  Note: 'Cuenta de acceso al sistema con autenticación y rol RBAC (RF-041 a RF-043).'
+}
+
+Table aviso {
+  id bigint [pk, increment]
+  publicado_por_id bigint [not null]
+  titulo varchar(200) [not null]
+  cuerpo text [not null]
+  fecha_publicacion timestamptz [not null, default: `now()`]
+  dirigido_a rol_usuario [null] // NULL = comunicado general para toda la institución
+
+  Note: 'Aviso o comunicado oficial publicado por la administración (RF-044).'
+}
+
+// ---- Relaciones internas ----
+Ref: aviso.publicado_por_id > usuario.id [delete: restrict, update: cascade]
+
+// ---- Referencias cruzadas desde otros módulos (ver comentarios allá) ----
+// plantilla_documento.cargada_por_usuario_id > usuario.id   [ver 07-documentos.dbml]
+// alumno.usuario_id - usuario.id                            [ver 03-alumnos.dbml]
+// docente.usuario_id - usuario.id                           [ver 04-docentes.dbml]
+// inscripcion_examen.alumno_id > alumno.id                  [ver 06-examenes.dbml] (alumno se define en 03)

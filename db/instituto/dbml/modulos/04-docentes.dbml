@@ -1,0 +1,62 @@
+// ============================================================================
+// 4. DOCENTES Y ASIGNACIONES
+// Tablas: docente, asignacion_materia
+// (Definición completa de 'docente' — se referencia desde 06-examenes)
+// Enum: cargo_docente
+// ============================================================================
+
+Enum cargo_docente {
+  TITULAR
+  OBSERVADOR
+}
+
+Table docente {
+  id bigint [pk, increment]
+  usuario_id bigint [not null, unique]
+  legajo int [not null, unique]
+  nombre varchar(150) [not null]
+  cuil varchar(20) [not null, unique]
+  email varchar(150) [not null]
+  activo boolean [not null, default: true]
+
+  Note: 'Legajo de profesor/a de la institución (RF-011, RF-012).'
+}
+
+Table asignacion_materia {
+  id bigint [pk, increment]
+  docente_id bigint [not null]
+  materia_id bigint [not null]
+  ciclo_lectivo_id bigint [not null]
+  cargo cargo_docente [not null, default: 'TITULAR']
+
+  indexes {
+    (docente_id, materia_id, ciclo_lectivo_id, cargo) [unique]
+  }
+
+  Note: 'Nombramiento docente en una materia para un ciclo lectivo (RF-013 a RF-016).'
+}
+
+// ---- Tablas de referencia desde otros módulos (solo PK para dibujar conexión) ----
+// Definición completa de 'usuario' en 01-seguridad.dbml
+// Definición completa de 'materia' y 'ciclo_lectivo' en 02-curricular.dbml
+Table usuario {
+  id bigint [pk]
+}
+Table materia {
+  id bigint [pk]
+}
+Table ciclo_lectivo {
+  id bigint [pk]
+}
+
+// ---- Relaciones internas ----
+Ref: asignacion_materia.docente_id > docente.id [delete: restrict, update: cascade]
+
+// ---- Relaciones cruzadas (conexión visual en este módulo) ----
+Ref: asignacion_materia.materia_id > materia.id [delete: restrict, update: cascade]
+Ref: asignacion_materia.ciclo_lectivo_id > ciclo_lectivo.id [delete: restrict, update: cascade]
+Ref: docente.usuario_id - usuario.id [delete: restrict, update: cascade]
+
+// ---- Usado desde otros módulos (ver comentarios allá) ----
+// mesa_examen.docente_titular_id > docente.id   [ver 06-examenes.dbml]
+// mesa_examen.docente_observador_id > docente.id [ver 06-examenes.dbml]

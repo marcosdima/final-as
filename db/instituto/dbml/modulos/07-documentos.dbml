@@ -1,0 +1,25 @@
+// ============================================================================
+// 7. DOCUMENTACIÓN INSTITUCIONAL
+// Tablas: plantilla_documento
+// ============================================================================
+
+Table plantilla_documento {
+  id bigint [pk, increment]
+  cargada_por_usuario_id bigint [not null]
+  nombre varchar(150) [not null]
+  tipo_acta varchar(100) [not null]
+  archivo varchar(255) [not null]
+  version int [not null, default: 1]
+  fecha_carga timestamptz [not null, default: `now()`]
+
+  Note: 'Plantillas oficiales en blanco para descarga e impresión (RF-039, RF-040).'
+}
+
+// ---- Tablas de referencia desde otros módulos (solo PK para dibujar conexión) ----
+// Definición completa de 'usuario' en 01-seguridad.dbml
+Table usuario {
+  id bigint [pk]
+}
+
+// ---- Relaciones cruzadas (conexión visual en este módulo) ----
+Ref: plantilla_documento.cargada_por_usuario_id > usuario.id [delete: restrict, update: cascade]
