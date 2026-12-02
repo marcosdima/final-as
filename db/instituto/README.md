@@ -14,6 +14,7 @@
 | [`01_ddl.sql`](01_ddl.sql) | Script **DDL** idempotente para PostgreSQL 16+: creación del esquema `instituto`, 11 tipos `ENUM`, 19 tablas con restricciones de integridad (`PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`), índices B-Tree y comentarios explicativos (`COMMENT ON`). |
 | [`02_dml.sql`](02_dml.sql) | Script **DML** transaccional con datos de prueba realistas basados en los diseños curriculares oficiales (*Tecnicatura Superior en Análisis, Desarrollo y Programación de Aplicaciones* y *Tecnicatura Superior en Desarrollo de Software*) + **8 consultas SQL de validación** que comprueban la resolución de los Casos de Uso del sistema. |
 | [`03_trigger_procedure_log.sql`](03_trigger_procedure_log.sql) | Script de **automatización en el motor**: tabla de **log de eventos**, **trigger** que audita cambios de nota final y **procedure** que cierra un acta de examen con validaciones. Se ejecuta después de `01_ddl.sql` y `02_dml.sql`. |
+| [`04_carga_alumnos.sql`](04_carga_alumnos.sql) | Carga **académica para la demostración**: completa el 1° año aprobado y el 2° año 2026 de los alumnos, las mesas y actas de diciembre, parciales y asistencias. Es idempotente (`ON CONFLICT`) y transaccional. Se ejecuta después de `03_trigger_procedure_log.sql`. |
 
 ---
 
@@ -134,6 +135,9 @@ psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/02_dml.sql
 
 # 3. Crear log de eventos, trigger de auditoría y procedure de cierre de acta
 psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/03_trigger_procedure_log.sql
+
+# 4. Cargar la situación académica de los alumnos para la demostración
+psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/04_carga_alumnos.sql
 ```
 
 ### Opción B: Mediante Docker
@@ -141,6 +145,7 @@ psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/03_trigger_procedure_log.sql
 docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/01_ddl.sql
 docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/02_dml.sql
 docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/03_trigger_procedure_log.sql
+docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/04_carga_alumnos.sql
 ```
 
 ---
