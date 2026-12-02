@@ -2504,9 +2504,6 @@ pre.sql-code {
       <!-- ---------- SLIDE 2: LA BASE EN NÚMEROS ---------- -->
       <div class="expo-slide" data-kicker="Estadísticas de la base">
         <h2 class="expo-title">Base de datos: <span class="accent">resumen general</span></h2>
-        <p class="expo-lead tight">
-          Indicadores globales del modelo: volumen de tablas, integridad referencial, índices y dominios.
-        </p>
         <div class="expo-grid c4">
           <div class="expo-card expo-stat">
             <div class="v">23</div>
@@ -2548,14 +2545,6 @@ pre.sql-code {
             <div class="l">Dimensiones del vector</div>
             <div class="s">pgvector · HNSW · distancia de coseno</div>
           </div>
-        </div>
-        <div class="expo-note">
-          <i data-lucide="search" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
-          <span>
-            <b>El detalle vive en modo exploración:</b> el mapa de entidades por clusters está en
-            <b>Diccionario de Datos</b> y la matriz completa de las 30 relaciones con su regla de negocio
-            en <b>Consultas SQL → Matriz de Integridad</b>.
-          </span>
         </div>
       </div>
 
@@ -2628,8 +2617,7 @@ CURSADA(legajo, materia, ciclo, nota)</pre>
         <h2 class="expo-title">SQL I: <span class="accent">división relacional</span></h2>
         <p class="expo-lead tight">
           Consulta de división relacional <code>R ÷ S</code>: alumnos que completaron
-          <em>todas</em> las materias de 1° año. PostgreSQL no incluye el operador de división;
-          se construye con doble <code>NOT EXISTS</code>.
+          <em>todas</em> las materias de 1° año.
         </p>
         <div class="expo-grid code">
           <div class="expo-card">
@@ -3004,12 +2992,6 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
               <li>Tests automatizados de integridad y replanificación de índices con <code>EXPLAIN ANALYZE</code>.</li>
               <li>Umbral de similitud configurable por tipo de documento en la recuperación RAG.</li>
             </ul>
-          </div>
-        </div>
-        <div class="expo-flow" style="margin-top:16px;">
-          <div class="step" style="border-color:rgba(59,130,246,.4);">
-            <b style="color:#60a5fa;">Modo exploración</b>
-            <span>Modo exploración: Dashboard, Diccionario con el mapa ER, Arquitectura RAG y Consultas Q1–Q8 con la matriz de integridad.</span>
           </div>
         </div>
       </div>
