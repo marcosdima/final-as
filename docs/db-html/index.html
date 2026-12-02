@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/fk-matrix.css">
 <link rel="stylesheet" href="css/toast.css">
 <link rel="stylesheet" href="css/automation.css">
+<link rel="stylesheet" href="css/dbml.css">
 <link rel="stylesheet" href="css/unified.css">
 </head>
 <body>
@@ -88,6 +89,10 @@
       Automatización SQL
       <span class="tab-count">3</span>
     </button>
+    <button class="tab-btn" onclick="switchView('dbml')">
+      <i data-lucide="network" style="width:16px;height:16px;"></i>
+      Modelo DBML
+    </button>
   </nav>
 </header>
 
@@ -124,6 +129,11 @@
        VISTA: AUTOMATION — el contenido vive en views/automation.html
        ========================================================================= -->
   <section id="view-automation" class="view-section"></section>
+
+<!-- =========================================================================
+       VISTA: DBML — el contenido vive en views/dbml.html
+       ========================================================================= -->
+  <section id="view-dbml" class="view-section"></section>
 
 </main>
 
@@ -217,5 +227,6 @@
 <script src="js/expo.js"></script>
 <script src="js/er-map.js"></script>
 <script src="js/queries.js"></script>
+<script src="js/dbml-embed.js"></script>
 </body>
 </html>

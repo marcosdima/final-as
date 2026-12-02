@@ -1,0 +1,50 @@
+<!-- Partial de la vista "dbml" — se inyecta en #view-dbml desde js/loader.js
+     Editar SOLO este archivo para cambios de contenido de esta vista.
+     El diagrama no se redibuja acá: se sirve el archivo dbml/instituto.dbml
+     (copia de db/instituto/modelo.dbml, ver scripts/sync_dbml.py) a
+     dbdiagram.io, que lo renderiza en el iframe. -->
+    <div class="dbml-header">
+      <div class="view-kicker">
+        <i data-lucide="network" style="width:14px;height:14px;"></i>
+        Vista exploración — Modelo DBML
+      </div>
+      <div class="dbml-header-row">
+        <div>
+          <h2>
+            <i data-lucide="network" style="width:22px;height:22px;color:#3b82f6;"></i>
+            Modelo relacional — <span>db/instituto/modelo.dbml</span>
+          </h2>
+          <p>
+            El archivo DBML del instituto (19 tablas, enums, índices y TableGroups) se codifica en
+            base64 y se lo pasa a <code>dbdiagram.io/embed</code>, que devuelve el diagrama ya
+            renderizado. No hay recreación manual: el iframe muestra exactamente el contenido
+            versionado en el repositorio.
+          </p>
+        </div>
+        <a class="dbml-open" id="dbmlOpen" href="https://dbdiagram.io/embed" target="_blank" rel="noopener">
+          <i data-lucide="external-link" style="width:14px;height:14px;"></i> Abrir en dbdiagram.io
+        </a>
+      </div>
+      <div class="dbml-badges">
+        <span class="meta-pill"><i data-lucide="database" style="width:11px;height:11px;"></i> PostgreSQL 16</span>
+        <span class="meta-pill"><i data-lucide="layers" style="width:11px;height:11px;"></i> 19 tablas · 4 enums</span>
+        <span class="meta-pill"><i data-lucide="box" style="width:11px;height:11px;"></i> 7 TableGroups</span>
+        <span class="meta-pill"><i data-lucide="globe" style="width:11px;height:11px;"></i> Renderizado por dbdiagram.io (requiere conexión)</span>
+      </div>
+    </div>
+
+    <div class="dbml-frame-box">
+      <div class="dbml-frame-bar">
+        <span class="dbml-frame-dot"></span><span class="dbml-frame-dot"></span><span class="dbml-frame-dot"></span>
+        <span class="dbml-frame-url" id="dbmlStatus">Leyendo dbml/instituto.dbml …</span>
+      </div>
+      <iframe class="dbml-frame" id="dbmlFrame" title="Modelo relacional del instituto (DBML en dbdiagram.io)"
+              loading="lazy" allowfullscreen></iframe>
+    </div>
+
+    <div class="dbml-note">
+      <b>Fuente y actualización:</b> el iframe se arma desde
+      <code>docs/db-html/dbml/instituto.dbml</code>, copia de
+      <code>db/instituto/modelo.dbml</code>. Si cambia el modelo, ejecutar
+      <code>python3 scripts/sync_dbml.py</code> y recargar.
+    </div>
