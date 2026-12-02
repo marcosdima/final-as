@@ -166,4 +166,52 @@
 <span style="color:#60a5fa;">ORDER BY</span> v.embedding &lt;=&gt; <span style="color:#a78bfa;">'[0.042, -0.015, ..., 0.089]'</span>::<span style="color:#10b981;">vector</span>
 <span style="color:#60a5fa;">LIMIT</span> <span style="color:#34d399;">3</span>;</code></pre></div>
     </div>
-  
+
+    <!-- Explicación del operador &lt;=&gt; -->
+    <div class="rag-tables-card">
+      <h3>
+        <i data-lucide="sigma" style="width:18px;height:18px;color:#a78bfa;"></i>
+        Cómo funciona el operador &lt;=&gt; (distancia de coseno)
+      </h3>
+      <div class="rag-op-grid">
+        <div class="rag-op-box">
+          <div class="rag-op-label">Qué calcula</div>
+          <div class="rag-op-formula">A &lt;=&gt; B  =  1 − (A · B) / (‖A‖ · ‖B‖)</div>
+          <p class="rag-op-text">
+            Recibe dos valores <code>vector(384)</code> y devuelve un <code>float8</code>: la
+            distancia 1 − cos(θ) entre las <b>direcciones</b> de los dos vectores.
+            Rango <b>0 a 2</b> — 0 son idénticos, 1 ortogonales, 2 opuestos.
+          </p>
+          <p class="rag-op-text">
+            Devuelve distancia, no similitud: por eso la consulta anterior invierte con
+            <code>1 − (v.embedding &lt;=&gt; q)</code> para mostrar un porcentaje.
+            Los módulos ‖A‖ y ‖B‖ se dividen fuera del resultado, de modo
+            que la longitud del texto no altera la comparación y no hace falta normalizar los embeddings.
+          </p>
+        </div>
+        <div class="rag-op-box">
+          <div class="rag-op-label">Qué hace el motor al ejecutarla</div>
+          <ol class="rag-op-steps">
+            <li>La pregunta del usuario se vectoriza con el mismo modelo del índice
+              (<code>all-MiniLM-L6-v2</code>, 384 dimensiones).</li>
+            <li><code>ORDER BY embedding &lt;=&gt; q LIMIT 3</code> pide los tres vectores
+              de <b>menor distancia</b> respecto de <code>q</code>.</li>
+            <li>El índice HNSW está construido con la opclass
+              <code>vector_cosine_ops</code>: cada salto del grafo compara con
+              <code>&lt;=&gt;</code> y desciende por los vecinos más cercanos en coseno
+              (~16 conexiones por nodo), sin evaluar los 384 componentes de toda la tabla.</li>
+            <li>El planificador usa <code>Index Scan</code>. Sin índice, o si la consulta
+              cambia de operador, cae en <code>Seq Scan</code> y calcula la distancia sobre
+              todos los fragmentos almacenados.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="rag-op-note">
+        <b>Otros operadores de pgvector:</b> <code>&lt;-&gt;</code> distancia L2 (euclídea) y
+        <code>&lt;#&gt;</code> producto interno negado. Cada uno corresponde a una opclass
+        distinta: reemplazar <code>&lt;=&gt;</code> por <code>&lt;-&gt;</code> en el
+        <code>ORDER BY</code> invalida el índice HNSW de coseno y la búsqueda vuelve a
+        escanear la tabla completa.
+      </div>
+    </div>
+

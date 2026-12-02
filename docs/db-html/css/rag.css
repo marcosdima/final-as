@@ -250,3 +250,77 @@
   color: var(--text-secondary);
   font-family: var(--font-mono);
 }
+
+/* ==========================================================================
+   EXPLICACIÓN DEL OPERADOR <=> (distancia de coseno)
+   ========================================================================== */
+.rag-op-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.rag-op-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.rag-op-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #a78bfa;
+  margin-bottom: 10px;
+}
+
+.rag-op-formula {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: #34d399;
+  background: #070b12;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.rag-op-text {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 10px;
+}
+
+.rag-op-text:last-child { margin-bottom: 0; }
+
+.rag-op-steps {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.rag-op-steps li { margin-bottom: 8px; }
+.rag-op-steps li:last-child { margin-bottom: 0; }
+
+.rag-op-note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  border-radius: var(--radius-md);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.rag-op-note b { color: #fff; }
+
+@media (max-width: 1100px) {
+  .rag-op-grid { grid-template-columns: 1fr; }
+}

@@ -1,6 +1,5 @@
 /* motion-engine — fragmento de index.html (split sin build) */
 // Motion Animation Engine (Sin parpadeos, integración fluida con CSS acelerado)
-// Motion Animation Engine (Sin parpadeos, integración fluida con CSS acelerado)
 const MotionEngine = {
   animateView(el) {
     if (window.Motion && Motion.animate && el) {
