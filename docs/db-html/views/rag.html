@@ -1,0 +1,169 @@
+<!-- Partial de la vista "rag" — se inyecta en #view-rag desde js/loader.js
+     Editar SOLO este archivo para cambios de contenido de esta vista. -->
+    <!-- Header / Contexto RAG -->
+    <div class="rag-header-box">
+      <div class="view-kicker">
+        <i data-lucide="cpu" style="width:14px;height:14px;"></i>
+        Vista exploración — 03 / 04
+      </div>
+      <h2>
+        <i data-lucide="cpu" style="width:22px;height:22px;color:#10b981;"></i>
+        Arquitectura del Asistente Virtual Inteligente (RAG) &amp; Motor Vectorial
+      </h2>
+      <p>
+        El módulo <code>isft189</code> implementa un pipeline completo de Generación Aumentada por Recuperación (RAG) 
+        integrado en <strong>PostgreSQL 16</strong> con la extensión <code>pgvector</code>. Almacena normativas institucionales, 
+        planes de estudio y resoluciones vectorizadas con un modelo denso de 384 dimensiones, indexadas con algoritmo HNSW para 
+        búsquedas semánticas sub-milisegundo mediante distancia de coseno.
+      </p>
+      <div class="rag-badge-group">
+        <span class="meta-pill"><i data-lucide="database" style="width:12px;height:12px;"></i> PostgreSQL 16 + pgvector 0.5+</span>
+        <span class="meta-pill"><i data-lucide="layers" style="width:12px;height:12px;"></i> Embedding: 384 dimensiones</span>
+        <span class="meta-pill"><i data-lucide="zap" style="width:12px;height:12px;"></i> Índice: HNSW (vector_cosine_ops)</span>
+        <span class="meta-pill"><i data-lucide="git-merge" style="width:12px;height:12px;"></i> Métrica: Similitud Coseno (&lt;=&gt;)</span>
+        <span class="meta-pill"><i data-lucide="shield-check" style="width:12px;height:12px;"></i> Inmutabilidad y Auditoría</span>
+      </div>
+    </div>
+
+    <!-- Pipeline Secuencial en 4 Fases -->
+    <div class="rag-pipeline-grid">
+      <!-- Paso 1 -->
+      <div class="rag-step-card">
+        <div class="rag-step-header">
+          <span class="rag-step-num">FASE 01</span>
+          <div class="rag-step-icon"><i data-lucide="file-text" style="width:16px;height:16px;"></i></div>
+        </div>
+        <div class="rag-step-title">Ingestión &amp; Chunking</div>
+        <div class="rag-step-desc">
+          Extracción de resoluciones, correlatividades y planes de estudio oficiales. Segmentación en chunks de 512 tokens con 50 tokens de solapamiento para preservar coherencia sintáctica.
+        </div>
+        <div class="rag-step-footer">
+          <i data-lucide="table" style="width:12px;height:12px;"></i>
+          isft189.documentos_metadata
+        </div>
+      </div>
+
+      <!-- Paso 2 -->
+      <div class="rag-step-card">
+        <div class="rag-step-header">
+          <span class="rag-step-num">FASE 02</span>
+          <div class="rag-step-icon" style="background:rgba(16,185,129,0.1);color:#34d399;"><i data-lucide="cpu" style="width:16px;height:16px;"></i></div>
+        </div>
+        <div class="rag-step-title">Incrustación Vectorial</div>
+        <div class="rag-step-desc">
+          Generación de representaciones vectoriales densas &isin; &reals;<sup>384</sup> mediante modelos del estado del arte (all-MiniLM-L6-v2). Mapeo semántico que captura sinónimos institucionales.
+        </div>
+        <div class="rag-step-footer">
+          <i data-lucide="code" style="width:12px;height:12px;"></i>
+          all-MiniLM-L6-v2 (384d)
+        </div>
+      </div>
+
+      <!-- Paso 3 -->
+      <div class="rag-step-card">
+        <div class="rag-step-header">
+          <span class="rag-step-num">FASE 03</span>
+          <div class="rag-step-icon" style="background:rgba(245,158,11,0.1);color:#fbbf24;"><i data-lucide="zap" style="width:16px;height:16px;"></i></div>
+        </div>
+        <div class="rag-step-title">Indexación HNSW</div>
+        <div class="rag-step-desc">
+          Construcción del grafo de búsqueda aproximada (HNSW: m=16, ef_construction=64) sobre la columna <code>embedding vector(384)</code> para consultas sub-10ms con operador <code>&lt;=&gt;</code>.
+        </div>
+        <div class="rag-step-footer">
+          <i data-lucide="database" style="width:12px;height:12px;"></i>
+          isft189.documentos_vectoriales
+        </div>
+      </div>
+
+      <!-- Paso 4 -->
+      <div class="rag-step-card">
+        <div class="rag-step-header">
+          <span class="rag-step-num">FASE 04</span>
+          <div class="rag-step-icon" style="background:rgba(139,92,246,0.1);color:#a78bfa;"><i data-lucide="message-square" style="width:16px;height:16px;"></i></div>
+        </div>
+        <div class="rag-step-title">Aumento &amp; Inferencia</div>
+        <div class="rag-step-desc">
+          Recuperación top-k de fragmentos relevantes, inyección de contexto verificado en la ventana de contexto del LLM y registro de la interacción para auditoría y evaluación continua.
+        </div>
+        <div class="rag-step-footer">
+          <i data-lucide="history" style="width:12px;height:12px;"></i>
+          isft189.historial_consultas
+        </div>
+      </div>
+    </div>
+
+    <!-- Tablas del Módulo RAG -->
+    <div class="rag-tables-card">
+      <h3>
+        <i data-lucide="boxes" style="width:18px;height:18px;color:#3b82f6;"></i>
+        Tablas del Esquema Vectorial e Inteligente (isft189)
+      </h3>
+      <div class="rag-tables-grid">
+        <div class="rag-table-box">
+          <div class="rag-table-top">
+            <span class="rag-table-name">documentos_metadata</span>
+            <button class="btn-ddl" onclick="inspectTable('isft189.documentos_metadata')">
+              <i data-lucide="file-code" style="width:12px;height:12px;"></i> DDL
+            </button>
+          </div>
+          <div class="rag-table-desc">Registro central de archivos normativos, planes de estudio institucionales y validez académica.</div>
+          <div class="meta-pill"><i data-lucide="columns" style="width:11px;height:11px;"></i> 6 columnas &bull; 3 índices</div>
+        </div>
+
+        <div class="rag-table-box">
+          <div class="rag-table-top">
+            <span class="rag-table-name">documentos_vectoriales</span>
+            <button class="btn-ddl" onclick="inspectTable('isft189.documentos_vectoriales')">
+              <i data-lucide="file-code" style="width:12px;height:12px;"></i> DDL
+            </button>
+          </div>
+          <div class="rag-table-desc">Fragmentos de texto con columna vector(384), metadatos JSONB e índice HNSW para similitud de coseno.</div>
+          <div class="meta-pill" style="color:#10b981;"><i data-lucide="zap" style="width:11px;height:11px;"></i> HNSW vector(384) &bull; GIN jsonb</div>
+        </div>
+
+        <div class="rag-table-box">
+          <div class="rag-table-top">
+            <span class="rag-table-name">usuarios</span>
+            <button class="btn-ddl" onclick="inspectTable('isft189.usuarios')">
+              <i data-lucide="file-code" style="width:12px;height:12px;"></i> DDL
+            </button>
+          </div>
+          <div class="rag-table-desc">Identidades registradas para auditoría, personalización del diálogo y métricas de uso del asistente.</div>
+          <div class="meta-pill"><i data-lucide="users" style="width:11px;height:11px;"></i> 5 columnas &bull; RBAC</div>
+        </div>
+
+        <div class="rag-table-box">
+          <div class="rag-table-top">
+            <span class="rag-table-name">historial_consultas</span>
+            <button class="btn-ddl" onclick="inspectTable('isft189.historial_consultas')">
+              <i data-lucide="file-code" style="width:12px;height:12px;"></i> DDL
+            </button>
+          </div>
+          <div class="rag-table-desc">Bitácora completa de preguntas de usuarios, respuestas formuladas y marcas temporales de consulta.</div>
+          <div class="meta-pill"><i data-lucide="history" style="width:11px;height:11px;"></i> Telemetría &bull; 5 columnas</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ejemplo de Consulta SQL de Búsqueda Vectorial -->
+    <div class="rag-tables-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <h3 style="margin-bottom:0;">
+          <i data-lucide="terminal" style="width:18px;height:18px;color:#10b981;"></i>
+          Consulta Vectorial en Tiempo Real (Operador &lt;=&gt; de Coseno con pgvector)
+        </h3>
+        <button class="btn-ddl" onclick="switchView('validation'); renderQueryDetail('Q5');">
+          Ver en Matriz SQL <i data-lucide="arrow-right" style="width:12px;height:12px;"></i>
+        </button>
+      </div>
+      <div class="rag-code-block"><pre><code><span style="color:#60a5fa;">SELECT</span> 
+    d.titulo <span style="color:#60a5fa;">AS</span> documento_origen,
+    v.contenido <span style="color:#60a5fa;">AS</span> fragmento_recuperado,
+    <span style="color:#f59e0b;">ROUND</span>((<span style="color:#34d399;">1</span> - (v.embedding &lt;=&gt; <span style="color:#a78bfa;">'[0.042, -0.015, ..., 0.089]'</span>::<span style="color:#10b981;">vector</span>))::<span style="color:#60a5fa;">numeric</span>, <span style="color:#34d399;">4</span>) <span style="color:#60a5fa;">AS</span> similitud_coseno
+<span style="color:#60a5fa;">FROM</span> isft189.documentos_vectoriales v
+<span style="color:#60a5fa;">JOIN</span> isft189.documentos_metadata d <span style="color:#60a5fa;">ON</span> d.id = v.documento_id
+<span style="color:#60a5fa;">WHERE</span> d.activo = <span style="color:#34d399;">true</span>
+<span style="color:#60a5fa;">ORDER BY</span> v.embedding &lt;=&gt; <span style="color:#a78bfa;">'[0.042, -0.015, ..., 0.089]'</span>::<span style="color:#10b981;">vector</span>
+<span style="color:#60a5fa;">LIMIT</span> <span style="color:#34d399;">3</span>;</code></pre></div>
+    </div>
+  

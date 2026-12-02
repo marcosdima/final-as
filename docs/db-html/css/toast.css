@@ -1,0 +1,54 @@
+/* ==========================================================================
+   toast.css — fragmento de index.html (split sin build)
+   ========================================================================== */
+
+/* ==========================================================================
+   TOAST NOTIFICATION (FEEDBACK VISUAL)
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+  transform: translateY(20px);
+  opacity: 0;
+  transition: transform 0.25s var(--transition-elastic), opacity 0.25s ease;
+  pointer-events: auto;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.toast-icon {
+  color: #10b981;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .queries-layout {
+    grid-template-columns: 1fr;
+  }
+  .arch-grid {
+    grid-template-columns: 1fr;
+  }
+}

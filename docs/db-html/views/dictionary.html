@@ -1,0 +1,94 @@
+<!-- Partial de la vista "dictionary" — se inyecta en #view-dictionary desde js/loader.js
+     Editar SOLO este archivo para cambios de contenido de esta vista. -->
+    <div class="view-head">
+      <div class="view-kicker">
+        <i data-lucide="book-open" style="width:14px;height:14px;"></i>
+        Vista exploración — 02 / 04
+      </div>
+      <h2>Diccionario <span class="accent">de Datos</span></h2>
+      <p>
+        Ficha técnica de cada tabla: columnas, tipos, claves, restricciones e índices.
+        Tres vistas — tarjetas, tabla compacta o mapa Entidad-Relación por clusters.
+      </p>
+    </div>
+
+    <!-- Toolbar de Búsqueda y Filtros -->
+    <div class="dictionary-toolbar">
+      <div class="search-box">
+        <i data-lucide="search" class="search-icon" style="width:16px;height:16px;"></i>
+        <input type="text" id="fuzzySearchInput" class="search-input" placeholder="Buscar por tabla, columna, tipo o regla..." oninput="handleSearch()">
+        <span class="search-kbd">⌘K / /</span>
+      </div>
+
+      <div class="filter-group">
+        <button class="filter-pill active" id="filterSchemaAll" onclick="filterBySchema('ALL')">Todos (23)</button>
+        <button class="filter-pill" id="filterSchemaInstituto" onclick="filterBySchema('instituto')">instituto (19)</button>
+        <button class="filter-pill" id="filterSchemaIsft189" onclick="filterBySchema('isft189')">isft189 (4)</button>
+      </div>
+
+      <select id="moduleSelect" class="filter-select" onchange="handleModuleSelect(this.value)">
+        <option value="ALL">Todos los módulos</option>
+        <option value="PK-SEC">PK-SEC: Seguridad</option>
+        <option value="PK-CUR">PK-CUR: Curricular</option>
+        <option value="PK-ALU">PK-ALU: Alumnos</option>
+        <option value="PK-DOC">PK-DOC: Docentes</option>
+        <option value="PK-CURS">PK-CURS: Cursadas</option>
+        <option value="PK-EXAM">PK-EXAM: Exámenes</option>
+        <option value="PK-DOCUM">PK-DOCUM: Documental</option>
+        <option value="RAG-CORE">RAG-CORE: Asistente RAG</option>
+      </select>
+
+      <div class="view-toggle">
+        <button class="toggle-btn active" id="btnViewGrid" title="Vista en tarjetas" onclick="setViewMode('grid')">
+          <i data-lucide="layout-grid" style="width:16px;height:16px;"></i>
+        </button>
+        <button class="toggle-btn" id="btnViewTable" title="Vista tabular compacta" onclick="setViewMode('table')">
+          <i data-lucide="list" style="width:16px;height:16px;"></i>
+        </button>
+        <button class="toggle-btn" id="btnViewEr" title="Mapa Entidad-Relación" onclick="setViewMode('er')">
+          <i data-lucide="git-fork" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="results-counter" id="resultsCounter">Mostrando 23 de 23 tablas</div>
+
+    <!-- Contenedor de Tarjetas de Tablas -->
+    <div class="tables-grid" id="tablesGridContainer">
+      <!-- Inyectado dinámicamente vía JavaScript -->
+    </div>
+
+    <!-- Contenedor de Vista Tabular Alternativa -->
+    <div class="dictionary-table-container" id="tablesTableContainer" style="display:none;">
+      <table class="dict-table">
+        <thead>
+          <tr>
+            <th>Esquema</th>
+            <th>Tabla</th>
+            <th>Módulo</th>
+            <th>Descripción</th>
+            <th>Columnas</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="dictTableBody">
+          <!-- Inyectado dinámicamente vía JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mapa Entidad-Relación: 7 clusters funcionales generados desde TABLES_DATA -->
+    <div id="erMapContainer" style="display:none;">
+      <div class="er-toolbar">
+        <div class="er-legend">
+          <span class="lg pk"></span> clave primaria
+          <span class="lg fk"></span> FK → tabla destino
+        </div>
+        <div class="er-modes">
+          <button class="val-view-toggle-btn active" id="btnErCompact" onclick="setErMode('compact')">Resumen</button>
+          <button class="val-view-toggle-btn" id="btnErCols" onclick="setErMode('columns')">Columnas</button>
+        </div>
+      </div>
+      <div class="er-grid er-map-host" id="expoErMap"></div>
+    </div>
+  

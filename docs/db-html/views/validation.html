@@ -1,0 +1,73 @@
+<!-- Partial de la vista "validation" — se inyecta en #view-validation desde js/loader.js
+     Editar SOLO este archivo para cambios de contenido de esta vista. -->
+    <div class="view-head">
+      <div class="view-kicker">
+        <i data-lucide="terminal" style="width:14px;height:14px;"></i>
+        Vista exploración — 04 / 04
+      </div>
+      <h2>Consultas SQL <span class="accent">&amp; Álgebra</span></h2>
+      <p>
+        Ocho consultas de verificación ordenadas por complejidad —desde un INNER JOIN hasta
+        división relacional y funciones de ventana— más la matriz completa de integridad referencial.
+      </p>
+    </div>
+
+    <!-- Sub-navegación: Consultas SQL / Matriz de Integridad Referencial -->
+    <div class="val-subnav">
+      <button class="val-view-toggle-btn active" id="btnValQueries" onclick="switchValidationTab('queries')">
+        <i data-lucide="terminal" style="width:15px;height:15px;"></i>
+        Consultas SQL <span style="font-family:var(--font-mono);font-size:11px;opacity:.75;">Q1-Q8</span>
+      </button>
+      <button class="val-view-toggle-btn" id="btnValFk" onclick="switchValidationTab('fk')">
+        <i data-lucide="git-branch" style="width:15px;height:15px;"></i>
+        Matriz de Integridad <span style="font-family:var(--font-mono);font-size:11px;opacity:.75;">30 FK</span>
+      </button>
+    </div>
+
+    <!-- Sub-vista A: Matriz de Consultas -->
+    <div id="valQueriesView">
+      <div class="queries-layout">
+        <!-- Barra lateral de Consultas (Q1 - Q8) -->
+        <div class="queries-sidebar" id="queriesSidebar"></div>
+
+        <!-- Panel de Detalle de la Consulta Activa -->
+        <div class="query-detail-pane" id="queryDetailPane"></div>
+      </div>
+    </div>
+
+    <!-- Sub-vista B: Matriz de Claves Foráneas -->
+    <div id="valFkView" style="display:none;">
+      <div class="dictionary-toolbar" style="margin-bottom:16px;">
+        <div class="search-box">
+          <i data-lucide="search" class="search-icon" style="width:16px;height:16px;"></i>
+          <input type="text" id="fkSearchInput" class="search-input"
+                 placeholder="Buscar por tabla origen, destino, columna o regla..."
+                 oninput="renderForeignKeyMatrix()">
+        </div>
+        <div class="filter-group">
+          <button class="filter-pill active" id="fkFilterAll" onclick="filterFk('ALL')">Todas (30)</button>
+          <button class="filter-pill" id="fkFilterRestrict" onclick="filterFk('RESTRICT')">RESTRICT</button>
+          <button class="filter-pill" id="fkFilterCascade" onclick="filterFk('CASCADE')">CASCADE</button>
+          <button class="filter-pill" id="fkFilterSetNull" onclick="filterFk('SET NULL')">SET NULL</button>
+          <button class="filter-pill" id="fkFilterCross" onclick="filterFk('CROSS')">Cross-schema</button>
+        </div>
+      </div>
+      <div class="results-counter" id="fkCounter">Mostrando 30 de 30 relaciones</div>
+      <div class="fk-table-wrap">
+        <table class="fk-table">
+          <thead>
+            <tr>
+              <th>Tabla origen</th>
+              <th>Columna</th>
+              <th></th>
+              <th>Tabla destino</th>
+              <th>ON DELETE</th>
+              <th>ON UPDATE</th>
+              <th>Regla de negocio</th>
+            </tr>
+          </thead>
+          <tbody id="fkTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  

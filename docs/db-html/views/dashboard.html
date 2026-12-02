@@ -1,0 +1,231 @@
+<!-- Partial de la vista "dashboard" — se inyecta en #view-dashboard desde js/loader.js
+     Editar SOLO este archivo para cambios de contenido de esta vista. -->
+    <div class="view-head">
+      <div class="view-kicker">
+        <i data-lucide="layout-dashboard" style="width:14px;height:14px;"></i>
+        Vista exploración — 01 / 04
+      </div>
+      <h2>Dashboard <span class="accent">General</span></h2>
+      <p>
+        Resumen ejecutivo del modelo: métricas globales, comparativa de los dos esquemas
+        y agrupación de las 23 tablas por módulo funcional.
+      </p>
+    </div>
+
+    <!-- Tarjetas de Métricas Globales (KPIs) -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-header">
+          <div class="stat-icon" style="background:rgba(59,130,246,0.15);color:#60a5fa;">
+            <i data-lucide="table" style="width:18px;height:18px;"></i>
+          </div>
+          <span class="badge-tag">Dual Schema</span>
+        </div>
+        <div class="stat-value">23</div>
+        <div class="stat-label">Tablas Relacionales</div>
+        <div class="stat-sub">19 en 'instituto' + 4 en 'isft189'</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-header">
+          <div class="stat-icon" style="background:rgba(16,185,129,0.15);color:#34d399;">
+            <i data-lucide="git-branch" style="width:18px;height:18px;"></i>
+          </div>
+          <span class="badge-tag">Integridad</span>
+        </div>
+        <div class="stat-value">30</div>
+        <div class="stat-label">Claves Foráneas (FK)</div>
+        <div class="stat-sub">Incluye 1 cross-schema referencial</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-header">
+          <div class="stat-icon" style="background:rgba(139,92,246,0.15);color:#a78bfa;">
+            <i data-lucide="zap" style="width:18px;height:18px;"></i>
+          </div>
+          <span class="badge-tag">Rendimiento</span>
+        </div>
+        <div class="stat-value">39</div>
+        <div class="stat-label">Índices de Búsqueda</div>
+        <div class="stat-sub">37 B-Tree + 1 HNSW Cosine + 1 GIN JSONB</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-header">
+          <div class="stat-icon" style="background:rgba(245,158,11,0.15);color:#fbbf24;">
+            <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+          </div>
+          <span class="badge-tag">Dominios</span>
+        </div>
+        <div class="stat-value">12</div>
+        <div class="stat-label">Tipos Enumerados (ENUM)</div>
+        <div class="stat-sub">Valores cerrados libres de tipografía errónea</div>
+      </div>
+    </div>
+
+    <!-- Comparativa de Arquitectura de Esquemas -->
+    <div class="arch-grid">
+      <div class="arch-card instituto">
+        <div class="arch-card-header">
+          <div class="arch-card-title">
+            <i data-lucide="database" style="color:var(--color-instituto);width:22px;height:22px;"></i>
+            Esquema Académico: instituto
+          </div>
+          <span class="badge-tag instituto">19 Tablas</span>
+        </div>
+        <div class="arch-card-desc">
+          Núcleo relacional del Sistema Integral de Gestión Académica. Modela la estructura formal de carreras, planes de estudio, regímenes de correlatividades, legajos patronímicos, cursadas regulares, presentismo clase por clase y actas oficiales de examen ministerial.
+        </div>
+
+      </div>
+
+      <div class="arch-card isft189">
+        <div class="arch-card-header">
+          <div class="arch-card-title">
+            <i data-lucide="cpu" style="color:var(--color-isft189);width:22px;height:22px;"></i>
+            Esquema Vectorial: isft189 (RAG)
+          </div>
+          <span class="badge-tag isft189">4 Tablas + Vector Search</span>
+        </div>
+        <div class="arch-card-desc">
+          Subsistema de Inteligencia Artificial para el Asistente Virtual RAG (Retrieval-Augmented Generation). Almacena documentos institucionales fragmentados (chunking) y representados semánticamente en vectores de 384 dimensiones generados con FastEmbed.
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Banner de Integración Cross-Schema -->
+    <div class="cross-banner">
+      <div class="cross-banner-content">
+        <div class="cross-banner-icon">
+          <i data-lucide="link-2" style="width:22px;height:22px;"></i>
+        </div>
+        <div class="cross-banner-text">
+          <h4>Vínculo e Integración Cross-Schema</h4>
+          <p>La tabla <code>isft189.documentos_metadata</code> implementa una clave foránea formal hacia <code>instituto.carrera(id)</code> (ON DELETE RESTRICT ON UPDATE CASCADE). Esto permite al chatbot RAG contextualizar las respuestas semánticas en función estricta de la carrera técnica del estudiante.</p>
+        </div>
+      </div>
+      <button class="filter-pill" style="background:#2563eb;color:#fff;border-color:#3b82f6;" onclick="inspectTable('isft189.documentos_metadata')">
+        Ver Relación en Drawer
+      </button>
+    </div>
+
+    <!-- Módulos Funcionales (TableGroups) -->
+    <div class="section-title">
+      <i data-lucide="boxes" style="width:18px;height:18px;color:#60a5fa;"></i>
+      Paquetes Funcionales del Sistema
+    </div>
+    
+    <div class="modules-grid">
+      <div class="module-card" onclick="filterByModule('PK-SEC')">
+        <div class="module-card-top">
+          <span class="module-code">PK-SEC</span>
+          <span class="badge-tag">2 tablas</span>
+        </div>
+        <h4>Seguridad y Control de Acceso</h4>
+        <p>Autenticación RBAC, credenciales bcrypt y cartelera de avisos institucionales segmentados.</p>
+        <div class="module-tables-list">
+          <span class="table-mini-tag">usuario</span>
+          <span class="table-mini-tag">aviso</span>
+        </div>
+      </div>
+
+      <div class="module-card" onclick="filterByModule('PK-CUR')">
+        <div class="module-card-top">
+          <span class="module-code">PK-CUR</span>
+          <span class="badge-tag">6 tablas</span>
+        </div>
+        <h4>Estructura Curricular</h4>
+        <p>Ofertas de carreras, resoluciones, materias, correlatividades (cursar/rendir) y ciclos lectivos.</p>
+        <div class="module-tables-list">
+          <span class="table-mini-tag">carrera</span>
+          <span class="table-mini-tag">plan_estudio</span>
+          <span class="table-mini-tag">materia</span>
+          <span class="table-mini-tag">correlatividad</span>
+          <span class="table-mini-tag">ciclo_lectivo</span>
+          <span class="table-mini-tag">periodo_inscripcion</span>
+        </div>
+      </div>
+
+      <div class="module-card" onclick="filterByModule('PK-ALU')">
+        <div class="module-card-top">
+          <span class="module-code">PK-ALU</span>
+          <span class="badge-tag">2 tablas</span>
+        </div>
+        <h4>Alumnos y Legajos</h4>
+        <p>Legajos patronímicos, DNI unívoco y matriculación formal a carreras técnicas.</p>
+        <div class="module-tables-list">
+          <span class="table-mini-tag">alumno</span>
+          <span class="table-mini-tag">inscripcion_carrera</span>
+        </div>
+      </div>
+
+      <div class="module-card" onclick="filterByModule('PK-DOC')">
+        <div class="module-card-top">
+          <span class="module-code">PK-DOC</span>
+          <span class="badge-tag">2 tablas</span>
+        </div>
+        <h4>Planta Docente</h4>
+        <p>Registro de profesores, número de CUIL y asignación de cátedras por ciclo lectivo.</p>
+        <div class="module-tables-list">
+          <span class="table-mini-tag">docente</span>
+          <span class="table-mini-tag">asignacion_materia</span>
+        </div>
+      </div>
+
+      <div class="module-card" onclick="filterByModule('PK-CURS')">
+        <div class="module-card-top">
+          <span class="module-code">PK-CURS</span>
+          <span class="badge-tag">3 tablas</span>
+        </div>
+        <h4>Cursadas y Asistencias</h4>
+        <p>Inscripciones en aula, control de presentismo diario y registro de notas parciales/TPs.</p>
+        <div class="module-tables-list">
+          <span class="table-mini-tag">inscripcion_cursada</span>
+          <span class="table-mini-tag">asistencia</span>
+          <span class="table-mini-tag">calificacion_parcial</span>
+        </div>
+      </div>
+
+      <div class="module-card" onclick="filterByModule('PK-EXAM')">
+        <div class="module-card-top">
+          <span class="module-code">PK-EXAM</span>
+          <span class="badge-tag">3 tablas</span>
+        </div>
+        <h4>Exámenes Finales y Actas</h4>
+        <p>Mesas evaluadoras, constitución de tribunal, actas oficiales cerradas y actas digitales.</p>
+        <div class="module-tables-list">
+          <span class="table-mini-tag">mesa_examen</span>
+          <span class="table-mini-tag">acta_examen</span>
+          <span class="table-mini-tag">inscripcion_examen</span>
+        </div>
+      </div>
+
+      <div class="module-card" onclick="filterByModule('PK-DOCUM')">
+        <div class="module-card-top">
+          <span class="module-code">PK-DOCUM</span>
+          <span class="badge-tag">1 tabla</span>
+        </div>
+        <h4>Gestión Documental</h4>
+        <p>Repositorio de modelos descargables y plantillas oficiales en blanco.</p>
+        <div class="module-tables-list">
+          <span class="table-mini-tag">plantilla_documento</span>
+        </div>
+      </div>
+
+      <div class="module-card" onclick="filterByModule('RAG-CORE')">
+        <div class="module-card-top">
+          <span class="module-code" style="color:#34d399;">RAG-CORE</span>
+          <span class="badge-tag isft189">4 tablas</span>
+        </div>
+        <h4>Asistente Virtual RAG</h4>
+        <p>Indexación documental semántica, vectores 384-d, índice HNSW y auditoría de chats.</p>
+        <div class="module-tables-list">
+          <span class="table-mini-tag">usuarios</span>
+          <span class="table-mini-tag">documentos_metadata</span>
+          <span class="table-mini-tag">documentos_vectoriales</span>
+          <span class="table-mini-tag">historial_consultas</span>
+        </div>
+      </div>
+    </div>
+  

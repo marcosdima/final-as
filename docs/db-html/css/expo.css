@@ -1,0 +1,411 @@
+/* ==========================================================================
+   expo.css — fragmento de index.html (split sin build)
+   ========================================================================== */
+
+/* ==========================================================================
+   MODO EXPOSICIÓN (VISTA 0) — Recorrido guiado para el examen final
+   ========================================================================== */
+.expo-shell {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 30px 38px 26px;
+  /* Altura fija: todas las pantallas ocupan el mismo espacio en pantalla,
+     independientemente de cuánto contenido tengan. */
+  min-height: calc(100vh - 170px);
+  max-height: calc(100vh - 170px);
+  display: flex;
+  flex-direction: column;
+}
+
+.expo-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  margin-bottom: 26px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.expo-kicker {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #60a5fa;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.expo-progress { display: flex; gap: 5px; align-items: center; }
+
+.expo-dot {
+  width: 20px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+.expo-dot:hover { background: var(--text-muted); }
+.expo-dot.active { background: #3b82f6; width: 32px; }
+
+/* El contenido largo (p. ej. el ER) scrollea dentro de la pantalla para que
+   la barra de progreso y la navegación siempre queden a la vista. */
+.expo-slide {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 8px;
+  scrollbar-width: thin;
+}
+.expo-slide.active { display: block; animation: expoIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+
+@keyframes expoIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.expo-title {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  line-height: 1.12;
+  color: #fff;
+  margin-bottom: 14px;
+}
+.expo-title .accent { color: #60a5fa; }
+.expo-title .accent-green { color: #34d399; }
+
+.expo-lead {
+  font-size: 17.5px;
+  line-height: 1.62;
+  color: var(--text-secondary);
+  max-width: 940px;
+  margin-bottom: 26px;
+}
+
+.expo-grid { display: grid; gap: 16px; }
+.expo-grid.c2 { grid-template-columns: repeat(2, 1fr); }
+.expo-grid.c3 { grid-template-columns: repeat(3, 1fr); }
+.expo-grid.c4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 1100px) {
+  .expo-grid.c3, .expo-grid.c4 { grid-template-columns: repeat(2, 1fr); }
+  .expo-title { font-size: 30px; }
+  .expo-lead { font-size: 16px; }
+}
+@media (max-width: 700px) {
+  .expo-grid.c2, .expo-grid.c3, .expo-grid.c4 { grid-template-columns: 1fr; }
+  .expo-shell { padding: 20px; }
+}
+
+.expo-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+}
+.expo-card h4 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 9px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.expo-card p {
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--text-secondary);
+}
+.expo-card ul {
+  list-style: none;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.expo-card ul li {
+  padding-left: 16px;
+  position: relative;
+  margin-bottom: 7px;
+}
+.expo-card ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+
+.expo-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  padding: 2px 7px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+.expo-num.green { color: #34d399; background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.3); }
+.expo-num.amber { color: #fbbf24; background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.3); }
+.expo-num.purple { color: #a78bfa; background: rgba(139,92,246,.12); border-color: rgba(139,92,246,.3); }
+
+.expo-stat .v {
+  font-size: 50px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  color: #fff;
+}
+.expo-stat .l {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+.expo-stat .s {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.expo-flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.expo-flow .step {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 13px 16px;
+  min-width: 168px;
+  flex: 1;
+}
+.expo-flow .step b { display: block; font-size: 13.5px; color: #fff; margin-bottom: 5px; }
+.expo-flow .step span { font-size: 11.5px; color: var(--text-muted); font-family: var(--font-mono); line-height: 1.5; display: block; }
+.expo-flow .arrow { color: var(--text-muted); font-size: 17px; align-self: center; flex: 0 0 auto; }
+
+.expo-section-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  margin: 24px 0 12px;
+}
+
+.expo-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.expo-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+.expo-nav-btn:hover:not(:disabled) { background: #2563eb; border-color: #3b82f6; }
+.expo-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.expo-nav-btn.primary { background: #2563eb; border-color: #3b82f6; }
+.expo-nav-btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+
+.expo-counter {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.expo-counter b { color: #fff; }
+
+.expo-hint { font-size: 12px; color: var(--text-muted); }
+.expo-hint kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: var(--text-secondary);
+}
+
+/* Layout con bloque de código ancho + columna de lectura */
+.expo-grid.code { grid-template-columns: 1.3fr 1fr; }
+@media (max-width: 1100px) { .expo-grid.code { grid-template-columns: 1fr; } }
+
+/* Pantallas bajas (proyectores 16:10, portátiles): se comprime la escala
+   del recorrido para que las slides quepan sin scrollear. */
+/* Lead corto (una sola línea) para las pantallas densas */
+.expo-lead.tight { margin-bottom: 18px; }
+
+/* ==========================================================================
+   BLOQUES DE CÓDIGO SQL DENTRO DEL RECORRIDO
+   ========================================================================== */
+.expo-code {
+  background: #0a1120;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 2;
+  scrollbar-width: thin;
+}
+.expo-code .kw { color: #60a5fa; font-weight: 700; }
+.expo-code .cm { color: #64748b; font-style: italic; }
+.expo-code .st { color: #34d399; }
+.expo-code .fn { color: #fbbf24; }
+.expo-code .er { color: #fb7185; font-weight: 700; }
+
+.expo-code-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.expo-code-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+/* Bloques largos (p. ej. PL/pgSQL): densidad extra para que la slide
+   completa quepa en pantalla sin scrollear. */
+.expo-code.tight {
+  font-size: 10px;
+  line-height: 1.42;
+  padding: 10px 12px;
+}
+
+/* Tabla de resultado devuelta por una consulta */
+.res-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: #0a1120;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.res-table th {
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.res-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.res-table tr:last-child td { border-bottom: none; }
+.res-table td.hl { color: #fff; }
+
+/* Pie de nota dentro de una slide */
+.expo-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: rgba(59, 130, 246, 0.07);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.expo-note b { color: #fff; }
+.expo-note code { color: #93c5fd; }
+
+/* Etiqueta de etapa (normalización, capas HNSW, etc.) */
+.stage-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+.stage-tag.ok { background: rgba(16,185,129,.14); border: 1px solid rgba(16,185,129,.35); color: #34d399; }
+.stage-tag.bad { background: rgba(244,63,94,.14); border: 1px solid rgba(244,63,94,.35); color: #fb7185; }
+.stage-tag.step { background: rgba(59,130,246,.14); border: 1px solid rgba(59,130,246,.35); color: #60a5fa; }
+
+@media (max-height: 950px) {
+  /* Se recupera altura vertical para el recorrido: encabezado más compacto */
+  .header-top { padding: 12px 0 10px; }
+  .nav-tabs { padding-top: 8px; }
+  .main-content { padding-top: 16px; }
+  .expo-shell {
+    min-height: calc(100vh - 150px);
+    max-height: calc(100vh - 150px);
+    padding: 18px 30px 14px;
+  }
+  .expo-topbar { margin-bottom: 16px; padding-bottom: 12px; }
+  .expo-title { font-size: 31px; letter-spacing: -0.9px; margin-bottom: 10px; }
+  .expo-lead { font-size: 15px; line-height: 1.5; margin-bottom: 18px; }
+  .expo-lead.tight { margin-bottom: 14px; }
+  .expo-card { padding: 15px 17px; }
+  .expo-card h4 { margin-bottom: 7px; }
+  .expo-card ul { font-size: 12.5px; line-height: 1.45; }
+  .expo-card ul li { margin-bottom: 4px; }
+  .expo-section-label { margin: 16px 0 10px; }
+  .expo-note { margin-top: 12px; padding: 10px 14px; font-size: 12.5px; }
+  .expo-flow .step { padding: 11px 14px; }
+  .expo-nav { margin-top: 16px; padding-top: 14px; }
+  .expo-code.tight { font-size: 9.5px; line-height: 1.34; }
+  /* Mapa ER dentro del recorrido: una fila por entidad, sin aire sobrante */
+  .er-map-host .er-cluster { padding: 9px; }
+  .er-map-host .er-cluster-head { margin-bottom: 7px; }
+  .er-map-host .er-chip { padding: 4px 7px; }
+}

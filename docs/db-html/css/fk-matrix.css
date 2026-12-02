@@ -1,0 +1,79 @@
+/* ==========================================================================
+   fk-matrix.css — fragmento de index.html (split sin build)
+   ========================================================================== */
+
+/* ==========================================================================
+   MATRIZ DE INTEGRIDAD REFERENCIAL (30 FK)
+   ========================================================================== */
+.fk-rules { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.fk-rule-chip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fk-rule-chip .n { font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+.fk-rule-chip .t { font-size: 11.5px; line-height: 1.35; color: var(--text-secondary); max-width: 190px; }
+.fk-rule-chip .t b { display: block; font-family: var(--font-mono); font-size: 11.5px; color: #fff; }
+.fk-rule-chip.restrict { border-left: 3px solid #f59e0b; }
+.fk-rule-chip.cascade { border-left: 3px solid #f43f5e; }
+.fk-rule-chip.setnull { border-left: 3px solid #8b5cf6; }
+.fk-rule-chip.cross { border-left: 3px solid #10b981; }
+
+.fk-table-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: auto;
+  max-height: 54vh;
+}
+.fk-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.fk-table th {
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 10px 14px;
+  text-align: left;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.fk-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  vertical-align: middle;
+  line-height: 1.45;
+}
+.fk-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+.fk-table .mono { font-family: var(--font-mono); font-size: 11.5px; color: #e2e8f0; }
+.fk-table .arrow-cell { color: var(--text-muted); text-align: center; width: 34px; }
+.fk-table .rule-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.rule-badge.RESTRICT { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+.rule-badge.CASCADE { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
+.rule-badge.SETNULL { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+.fk-table .why { font-size: 12px; color: var(--text-muted); max-width: 340px; }
+.fk-cross-flag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 6px;
+}

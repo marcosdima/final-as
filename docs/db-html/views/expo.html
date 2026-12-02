@@ -1,0 +1,323 @@
+<!-- Partial de la vista "expo" — se inyecta en #view-expo desde js/loader.js
+     Editar SOLO este archivo para cambios de contenido de esta vista. -->
+    <div class="expo-shell">
+      <div class="expo-topbar">
+        <div class="expo-kicker">
+          <i data-lucide="presentation" style="width:15px;height:15px;"></i>
+          <span id="expoKicker">Paso 01 / 05 — Modelo relacional</span>
+        </div>
+        <div class="expo-progress" id="expoProgress"></div>
+      </div>
+
+      <!-- ---------- SLIDE 3: MODELO RELACIONAL (MAPA ER) ---------- -->
+      <div class="expo-slide active" data-kicker="Modelo relacional">
+        <h2 class="expo-title">Modelo relacional: <span class="accent">7 módulos funcionales</span></h2>
+        <p class="expo-lead tight">
+          Las 19 tablas de <code>instituto</code> agrupadas por dominio. Cada entidad muestra su
+          clave primaria y el destino de sus claves foráneas. El detalle de columnas está en
+          <b>Diccionario de Datos</b>.
+        </p>
+        <div class="er-toolbar">
+          <div class="er-legend">
+            <span class="lg pk"></span> clave primaria
+            <span class="lg fk"></span> FK → tabla destino
+          </div>
+        </div>
+        <div class="er-grid er-map-host"></div>
+        <div class="expo-note">
+          <i data-lucide="link" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
+          <span>
+            <b>Puente entre esquemas:</b>
+            <code>isft189.documentos_metadata.carrera_id → instituto.carrera(id)</code>,
+            con <code>ON DELETE RESTRICT</code> y <code>ON UPDATE CASCADE</code>. Es la única
+            relación cross-schema del modelo; el resto de las 29 FK son intra-esquema.
+          </span>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 4: NORMALIZACIÓN ---------- -->
+      <div class="expo-slide" data-kicker="Normalización 0NF → 3FN">
+        <h2 class="expo-title">Normalización: <span class="accent">0NF → 3FN</span></h2>
+        <p class="expo-lead tight">
+          Planilla de la secretaría académica llevada a 3FN. Cada forma normal elimina un tipo de
+          dependencia ilegítima: grupos repetidos (1NF), dependencias parciales (2NF) y
+          transitivas (3FN).
+        </p>
+        <div class="expo-grid c4">
+          <div class="expo-card">
+            <h4><span class="stage-tag bad">0NF</span> Planilla de origen</h4>
+            <pre class="expo-code" data-sql>legajo | apellido | materias
+-------+----------+------------------
+1001   | Pérez    | "BD; Prog. II"
+1002   | López    | "Redes; Alg. I"</pre>
+            <p>
+              Celdas con varios valores y columnas repetitivas, sin clave candidata que identifique
+              la fila. <strong style="color:#fb7185;">No cumple 1NF</strong>: los valores no son
+              atómicos.
+            </p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="stage-tag step">1NF</span> Aplanamiento de grupos</h4>
+            <pre class="expo-code" data-sql>CURSADA(legajo, apellido, email,
+        materia, carrera, resolucion,
+        nota, ciclo)
+PK: (legajo, materia, ciclo)</pre>
+            <p>
+              Un valor por celda y clave definida. Pero <code>apellido</code> y <code>email</code>
+              dependen solo de <code>legajo</code>, y <code>carrera</code> solo de
+              <code>materia</code>: no dependen de la clave completa
+              <code>(legajo, materia, ciclo)</code>.
+              <strong style="color:#fb7185;">Dependencias parciales → no cumple 2NF</strong>.
+            </p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="stage-tag step">2NF</span> Eliminación de parciales</h4>
+            <pre class="expo-code" data-sql>ALUMNO (legajo, apellido, email)
+MATERIA(materia, carrera, resolucion)
+CURSADA(legajo, materia, ciclo, nota)</pre>
+            <p>
+              Los atributos no clave dependen ya de la clave completa. Queda
+              <code>carrera → resolucion</code>: <code>resolucion</code> depende de
+              <code>carrera</code>, no de la clave.
+              <strong style="color:#fb7185;">Dependencia transitiva → no cumple 3FN</strong>.
+            </p>
+          </div>
+          <div class="expo-card">
+            <h4><span class="stage-tag ok">3FN</span> Eliminación de transitivas</h4>
+            <pre class="expo-code" data-sql>ALUMNO (legajo, apellido, email)
+CARRERA(carrera, resolucion)
+MATERIA(materia, carrera)
+CURSADA(legajo, materia, ciclo, nota)</pre>
+            <p>
+              Ningún atributo no clave depende de otro atributo no clave: sin grupos repetidos, sin
+              parciales, sin transitivas. <strong style="color:#34d399;">3FN alcanzada</strong> y
+              cada dato se almacena en un solo lugar.
+            </p>
+          </div>
+        </div>
+        <div class="expo-note">
+          <i data-lucide="link" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
+          <span>
+            <b>Equivalencia con el modelo:</b> la transitividad resuelta aquí corresponde a
+            <code>materia → plan_estudio → carrera</code>, separada en el esquema en
+            <code>carrera(id, nombre)</code>, <code>plan_estudio(id, carrera_id, resolucion)</code>
+            y <code>materia(id, plan_estudio_id, nombre)</code>.
+          </span>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 5: SQL I — DIVISIÓN RELACIONAL ---------- -->
+      <div class="expo-slide" data-kicker="SQL — división relacional">
+        <h2 class="expo-title">SQL I: <span class="accent">división relacional</span></h2>
+        <p class="expo-lead tight">
+          División relacional <code>R ÷ S</code>: devuelve los alumnos asociados a <em>todas</em>
+          las materias de 1° año del plan vigente —el «para todos» que un <code>JOIN</code> no
+          expresa—.
+        </p>
+        <div class="expo-grid code">
+          <div class="expo-card">
+            <div class="expo-code-label">Q4 · consulta completa</div>
+            <pre class="expo-code" data-sql>SELECT
+    a.legajo,
+    a.apellido || ', ' || a.nombre AS alumno,
+    c.nombre AS carrera
+FROM instituto.alumno a
+INNER JOIN instituto.inscripcion_carrera ic_car ON ic_car.alumno_id = a.id
+INNER JOIN instituto.carrera c ON c.id = ic_car.carrera_id
+INNER JOIN instituto.plan_estudio pe ON pe.carrera_id = c.id AND pe.vigente = TRUE
+WHERE NOT EXISTS (
+    -- Materias de 1° año que el estudiante NO regularizó
+    SELECT m.id
+    FROM instituto.materia m
+    WHERE m.plan_estudio_id = pe.id
+      AND m.anio_en_plan = 1
+      AND NOT EXISTS (
+          SELECT 1
+          FROM instituto.inscripcion_cursada ic
+          WHERE ic.alumno_id = a.id
+            AND ic.materia_id = m.id
+            AND ic.condicion IN ('REGULAR', 'PROMOCIONADO')
+      )
+);</pre>
+          </div>
+          <div class="expo-card">
+            <div class="expo-code-label">Resultado</div>
+            <table class="res-table">
+              <thead>
+                <tr><th>legajo</th><th>alumno</th><th>carrera</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="hl">1001</td><td>Pérez, Juan</td><td>Tec. Desarrollo de Software</td></tr>
+                <tr><td class="hl">1002</td><td>Rodríguez, María</td><td>Tec. Desarrollo de Software</td></tr>
+              </tbody>
+            </table>
+            <div class="expo-code-label" style="margin-top:18px;">Cómo se lee la consulta</div>
+            <ul>
+              <li><strong style="color:#fff;">Enunciado:</strong> alumnos que regularizaron
+                <b>todas</b> las materias de 1° año. «Todas» es un cuantificador universal y un
+                <code>JOIN</code> solo produce cruces uno a uno: no lo puede expresar.</li>
+              <li><strong style="color:#fff;">R ÷ S:</strong> de la relación alumno × materia se
+                quedan los alumnos cuyo conjunto de materias <b>contiene a S completo</b>.</li>
+              <li><strong style="color:#fff;">Doble negación:</strong> se invierte la pregunta —
+                <code>NOT EXISTS (materia que NO regularizó)</code> ≡ «regularizó todas». Dos
+                <code>NOT EXISTS</code> anidados equivalen a «para todos».</li>
+              <li><strong style="color:#fff;">Correlación:</strong> la subconsulta interna usa
+                <code>a.id</code> de la consulta externa y se re-evalúa una vez por alumno; si
+                devuelve filas, ese alumno queda fuera del resultado.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 7: ÍNDICES — B-TREE Y HNSW ---------- -->
+      <div class="expo-slide" data-kicker="Índices B-Tree y HNSW">
+        <h2 class="expo-title">Índices: <span class="accent">B-Tree y HNSW</span></h2>
+        <p class="expo-lead tight">
+          Dos estructuras de acceso según el tipo de dato: B-Tree sobre columnas ordenadas
+          (filas) y HNSW sobre vectores de 384 dimensiones (embeddings).
+        </p>
+        <div class="expo-grid c2">
+          <div class="expo-card">
+            <h4><span class="expo-num">B-Tree</span> Filas relacionales</h4>
+            <div class="expo-flow">
+              <div class="step"><b>Raíz</b><span>1 página<br>guía de rangos</span></div>
+              <div class="arrow">→</div>
+              <div class="step"><b>Nodo intermedio</b><span>1 página<br>acota el rango</span></div>
+              <div class="arrow">→</div>
+              <div class="step"><b>Hoja</b><span>1 página ordenada<br>+ TID hacia la fila</span></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin:10px 0 14px;">
+              Búsqueda de raíz a hoja en <code>O(log n)</code>: 3 lecturas en lugar de N filas
+              escaneadas.
+            </p>
+            <div class="expo-code-label">DDL</div>
+            <pre class="expo-code" data-sql>CREATE INDEX idx_alumno_apellido_nombre
+    ON instituto.alumno (apellido, nombre);</pre>
+            <div class="expo-code-label" style="margin-top:14px;">Condiciones de uso</div>
+            <ul>
+              <li>Prefijo izquierdo: <code>WHERE apellido = 'Pérez'</code> usa el índice; <code>WHERE nombre = 'Juan'</code> no.</li>
+              <li>No se usa con <code>LIKE '%texto%'</code>, en columnas de baja selectividad ni en tablas pequeñas (<code>Seq Scan</code>).</li>
+            </ul>
+          </div>
+          <div class="expo-card">
+            <h4><span class="expo-num green">HNSW</span> Vectores 384-d</h4>
+            <div class="expo-flow">
+              <div class="step"><b>Capa alta</b><span>escasa<br>salto largo</span></div>
+              <div class="arrow">→</div>
+              <div class="step"><b>Capa 0</b><span>la más densa<br>búsqueda greedy</span></div>
+              <div class="arrow">→</div>
+              <div class="step"><b>top-k por coseno</b><span>operador <code>&lt;=&gt;</code><br>k vecinos</span></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin:10px 0 14px;">
+              Sustituye el escaneo lineal de la tabla completa por navegación sobre un grafo
+              jerárquico de vecindad.
+            </p>
+            <div class="expo-code-label">DDL</div>
+            <pre class="expo-code" data-sql>CREATE INDEX idx_vectoriales_hnsw
+    ON isft189.documentos_vectoriales
+    USING hnsw (embedding vector_cosine_ops)
+    WITH (m = 16, ef_construction = 64);</pre>
+            <div class="expo-code-label" style="margin-top:14px;">Parámetros y verificación</div>
+            <ul>
+              <li><code>m = 16</code> conexiones por nodo; <code>ef_construction = 64</code> ancho de construcción.</li>
+              <li><code>vector_cosine_ops</code> ordena por 1 − coseno.</li>
+              <li>Q5 forza el índice con <code>SET enable_seqscan = OFF</code>: <code>EXPLAIN</code> devuelve <code>Index Scan</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 8: PL/PGSQL — PROCEDURES Y TRIGGERS ---------- -->
+      <div class="expo-slide" data-kicker="PL/pgSQL: procedures y triggers">
+        <h2 class="expo-title">PL/pgSQL: <span class="accent">procedures y triggers</span></h2>
+        <p class="expo-lead tight">
+          Las reglas de negocio se ejecutan en el motor, junto al dato, con independencia
+          del cliente que accede a la base.
+        </p>
+        <div class="expo-grid code">
+          <div class="expo-card">
+            <div class="expo-code-label">FUNCTION · validación de correlatividad</div>
+            <pre class="expo-code tight" data-sql>CREATE OR REPLACE FUNCTION instituto.registrar_inscripcion_cursada(
+    p_alumno_id BIGINT, p_materia_id BIGINT, p_ciclo_id BIGINT
+) RETURNS BIGINT LANGUAGE plpgsql AS $$
+DECLARE v_faltan TEXT; v_id BIGINT;
+BEGIN
+    -- Correlatividades PARA_CURSAR todavía no cumplidas
+    SELECT string_agg(m.nombre, ' · ') INTO v_faltan
+      FROM instituto.correlatividad c
+      JOIN instituto.materia m ON m.id = c.materia_correlativa_id
+     WHERE c.materia_id = p_materia_id AND c.tipo = 'PARA_CURSAR'
+       AND NOT EXISTS (
+           SELECT 1 FROM instituto.inscripcion_cursada ic
+            WHERE ic.alumno_id = p_alumno_id
+              AND ic.materia_id = c.materia_correlativa_id
+              AND ic.condicion IN ('REGULAR', 'PROMOCIONADO'));
+    IF v_faltan IS NOT NULL THEN
+        RAISE EXCEPTION 'Correlatividad pendiente: %', v_faltan
+              USING ERRCODE = '23514';
+    END IF;
+    INSERT INTO instituto.inscripcion_cursada (alumno_id, materia_id, ciclo_lectivo_id, condicion)
+    VALUES (p_alumno_id, p_materia_id, p_ciclo_id, 'CURSANDO') RETURNING id INTO v_id;
+    RETURN v_id;
+END $$;</pre>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin-top:12px;">
+              Invocación: <code>SELECT instituto.registrar_inscripcion_cursada(1001, 13, 2);</code>
+              devuelve el id generado; <code>CALL instituto.cerrar_acta_examen(1, 501);</code>
+              ejecuta el procedure y controla la transacción.
+            </p>
+          </div>
+          <div class="expo-card">
+            <div class="expo-code-label">TRIGGER · acta cerrada inmutable</div>
+            <pre class="expo-code tight" data-sql>CREATE OR REPLACE FUNCTION instituto.proteger_acta_cerrada()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+    IF OLD.estado = 'CERRADA' AND NEW.estado = 'CERRADA' THEN
+        RAISE EXCEPTION 'El acta nº % está cerrada: es inmutable', OLD.numero
+              USING ERRCODE = '23514';
+    END IF;
+    RETURN NEW;
+END $$;
+
+CREATE TRIGGER trg_acta_cerrada_inmutable
+    BEFORE UPDATE ON instituto.acta_examen
+    FOR EACH ROW EXECUTE FUNCTION instituto.proteger_acta_cerrada();</pre>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin:10px 0 14px;">
+              <code>BEFORE</code> decide antes de escribir; <code>OLD</code> y <code>NEW</code>
+              son la fila antes y después del cambio.
+            </p>
+            <div class="expo-code-label">Triggers definidos en el esquema</div>
+            <ul>
+              <li><code>trg_asistencia_no_futura</code> — <code>BEFORE INSERT ON asistencia</code>: rechaza <code>fecha_clase &gt; CURRENT_DATE</code>.</li>
+              <li><code>trg_acta_estampar_cierre</code> — <code>BEFORE UPDATE ON acta_examen</code>: estampa <code>fecha_cierre = now()</code> al pasar a <code>CERRADA</code>.</li>
+              <li><code>trg_acta_cerrada_inmutable</code> — <code>BEFORE UPDATE ON acta_examen</code>: bloquea toda modificación posterior al cierre.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="expo-note">
+          <i data-lucide="git-branch" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
+          <span>
+            <b>Composición:</b> el procedure cambia el estado a <code>CERRADA</code>, el trigger
+            estampa <code>fecha_cierre</code> —lo que hace coherente el CHECK
+            <code>ck_acta_examen_cierre_coherente</code>— y todo <code>UPDATE</code> posterior
+            falla con <code>ERRCODE 23514</code>.
+            <code>FUNCTION</code>: <code>SELECT</code> + valor de retorno ·
+            <code>PROCEDURE</code>: <code>CALL</code> + control de la transacción.
+          </span>
+        </div>
+      </div>
+
+      <!-- ---------- NAVEGACIÓN DEL RECORRIDO ---------- -->
+      <div class="expo-nav">
+        <button class="expo-nav-btn" id="expoPrev" onclick="expoPrev()">
+          <i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Anterior
+        </button>
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+          <span class="expo-hint"><kbd>←</kbd> <kbd>→</kbd> para navegar</span>
+          <span class="expo-counter" id="expoCounter"><b>01</b> / 05</span>
+        </div>
+        <button class="expo-nav-btn primary" id="expoNext" onclick="expoNext()">
+          Siguiente <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+        </button>
+      </div>
+    </div>
+  
