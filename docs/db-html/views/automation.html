@@ -217,12 +217,16 @@ $$;</pre>
         <i data-lucide="play-circle" style="width:18px;height:18px;color:#34d399;"></i>
         Prueba real ejecutada sobre la base
       </h3>
-      <pre class="sql-code">BEGIN;
-  UPDATE instituto.inscripcion_examen SET nota_final = 9.25 WHERE id = 1;
-  CALL instituto.sp_cerrar_acta(4);
-  CALL instituto.sp_cerrar_acta(1);   -- ya estaba cerrada
-  SELECT * FROM instituto.log_eventos ORDER BY id DESC;
-ROLLBACK;</pre>
+      <pre class="sql-code">-- Ejecutado al final de db/instituto/04_carga_alumnos.sql
+UPDATE instituto.inscripcion_examen
+   SET nota_final = CASE id WHEN 6 THEN 8.00 WHEN 7 THEN 9.00 END
+ WHERE id IN (6, 7) AND nota_final IS NULL;
+
+CALL instituto.sp_cerrar_acta(4);
+
+SELECT id, fecha, nivel, origen, mensaje, detalle
+  FROM instituto.log_eventos
+ ORDER BY id;</pre>
       <table class="auto-demo-table">
         <thead>
           <tr>
@@ -234,28 +238,29 @@ ROLLBACK;</pre>
         </thead>
         <tbody>
           <tr>
-            <td><code>WARN</code></td>
-            <td><code>sp_cerrar_acta</code></td>
-            <td>Intento de cerrar un acta ya cerrada</td>
-            <td><code>{"acta_id": 1, "numero": 501}</code></td>
-          </tr>
-          <tr>
             <td><code>INFO</code></td>
-            <td><code>sp_cerrar_acta</code></td>
-            <td>Acta cerrada</td>
-            <td><code>{"acta_id": 4, "numero": 504, "inscriptos": 2, "con_nota": 0}</code></td>
+            <td><code>trg_nota_final</code></td>
+            <td>Nota final modificada</td>
+            <td><code>{"inscripcion_examen_id": 6, "alumno_id": 1, "nota_anterior": null, "nota_nueva": 8.00}</code></td>
           </tr>
           <tr>
             <td><code>INFO</code></td>
             <td><code>trg_nota_final</code></td>
             <td>Nota final modificada</td>
-            <td><code>{"nota_anterior": 8.00, "nota_nueva": 9.25, "alumno_id": 1}</code></td>
+            <td><code>{"inscripcion_examen_id": 7, "alumno_id": 2, "nota_anterior": null, "nota_nueva": 9.00}</code></td>
+          </tr>
+          <tr>
+            <td><code>INFO</code></td>
+            <td><code>sp_cerrar_acta</code></td>
+            <td>Acta cerrada</td>
+            <td><code>{"acta_id": 4, "numero": 504, "inscriptos": 2, "con_nota": 2}</code></td>
           </tr>
         </tbody>
       </table>
       <p class="auto-note">
-        La prueba se ejecutó dentro de <code>BEGIN ... ROLLBACK</code> para no alterar los datos de demostración:
-        los tres eventos se generaron y luego se revirtieron junto con el cierre del acta.
+        Los tres eventos quedaron persistidos en <code>log_eventos</code> (ids 48–50) como parte de la
+        carga real: el trigger se disparó al asignar las notas de POO y el procedure cerró el acta 504
+        con sus 2 inscriptos y 2 notas cargadas.
       </p>
     </div>
 
@@ -268,11 +273,11 @@ ROLLBACK;</pre>
       <pre class="sql-code">-- 1) Crear los objetos (después de 01_ddl.sql y 02_dml.sql)
 psql -U tpi -d isft189 -v ON_ERROR_STOP=1 -f db/instituto/03_trigger_procedure_log.sql
 
--- 2) Usar el procedure
-CALL instituto.sp_cerrar_acta(4);
+-- 2) Modificar una nota: el trigger registra solo
+UPDATE instituto.inscripcion_examen SET nota_final = 8.00 WHERE id = 6;
 
--- 3) Modificar una nota: el trigger registra solo
-UPDATE instituto.inscripcion_examen SET nota_final = 9.25 WHERE id = 1;
+-- 3) Cerrar el acta del turno
+CALL instituto.sp_cerrar_acta(4);
 
 -- 4) Consultar la bitácora
 SELECT id, fecha, nivel, origen, mensaje, detalle
