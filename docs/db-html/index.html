@@ -2447,7 +2447,7 @@ pre.sql-code {
     <button class="tab-btn active" onclick="switchView('expo')">
       <i data-lucide="presentation" style="width:16px;height:16px;"></i>
       Exposición
-      <span class="tab-count">6</span>
+      <span class="tab-count">5</span>
     </button>
     <button class="tab-btn" onclick="switchView('dashboard')">
       <i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i>
@@ -2486,7 +2486,7 @@ pre.sql-code {
       <div class="expo-topbar">
         <div class="expo-kicker">
           <i data-lucide="presentation" style="width:15px;height:15px;"></i>
-          <span id="expoKicker">Paso 01 / 06 — Modelo relacional</span>
+          <span id="expoKicker">Paso 01 / 05 — Modelo relacional</span>
         </div>
         <div class="expo-progress" id="expoProgress"></div>
       </div>
@@ -2651,59 +2651,6 @@ WHERE NOT EXISTS (
         </div>
       </div>
 
-      <!-- ---------- SLIDE 6: SQL II — FUNCIÓN DE VENTANA ---------- -->
-      <div class="expo-slide" data-kicker="SQL — función de ventana">
-        <h2 class="expo-title">SQL II: <span class="accent">función de ventana</span></h2>
-        <p class="expo-lead tight">
-          Promedio general calculado sin agrupar ni perder el detalle fila por fila:
-          <code>AVG(...) OVER (PARTITION BY ...)</code>.
-        </p>
-        <div class="expo-grid code">
-          <div class="expo-card">
-            <div class="expo-code-label">Q8 · consulta completa</div>
-            <pre class="expo-code" data-sql>SELECT
-    a.legajo,
-    a.apellido || ', ' || a.nombre AS alumno,
-    m.nombre AS materia,
-    m.anio_en_plan,
-    ie.nota_final,
-    ROUND(AVG(ie.nota_final) OVER (PARTITION BY a.id), 2) AS promedio_general
-FROM instituto.alumno a
-JOIN instituto.inscripcion_examen ie ON ie.alumno_id = a.id
-JOIN instituto.mesa_examen me ON me.id = ie.mesa_examen_id
-JOIN instituto.materia m ON m.id = me.materia_id
-WHERE a.legajo = 1001 AND ie.nota_final >= 4.00
-ORDER BY m.anio_en_plan, m.nombre;</pre>
-          </div>
-          <div class="expo-card">
-            <div class="expo-code-label">Resultado</div>
-            <table class="res-table">
-              <thead>
-                <tr><th>materia</th><th>año</th><th>nota</th><th>promedio</th></tr>
-              </thead>
-              <tbody>
-                <tr><td class="hl">Sist. de Procesamiento</td><td>1</td><td>7.0</td><td>7.67</td></tr>
-                <tr><td class="hl">Programación I</td><td>1</td><td>8.0</td><td>7.67</td></tr>
-                <tr><td class="hl">Bases de Datos</td><td>2</td><td>8.0</td><td>7.67</td></tr>
-              </tbody>
-            </table>
-            <div class="expo-code-label" style="margin-top:18px;">Por qué «función de ventana»</div>
-            <ul>
-              <li><strong style="color:#fff;">Ventana:</strong> <code>OVER (PARTITION BY a.id)</code> define el subconjunto de filas
-                —una ventana por alumno— sobre el que se calcula el valor de <b>cada</b> fila.</li>
-              <li><strong style="color:#fff;">Ventana ≠ <code>GROUP BY</code>:</strong> agrupar colapsa N filas en 1; la función se
-                «desliza» por el resultado y devuelve <b>tantas filas como entraron</b>, con el promedio repetido
-                en cada una.</li>
-              <li><strong style="color:#fff;">Marco:</strong> al no haber <code>ORDER BY</code>, la ventana son
-                <b>todas</b> las filas del alumno; con <code>ORDER BY ... ROWS BETWEEN</code> se acotaría a un
-                tramo (p. ej. las 3 anteriores + la actual).</li>
-              <li><strong style="color:#fff;">Orden de evaluación:</strong> primero el <code>WHERE</code> descarta filas;
-                después se calcula el promedio sobre las que quedan.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
       <!-- ---------- SLIDE 7: ÍNDICES — B-TREE Y HNSW ---------- -->
       <div class="expo-slide" data-kicker="Índices B-Tree y HNSW">
         <h2 class="expo-title">Índices: <span class="accent">B-Tree y HNSW</span></h2>
@@ -2848,7 +2795,7 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
         </button>
         <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
           <span class="expo-hint"><kbd>←</kbd> <kbd>→</kbd> para navegar</span>
-          <span class="expo-counter" id="expoCounter"><b>01</b> / 06</span>
+          <span class="expo-counter" id="expoCounter"><b>01</b> / 05</span>
         </div>
         <button class="expo-nav-btn primary" id="expoNext" onclick="expoNext()">
           Siguiente <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
@@ -4253,7 +4200,7 @@ function copyCurrentDdl() {
 }
 
 /* ==========================================================================
-   MODO EXPOSICIÓN — RECORRIDO SECUENCIAL (6 PANTALLAS)
+   MODO EXPOSICIÓN — RECORRIDO SECUENCIAL (5 PANTALLAS)
    ========================================================================== */
 function getExpoSlides() {
   return Array.from(document.querySelectorAll('#view-expo .expo-slide'));
