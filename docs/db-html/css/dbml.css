@@ -707,3 +707,160 @@
   .dbml-header-row { flex-direction: column; }
   .dbml-canvas-hint { display: none; }
 }
+
+/* ==========================================================================
+   Responsive — adaptación a distintas resoluciones de pantalla
+   ========================================================================== */
+
+/* Tablet: hasta 768px */
+@media (max-width: 768px) {
+  .dbml-header h2 { font-size: 20px; }
+  .dbml-header p { font-size: 13px; max-width: none; }
+  .dbml-module-picker { gap: 8px; }
+  .dbml-picker-select { min-width: 200px; }
+  .dbml-frame-bar { gap: 10px; padding: 10px 14px; }
+  .dbml-table { width: 220px; }
+  .dbml-tool-btn { font-size: 11px; padding: 4px 8px; }
+}
+
+/* Móvil: hasta 480px */
+@media (max-width: 480px) {
+  .dbml-header {
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-lg);
+  }
+  .dbml-header-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .dbml-header h2 {
+    font-size: 18px;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .dbml-header h2 span { font-size: 14px; }
+  .dbml-header p {
+    font-size: 12.5px;
+    line-height: 1.5;
+    max-width: none;
+  }
+  .dbml-open {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+  .dbml-badges { justify-content: center; }
+  .dbml-badges .meta-pill { font-size: 10.5px; padding: 2px 8px; }
+
+  /* Selector de módulo en columna */
+  .dbml-module-picker {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin: 0 0 10px;
+  }
+  .dbml-picker-label { width: 100%; text-align: left; }
+  .dbml-picker-select {
+    min-width: auto;
+    width: 100%;
+    font-size: 12.5px;
+  }
+  .dbml-picker-hint { width: 100%; text-align: center; }
+
+  /* Barra superior en columna */
+  .dbml-frame-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  .dbml-bar-left {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    flex: none;
+    width: 100%;
+  }
+  .dbml-frame-url {
+    white-space: normal;
+    text-overflow: clip;
+    overflow: visible;
+    width: 100%;
+    font-size: 10.5px;
+  }
+  .dbml-layout-pill { align-self: flex-start; }
+
+  /* Toolbar en columna */
+  .dbml-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+  .dbml-mode-tabs { width: 100%; justify-content: center; }
+  .dbml-mode-btn { flex: 1; text-align: center; font-size: 11px; }
+  .dbml-zoom-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .dbml-tool-btn {
+    flex: 1;
+    text-align: center;
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .dbml-zoom-label { min-width: 40px; font-size: 10px; }
+
+  /* Lienzo y tarjetas */
+  .dbml-viewport {
+    height: clamp(400px, calc(100vh - 520px), 600px);
+  }
+  .dbml-table {
+    width: 100%;
+    max-width: 260px;
+  }
+  .dbml-table-head { gap: 5px; padding: 5px 8px; }
+  .dbml-table-title { font-size: 11px; }
+  .dbml-col {
+    font-size: 10px;
+    height: 22px;
+    padding: 0 8px;
+    gap: 5px;
+  }
+  .dbml-col-type { font-size: 9.5px; }
+  .dbml-tag { font-size: 8px; padding: 0 3px; }
+  .dbml-inspect-btn { width: 18px; height: 18px; }
+  .dbml-table-note {
+    font-size: 9.5px;
+    padding: 4px 8px;
+  }
+
+  /* Tira de enums en columna */
+  .dbml-enums-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 14px;
+  }
+  .dbml-enum-chip { font-size: 10.5px; padding: 2px 7px; }
+  .dbml-enum-chip span { font-size: 10px; }
+
+  /* Vista código */
+  .dbml-source-code {
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 12px 14px;
+  }
+  .dbml-source-toolbar { font-size: 11px; padding: 7px 14px; }
+
+  /* Nota inferior */
+  .dbml-note { font-size: 12px; padding: 10px 12px; line-height: 1.5; }
+  .dbml-note code { font-size: 11px; }
+
+  /* HUD */
+  .dbml-edge-hud { font-size: 10.5px; padding: 4px 8px; left: 8px; top: 8px; }
+  .dbml-canvas-hint { font-size: 10px; right: 8px; bottom: 8px; padding: 3px 8px; }
+}
