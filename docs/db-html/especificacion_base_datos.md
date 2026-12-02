@@ -726,7 +726,7 @@ SELECT
     a.apellido || ', ' || a.nombre AS alumno,
     m.nombre AS materia,
     m.anio_en_plan,
-    ie.fecha AS fecha_aprobacion,
+    me.fecha AS fecha_aprobacion,
     ie.nota_final,
     ROUND(AVG(ie.nota_final) OVER (PARTITION BY a.id), 2) AS promedio_general
 FROM instituto.alumno a
@@ -786,12 +786,16 @@ Corre dentro de la transacción del llamador: un `ROLLBACK` revierte tanto el ci
 #### 7.4 Verificación ejecutada
 
 ```sql
-BEGIN;
-  UPDATE instituto.inscripcion_examen SET nota_final = 9.25 WHERE id = 1;
-  CALL instituto.sp_cerrar_acta(4);
-  CALL instituto.sp_cerrar_acta(1);   -- ya estaba cerrada
-  SELECT * FROM instituto.log_eventos ORDER BY id DESC;
-ROLLBACK;
+-- Ejecutado al final de db/instituto/04_carga_alumnos.sql
+UPDATE instituto.inscripcion_examen
+   SET nota_final = CASE id WHEN 6 THEN 8.00 WHEN 7 THEN 9.00 END
+ WHERE id IN (6, 7) AND nota_final IS NULL;
+
+CALL instituto.sp_cerrar_acta(4);
+
+SELECT id, fecha, nivel, origen, mensaje, detalle
+  FROM instituto.log_eventos
+ ORDER BY id;
 ```
 
-Genera tres eventos (`trg_nota_final` INFO con nota anterior/nueva, `sp_cerrar_acta` INFO de cierre y `sp_cerrar_acta` WARN de acta ya cerrada) que se revierten con el `ROLLBACK`, dejando los datos de demostración intactos.
+Genera tres eventos que quedan persistidos (ids 48–50): dos `trg_nota_final` INFO con la nota anterior `NULL` y la nueva (8.00 y 9.00) y un `sp_cerrar_acta` INFO con el acta 504 cerrada, 2 inscriptos y 2 notas cargadas.

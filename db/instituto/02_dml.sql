@@ -483,7 +483,7 @@ SELECT
     a.apellido || ', ' || a.nombre AS alumno,
     m.nombre AS materia,
     m.anio_en_plan,
-    ie.fecha AS fecha_aprobacion,
+    me.fecha AS fecha_aprobacion,
     ie.nota_final,
     ROUND(AVG(ie.nota_final) OVER (PARTITION BY a.id), 2) AS promedio_general
 FROM instituto.alumno a
