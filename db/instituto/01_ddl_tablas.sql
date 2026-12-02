@@ -1,8 +1,9 @@
 -- ============================================================================
 -- ISFT 189 — Sistema Integral de Gestión Académica
--- Archivo 01: DDL (Definición de Datos)
+-- Archivo 01: DDL — Tablas, tipos enumerados y comentarios
 -- Motor: PostgreSQL 16+
 -- Esquema: instituto
+-- Ejecutar ANTES de 02_ddl_indices.sql, 03_ddl_procedimientos.sql y 04_ddl_triggers.sql
 -- ============================================================================
 
 DROP SCHEMA IF EXISTS instituto CASCADE;
@@ -90,9 +91,6 @@ CREATE TABLE instituto.usuario (
     CONSTRAINT ck_usuario_email_formato CHECK (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$')
 );
 
-CREATE INDEX idx_usuario_rol ON instituto.usuario (rol);
-CREATE INDEX idx_usuario_activo ON instituto.usuario (activo);
-
 CREATE TABLE instituto.aviso (
     id                 BIGSERIAL             PRIMARY KEY,
     publicado_por_id   BIGINT                NOT NULL,
@@ -108,10 +106,6 @@ CREATE TABLE instituto.aviso (
         ON UPDATE CASCADE,
     CONSTRAINT ck_aviso_titulo_no_vacio CHECK (length(btrim(titulo)) > 0),
     CONSTRAINT ck_aviso_cuerpo_no_vacio CHECK (length(btrim(cuerpo)) > 0)
-);
-
-CREATE INDEX idx_aviso_fecha ON instituto.aviso (fecha_publicacion DESC);
-CREATE INDEX idx_aviso_dirigido ON instituto.aviso (dirigido_a);
 
 -- ============================================================================
 -- 3. PK-CUR: ESTRUCTURA CURRICULAR Y CICLO LECTIVO
@@ -144,8 +138,6 @@ CREATE TABLE instituto.plan_estudio (
     CONSTRAINT ck_plan_estudio_anio_valido CHECK (anio BETWEEN 1990 AND 2100)
 );
 
-CREATE INDEX idx_plan_estudio_carrera ON instituto.plan_estudio (carrera_id);
-
 CREATE TABLE instituto.materia (
     id              BIGSERIAL    PRIMARY KEY,
     plan_estudio_id BIGINT       NOT NULL,
@@ -163,9 +155,6 @@ CREATE TABLE instituto.materia (
     CONSTRAINT ck_materia_anio_en_plan CHECK (anio_en_plan BETWEEN 1 AND 5),
     CONSTRAINT ck_materia_carga_horaria CHECK (carga_horaria > 0)
 );
-
-CREATE INDEX idx_materia_plan ON instituto.materia (plan_estudio_id);
-CREATE INDEX idx_materia_anio ON instituto.materia (anio_en_plan);
 
 CREATE TABLE instituto.correlatividad (
     id                     BIGSERIAL    PRIMARY KEY,
@@ -186,9 +175,6 @@ CREATE TABLE instituto.correlatividad (
     CONSTRAINT uq_correlatividad_tipo UNIQUE (materia_id, materia_correlativa_id, tipo),
     CONSTRAINT ck_correlatividad_no_reflexiva CHECK (materia_id <> materia_correlativa_id)
 );
-
-CREATE INDEX idx_correlatividad_materia ON instituto.correlatividad (materia_id);
-CREATE INDEX idx_correlatividad_requisito ON instituto.correlatividad (materia_correlativa_id);
 
 CREATE TABLE instituto.ciclo_lectivo (
     id     BIGSERIAL             PRIMARY KEY,
@@ -212,8 +198,6 @@ CREATE TABLE instituto.periodo_inscripcion (
         ON UPDATE CASCADE,
     CONSTRAINT ck_periodo_inscripcion_rango_fechas CHECK (fecha_fin >= fecha_inicio)
 );
-
-CREATE INDEX idx_periodo_inscripcion_ciclo ON instituto.periodo_inscripcion (ciclo_lectivo_id);
 
 -- ============================================================================
 -- 4. PK-ALU: GESTIÓN DE ALUMNOS Y LEGAJOS
@@ -242,9 +226,6 @@ CREATE TABLE instituto.alumno (
     CONSTRAINT ck_alumno_email_formato CHECK (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$')
 );
 
-CREATE INDEX idx_alumno_apellido_nombre ON instituto.alumno (apellido, nombre);
-CREATE INDEX idx_alumno_estado ON instituto.alumno (estado);
-
 CREATE TABLE instituto.inscripcion_carrera (
     id                BIGSERIAL                            PRIMARY KEY,
     alumno_id         BIGINT                               NOT NULL,
@@ -264,9 +245,6 @@ CREATE TABLE instituto.inscripcion_carrera (
         ON UPDATE CASCADE,
     CONSTRAINT uq_inscripcion_carrera_alumno_carrera UNIQUE (alumno_id, carrera_id)
 );
-
-CREATE INDEX idx_inscripcion_carrera_alumno ON instituto.inscripcion_carrera (alumno_id);
-CREATE INDEX idx_inscripcion_carrera_carrera ON instituto.inscripcion_carrera (carrera_id);
 
 -- ============================================================================
 -- 5. PK-DOC: PLANTA DOCENTE Y ASIGNACIONES
@@ -290,8 +268,6 @@ CREATE TABLE instituto.docente (
     CONSTRAINT ck_docente_cuil_no_vacio CHECK (length(btrim(cuil)) > 0),
     CONSTRAINT ck_docente_email_formato CHECK (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$')
 );
-
-CREATE INDEX idx_docente_nombre ON instituto.docente (nombre);
 
 CREATE TABLE instituto.asignacion_materia (
     id               BIGSERIAL                PRIMARY KEY,
@@ -318,9 +294,6 @@ CREATE TABLE instituto.asignacion_materia (
     CONSTRAINT uq_asignacion_materia_docente_materia_ciclo_cargo
         UNIQUE (docente_id, materia_id, ciclo_lectivo_id, cargo)
 );
-
-CREATE INDEX idx_asignacion_materia_docente ON instituto.asignacion_materia (docente_id);
-CREATE INDEX idx_asignacion_materia_materia_ciclo ON instituto.asignacion_materia (materia_id, ciclo_lectivo_id);
 
 -- ============================================================================
 -- 6. PK-CURS: CURSADAS, ASISTENCIAS Y CALIFICACIONES PARCIALES
@@ -354,10 +327,6 @@ CREATE TABLE instituto.inscripcion_cursada (
         UNIQUE (alumno_id, materia_id, ciclo_lectivo_id)
 );
 
-CREATE INDEX idx_inscripcion_cursada_alumno ON instituto.inscripcion_cursada (alumno_id);
-CREATE INDEX idx_inscripcion_cursada_materia_ciclo ON instituto.inscripcion_cursada (materia_id, ciclo_lectivo_id);
-CREATE INDEX idx_inscripcion_cursada_condicion ON instituto.inscripcion_cursada (condicion);
-
 CREATE TABLE instituto.asistencia (
     id                     BIGSERIAL PRIMARY KEY,
     inscripcion_cursada_id BIGINT    NOT NULL,
@@ -372,8 +341,6 @@ CREATE TABLE instituto.asistencia (
     CONSTRAINT uq_asistencia_cursada_fecha
         UNIQUE (inscripcion_cursada_id, fecha_clase)
 );
-
-CREATE INDEX idx_asistencia_cursada ON instituto.asistencia (inscripcion_cursada_id);
 
 CREATE TABLE instituto.calificacion_parcial (
     id                     BIGSERIAL                      PRIMARY KEY,
@@ -395,8 +362,6 @@ CREATE TABLE instituto.calificacion_parcial (
     CONSTRAINT ck_calificacion_parcial_numero_positivo
         CHECK (numero_instancia >= 1)
 );
-
-CREATE INDEX idx_calificacion_parcial_cursada ON instituto.calificacion_parcial (inscripcion_cursada_id);
 
 -- ============================================================================
 -- 7. PK-EXAM: MESAS DE EXAMEN FINAL Y ACTAS OFICIALES
@@ -434,11 +399,6 @@ CREATE TABLE instituto.mesa_examen (
     CONSTRAINT ck_mesa_examen_docentes_distintos
         CHECK (docente_observador_id IS NULL OR docente_titular_id <> docente_observador_id)
 );
-
-CREATE INDEX idx_mesa_examen_materia ON instituto.mesa_examen (materia_id);
-CREATE INDEX idx_mesa_examen_fecha ON instituto.mesa_examen (fecha);
-CREATE INDEX idx_mesa_examen_titular ON instituto.mesa_examen (docente_titular_id);
-CREATE INDEX idx_mesa_examen_observador ON instituto.mesa_examen (docente_observador_id);
 
 CREATE TABLE instituto.acta_examen (
     id             BIGSERIAL             PRIMARY KEY,
@@ -481,15 +441,10 @@ CREATE TABLE instituto.inscripcion_examen (
         REFERENCES instituto.acta_examen (id)
         ON DELETE RESTRICT
         ON UPDATE CASCADE,
-    CONSTRAINT uq_inscripcion_examen_alumno_mesa
-        UNIQUE (alumno_id, mesa_examen_id),
+    CONSTRAINT uq_inscripcion_examen_alumno_mesa UNIQUE (alumno_id, mesa_examen_id),
     CONSTRAINT ck_inscripcion_examen_nota_rango
         CHECK (nota_final IS NULL OR (nota_final >= 1.00 AND nota_final <= 10.00))
 );
-
-CREATE INDEX idx_inscripcion_examen_alumno ON instituto.inscripcion_examen (alumno_id);
-CREATE INDEX idx_inscripcion_examen_mesa ON instituto.inscripcion_examen (mesa_examen_id);
-CREATE INDEX idx_inscripcion_examen_acta ON instituto.inscripcion_examen (acta_examen_id);
 
 -- ============================================================================
 -- 8. PK-DOCUM: GESTIÓN DOCUMENTAL INSTITUCIONAL
@@ -514,10 +469,27 @@ CREATE TABLE instituto.plantilla_documento (
     CONSTRAINT ck_plantilla_documento_version_positiva CHECK (version >= 1)
 );
 
-CREATE INDEX idx_plantilla_documento_tipo ON instituto.plantilla_documento (tipo_acta);
+-- ============================================================================
+-- 9. LOG DE EVENTOS (usado por trigger y procedure de automatización)
+-- ============================================================================
+
+CREATE TABLE instituto.log_eventos (
+    id          BIGSERIAL    PRIMARY KEY,
+    fecha       TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    nivel       VARCHAR(10)  NOT NULL DEFAULT 'INFO',
+    origen      VARCHAR(60)  NOT NULL,
+    mensaje     TEXT         NOT NULL,
+    detalle     JSONB        NOT NULL DEFAULT '{}'::jsonb,
+    usuario_bd  TEXT         NOT NULL DEFAULT current_user,
+
+    CONSTRAINT ck_log_eventos_nivel
+        CHECK (nivel IN ('INFO', 'WARN', 'ERROR')),
+    CONSTRAINT ck_log_eventos_mensaje_no_vacio
+        CHECK (length(btrim(mensaje)) > 0)
+);
 
 -- ============================================================================
--- 9. COMENTARIOS EXPLICATIVOS DEL ESQUEMA
+-- 10. COMENTARIOS EXPLICATIVOS DEL ESQUEMA
 -- ============================================================================
 
 COMMENT ON SCHEMA instituto IS
@@ -561,3 +533,6 @@ COMMENT ON TABLE instituto.inscripcion_examen IS
   'Inscripciones a mesas finales y notas definitivas asentadas (RF-024 a RF-027, RF-035)';
 COMMENT ON TABLE instituto.plantilla_documento IS
   'Repositorio de documentos y constancias oficiales en blanco (RF-039, RF-040)';
+COMMENT ON TABLE instituto.log_eventos IS
+  'Registro cronológico de eventos del sistema (trigger de notas y procedure de cierre de acta)';
+);

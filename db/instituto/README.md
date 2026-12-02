@@ -11,9 +11,11 @@
 | Archivo | Descripción |
 |---|---|
 | [`modelo.dbml`](modelo.dbml) | Especificación del modelo físico relacional en **DBML**: tipos enumerados, tablas, restricciones de clave primaria/foránea, índices de rendimiento y agrupación por módulos funcionales (`TableGroup`). Permite generar y visualizar el esquema en herramientas como [dbdocs.io](https://dbdocs.io) o [dbdiagram.io](https://dbdiagram.io). |
-| [`01_ddl.sql`](01_ddl.sql) | Script **DDL** idempotente para PostgreSQL 16+: creación del esquema `instituto`, 11 tipos `ENUM`, 19 tablas con restricciones de integridad (`PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`), índices B-Tree y comentarios explicativos (`COMMENT ON`). |
+| [`01_ddl_tablas.sql`](01_ddl_tablas.sql) | Script **DDL** para PostgreSQL 16+: creación del esquema `instituto`, 11 tipos `ENUM`, 19 tablas con restricciones de integridad (`PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`) y comentarios explicativos (`COMMENT ON`). No incluye índices (ver `02_ddl_indices.sql`). |
+| [`02_ddl_indices.sql`](02_ddl_indices.sql) | Índices **B-Tree** de rendimiento para todas las tablas del esquema `instituto`. Se ejecuta después de `01_ddl_tablas.sql`. |
 | [`02_dml.sql`](02_dml.sql) | Script **DML** transaccional con datos de prueba realistas basados en los diseños curriculares oficiales (*Tecnicatura Superior en Análisis, Desarrollo y Programación de Aplicaciones* y *Tecnicatura Superior en Desarrollo de Software*) + **8 consultas SQL de validación** que comprueban la resolución de los Casos de Uso del sistema. |
-| [`03_trigger_procedure_log.sql`](03_trigger_procedure_log.sql) | Script de **automatización en el motor**: tabla de **log de eventos**, **trigger** que audita cambios de nota final y **procedure** que cierra un acta de examen con validaciones. Se ejecuta después de `01_ddl.sql` y `02_dml.sql`. |
+| [`03_ddl_procedimientos.sql`](03_ddl_procedimientos.sql) | **Stored procedures** y funciones del motor: `fn_log()` (escritura de eventos) y `sp_cerrar_acta()` (cierre de acta con validaciones). |
+| [`04_ddl_triggers.sql`](04_ddl_triggers.sql) | **Triggers** de auditoría: `fn_log_nota_final()` y `trg_log_nota_final` (audita cambios de nota final en `inscripcion_examen`). |
 | [`04_carga_alumnos.sql`](04_carga_alumnos.sql) | Carga **académica para la demostración**: completa el 1° año aprobado y el 2° año 2026 de los alumnos, las mesas y actas de diciembre, parciales y asistencias. Es idempotente (`ON CONFLICT`) y transaccional. Se ejecuta después de `03_trigger_procedure_log.sql`. |
 
 ---
@@ -128,23 +130,31 @@ flowchart TD
 ### Opción A: PostgreSQL Local
 ```bash
 # 1. Crear el esquema y las tablas
-psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/01_ddl.sql
+psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/01_ddl_tablas.sql
 
-# 2. Cargar datos de prueba y ejecutar las 8 consultas de validación
+# 2. Crear los índices de rendimiento
+psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/02_ddl_indices.sql
+
+# 3. Cargar datos de prueba y ejecutar las 8 consultas de validación
 psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/02_dml.sql
 
-# 3. Crear log de eventos, trigger de auditoría y procedure de cierre de acta
-psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/03_trigger_procedure_log.sql
+# 4. Crear funciones y procedimientos (stored procedures)
+psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/03_ddl_procedimientos.sql
 
-# 4. Cargar la situación académica de los alumnos para la demostración
+# 5. Crear triggers de auditoría
+psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/04_ddl_triggers.sql
+
+# 6. Cargar la situación académica de los alumnos para la demostración
 psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/04_carga_alumnos.sql
 ```
 
 ### Opción B: Mediante Docker
 ```bash
-docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/01_ddl.sql
+docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/01_ddl_tablas.sql
+docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/02_ddl_indices.sql
 docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/02_dml.sql
-docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/03_trigger_procedure_log.sql
+docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/03_ddl_procedimientos.sql
+docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/04_ddl_triggers.sql
 docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/04_carga_alumnos.sql
 ```
 
@@ -163,7 +173,7 @@ docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/04_
 
 ---
 
-## Automatización en el motor: log, trigger y procedure (`03_trigger_procedure_log.sql`)
+## Automatización en el motor: log, trigger y procedure (`03_ddl_procedimientos.sql` y `04_ddl_triggers.sql`)
 
 ### 1. Log de eventos
 - Tabla **`instituto.log_eventos`**: `id`, `fecha`, `nivel` (`INFO`/`WARN`/`ERROR`), `origen`, `mensaje`, `detalle` (JSONB) y `usuario_bd`.
