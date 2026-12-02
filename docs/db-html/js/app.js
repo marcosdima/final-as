@@ -81,6 +81,10 @@ function switchView(viewName) {
     MotionEngine.animateView(target);
   }
 
+  if (viewName === 'dbml' && typeof window.onDbmlViewShown === 'function') {
+    window.onDbmlViewShown();
+  }
+
   if (window.lucide) lucide.createIcons();
 }
 

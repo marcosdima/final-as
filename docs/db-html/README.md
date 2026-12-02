@@ -22,7 +22,7 @@ index.html          shell: head, header/nav, 7 <section> vacíos, drawer, <link>
 views/*.html        contenido de cada vista (inyectado por js/loader.js con fetch)
 css/*.css           un archivo por bloque del <style> original, en el MISMO orden de cascada
 js/*.js             un archivo por bloque del <script> original, en el MISMO orden de ejecución
-dbml/*.dbml         copias de los .dbml del repo (las lee js/dbml-embed.js)
+dbml/*.dbml         archivos DBML y .dbdiagram del modelo (los lee js/dbml-embed.js)
 ```
 
 ### `views/` — qué archivo tocar
@@ -35,7 +35,7 @@ dbml/*.dbml         copias de los .dbml del repo (las lee js/dbml-embed.js)
 | `views/rag.html` | Arquitectura RAG |
 | `views/validation.html` | Consultas SQL & Álgebra (Q1–Q8 + matriz FK) |
 | `views/automation.html` | Automatización SQL |
-| `views/dbml.html` | Modelo DBML (iframe de dbdiagram.io) |
+| `views/dbml.html` | Modelo DBML (visor interactivo con posiciones `.dbdiagram`) |
 
 ### `css/` — orden de carga (no reordenar)
 
@@ -47,17 +47,19 @@ dbml/*.dbml         copias de los .dbml del repo (las lee js/dbml-embed.js)
 ### `js/` — orden de carga (no reordenar)
 
 `loader` → `data` → `motion-engine` → `sql-highlight` → `app` → `dictionary` →
-`expo` → `er-map` → `queries` → `dbml-embed`
+`expo` → `er-map` → `queries` → `dbml-parser` → `dbml-embed`
 
 - `js/data.js`: `TABLES_DATA`, `VALIDATION_QUERIES`, `FOREIGN_KEYS_MATRIX`
   (líneas muy largas; suele generarse, no editar a mano).
 - `js/app.js`: estado (`AppState`), `switchView`, atajos, inicialización y toast.
   El arranque espera a `window.partialsReady` antes de renderizar.
 - `js/loader.js`: único punto que conoce `views/`.
-- `js/dbml-embed.js`: lee `dbml/instituto.dbml`, lo codifica en base64 y arma el
-  enlace `https://dbdiagram.io/embed#c=…` del iframe de la vista Modelo DBML
-  (formato oficial, sin cuenta ni API key). Si cambia el modelo, ejecutar
-  `python3 scripts/sync_dbml.py` desde la raíz del repo para volver a copiarlo.
+- `js/dbml-parser.js`: parser liviano de DBML (`Enum`, `Table`, `TableGroup`, `Ref`).
+- `js/dbml-embed.js`: carga `dbml/modulos-config.json`, lee cada `.dbml` y su
+  `.dbdiagram` asociado, aplica las posiciones guardadas (o auto-layout) y
+  dibuja el diagrama interactivo en HTML/SVG dentro de `views/dbml.html`.
+  Si cambia el modelo, ejecutar `python3 scripts/sync_dbml.py` desde la raíz
+  del repo para volver a sincronizarlo.
 
 ## Reglas
 
