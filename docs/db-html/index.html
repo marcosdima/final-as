@@ -1778,6 +1778,8 @@ pre.sql-code {
 .expo-grid.code { grid-template-columns: 1.3fr 1fr; }
 @media (max-width: 1100px) { .expo-grid.code { grid-template-columns: 1fr; } }
 
+/* Pantallas bajas (proyectores 16:10, portátiles): se comprime la escala
+   del recorrido para que las slides quepan sin scrollear. */
 /* Lead corto (una sola línea) para las pantallas densas */
 .expo-lead.tight { margin-bottom: 18px; }
 
@@ -1821,6 +1823,14 @@ pre.sql-code {
   flex: 1;
   height: 1px;
   background: var(--border-subtle);
+}
+
+/* Bloques largos (p. ej. PL/pgSQL): densidad extra para que la slide
+   completa quepa en pantalla sin scrollear. */
+.expo-code.tight {
+  font-size: 10px;
+  line-height: 1.42;
+  padding: 10px 12px;
 }
 
 /* Tabla de resultado devuelta por una consulta */
@@ -1884,6 +1894,35 @@ pre.sql-code {
 .stage-tag.ok { background: rgba(16,185,129,.14); border: 1px solid rgba(16,185,129,.35); color: #34d399; }
 .stage-tag.bad { background: rgba(244,63,94,.14); border: 1px solid rgba(244,63,94,.35); color: #fb7185; }
 .stage-tag.step { background: rgba(59,130,246,.14); border: 1px solid rgba(59,130,246,.35); color: #60a5fa; }
+
+@media (max-height: 950px) {
+  /* Se recupera altura vertical para el recorrido: encabezado más compacto */
+  .header-top { padding: 12px 0 10px; }
+  .nav-tabs { padding-top: 8px; }
+  .main-content { padding-top: 16px; }
+  .expo-shell {
+    min-height: calc(100vh - 150px);
+    max-height: calc(100vh - 150px);
+    padding: 18px 30px 14px;
+  }
+  .expo-topbar { margin-bottom: 16px; padding-bottom: 12px; }
+  .expo-title { font-size: 31px; letter-spacing: -0.9px; margin-bottom: 10px; }
+  .expo-lead { font-size: 15px; line-height: 1.5; margin-bottom: 18px; }
+  .expo-lead.tight { margin-bottom: 14px; }
+  .expo-card { padding: 15px 17px; }
+  .expo-card h4 { margin-bottom: 7px; }
+  .expo-card ul { font-size: 12.5px; line-height: 1.45; }
+  .expo-card ul li { margin-bottom: 4px; }
+  .expo-section-label { margin: 16px 0 10px; }
+  .expo-note { margin-top: 12px; padding: 10px 14px; font-size: 12.5px; }
+  .expo-flow .step { padding: 11px 14px; }
+  .expo-nav { margin-top: 16px; padding-top: 14px; }
+  .expo-code.tight { font-size: 9.5px; line-height: 1.34; }
+  /* Mapa ER dentro del recorrido: una fila por entidad, sin aire sobrante */
+  .er-map-host .er-cluster { padding: 9px; }
+  .er-map-host .er-cluster-head { margin-bottom: 7px; }
+  .er-map-host .er-chip { padding: 4px 7px; }
+}
 
 /* ==========================================================================
    MAPA ENTIDAD-RELACIÓN (generado desde TABLES_DATA)
@@ -2408,7 +2447,7 @@ pre.sql-code {
     <button class="tab-btn active" onclick="switchView('expo')">
       <i data-lucide="presentation" style="width:16px;height:16px;"></i>
       Exposición
-      <span class="tab-count">11</span>
+      <span class="tab-count">6</span>
     </button>
     <button class="tab-btn" onclick="switchView('dashboard')">
       <i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i>
@@ -2447,113 +2486,44 @@ pre.sql-code {
       <div class="expo-topbar">
         <div class="expo-kicker">
           <i data-lucide="presentation" style="width:15px;height:15px;"></i>
-          <span id="expoKicker">Paso 01 / 11 — Planteamiento del problema</span>
+          <span id="expoKicker">Paso 01 / 06 — Modelo relacional</span>
         </div>
         <div class="expo-progress" id="expoProgress"></div>
       </div>
 
-      <!-- ---------- SLIDE 1: PLANTEAMIENTO DEL PROBLEMA ---------- -->
-      <div class="expo-slide active" data-kicker="Planteamiento del problema">
-        <h1 class="expo-title">
-          Consulta de información académica <span class="accent">en lenguaje natural</span>
-        </h1>
-        <p class="expo-lead">
-          El <strong style="color:#fff;">ISFT 189</strong> administra su actividad académica en bases de datos
-          relacionales. La información requerida —correlatividades, planes de estudio, resoluciones y
-          reglamentos— está dispersa en múltiples fuentes documentales y no puede responderse mediante
-          una consulta tabular directa.
-        </p>
-        <div class="expo-grid c3">
-          <div class="expo-card">
-            <h4><span class="expo-num">01</span> Contexto</h4>
-            <p>
-              Carreras, planes, correlatividades, mesas y actas modelados en
-              <code>PostgreSQL 16</code> con integridad referencial estricta.
-              Fuente única de datos para el dominio transaccional.
-            </p>
-          </div>
-          <div class="expo-card">
-            <h4><span class="expo-num amber">02</span> Problema</h4>
-            <p>
-              Consultas como «¿puedo rendir Análisis de Sistemas?» exigen cruzar correlatividades,
-              condición de cursada y régimen del plan. Se formulan en
-              <strong style="color:#fff;">lenguaje natural</strong>, no en <code>SELECT</code>.
-            </p>
-          </div>
-          <div class="expo-card">
-            <h4><span class="expo-num purple">03</span> Restricción</h4>
-            <p>
-              <code>LIKE '%correlatividad%'</code> no es suficiente: el usuario escribe «requisito»
-              o «prerrequisito». Se requiere búsqueda <strong style="color:#fff;">semántica</strong>
-              sobre los documentos, no coincidencia literal de cadenas.
-            </p>
-          </div>
-        </div>
-        <div class="expo-section-label">Flujo de procesamiento de una consulta</div>
-        <div class="expo-flow">
-          <div class="step"><b>Consulta</b><span>lenguaje natural<br>«¿qué materias me faltan?»</span></div>
-          <div class="arrow">→</div>
-          <div class="step"><b>Embedding</b><span>texto → ℝ³⁸⁴<br>384 dimensiones</span></div>
-          <div class="arrow">→</div>
-          <div class="step"><b>Recuperación</b><span>top-k por similitud<br>índice HNSW</span></div>
-          <div class="arrow">→</div>
-          <div class="step"><b>Contexto + LLM</b><span>fragmentos citados<br>respuesta con fuente</span></div>
-        </div>
-      </div>
-
-      <!-- ---------- SLIDE 2: LA BASE EN NÚMEROS ---------- -->
-      <div class="expo-slide" data-kicker="Estadísticas de la base">
-        <h2 class="expo-title">Base de datos: <span class="accent">resumen general</span></h2>
-        <div class="expo-grid c4">
-          <div class="expo-card expo-stat">
-            <div class="v">23</div>
-            <div class="l">Tablas relacionales</div>
-            <div class="s">19 en <code>instituto</code> + 4 en <code>isft189</code></div>
-          </div>
-          <div class="expo-card expo-stat">
-            <div class="v">30</div>
-            <div class="l">Claves foráneas</div>
-            <div class="s">25 RESTRICT · 4 CASCADE · 1 SET NULL</div>
-          </div>
-          <div class="expo-card expo-stat">
-            <div class="v">39</div>
-            <div class="l">Índices</div>
-            <div class="s">37 B-Tree + 1 HNSW + 1 GIN</div>
-          </div>
-          <div class="expo-card expo-stat">
-            <div class="v">12</div>
-            <div class="l">Tipos ENUM</div>
-            <div class="s">dominios cerrados, sin valores libres</div>
-          </div>
-          <div class="expo-card expo-stat">
-            <div class="v">2</div>
-            <div class="l">Esquemas</div>
-            <div class="s"><code>instituto</code> OLTP + <code>isft189</code> vectorial</div>
-          </div>
-          <div class="expo-card expo-stat">
-            <div class="v">1</div>
-            <div class="l">FK cross-schema</div>
-            <div class="s">el único puente entre ambos esquemas</div>
-          </div>
-          <div class="expo-card expo-stat">
-            <div class="v">8</div>
-            <div class="l">Consultas de control</div>
-            <div class="s">JOIN · división · ventana · índice</div>
-          </div>
-          <div class="expo-card expo-stat">
-            <div class="v">384</div>
-            <div class="l">Dimensiones del vector</div>
-            <div class="s">pgvector · HNSW · distancia de coseno</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ---------- SLIDE 3: NORMALIZACIÓN 1NF → 3FN ---------- -->
-      <div class="expo-slide" data-kicker="Normalización 1NF → 3FN">
-        <h2 class="expo-title">Normalización: <span class="accent">de 0NF a 3FN</span></h2>
+      <!-- ---------- SLIDE 3: MODELO RELACIONAL (MAPA ER) ---------- -->
+      <div class="expo-slide active" data-kicker="Modelo relacional">
+        <h2 class="expo-title">Modelo relacional: <span class="accent">7 módulos funcionales</span></h2>
         <p class="expo-lead tight">
-          Ejemplo secuencial a partir de una planilla de la secretaría académica.
-          Cada fase elimina un tipo específico de redundancia.
+          Las 19 tablas de <code>instituto</code> agrupadas por dominio. Cada entidad muestra su
+          clave primaria y el destino de sus claves foráneas. El detalle de columnas está en
+          <b>Diccionario de Datos</b>.
+        </p>
+        <div class="er-toolbar">
+          <div class="er-legend">
+            <span class="lg pk"></span> clave primaria
+            <span class="lg fk"></span> FK → tabla destino
+          </div>
+        </div>
+        <div class="er-grid er-map-host"></div>
+        <div class="expo-note">
+          <i data-lucide="link" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
+          <span>
+            <b>Puente entre esquemas:</b>
+            <code>isft189.documentos_metadata.carrera_id → instituto.carrera(id)</code>,
+            con <code>ON DELETE RESTRICT</code> y <code>ON UPDATE CASCADE</code>. Es la única
+            relación cross-schema del modelo; el resto de las 29 FK son intra-esquema.
+          </span>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 4: NORMALIZACIÓN ---------- -->
+      <div class="expo-slide" data-kicker="Normalización 0NF → 3FN">
+        <h2 class="expo-title">Normalización: <span class="accent">0NF → 3FN</span></h2>
+        <p class="expo-lead tight">
+          Planilla de la secretaría académica llevada a 3FN. Cada forma normal elimina un tipo de
+          dependencia ilegítima: grupos repetidos (1NF), dependencias parciales (2NF) y
+          transitivas (3FN).
         </p>
         <div class="expo-grid c4">
           <div class="expo-card">
@@ -2563,8 +2533,9 @@ pre.sql-code {
 1001   | Pérez    | "BD; Prog. II"
 1002   | López    | "Redes; Alg. I"</pre>
             <p>
-              Celdas con varios valores y columnas repetitivas.
-              <strong style="color:#fb7185;">No cumple 1NF</strong>: no existe clave primaria atómica.
+              Celdas con varios valores y columnas repetitivas, sin clave candidata que identifique
+              la fila. <strong style="color:#fb7185;">No cumple 1NF</strong>: los valores no son
+              atómicos.
             </p>
           </div>
           <div class="expo-card">
@@ -2574,8 +2545,11 @@ pre.sql-code {
         nota, ciclo)
 PK: (legajo, materia, ciclo)</pre>
             <p>
-              Un valor por celda y clave definida. Pero <code>apellido</code> depende solo de
-              <code>legajo</code>: <strong style="color:#fb7185;">dependencia parcial → no cumple 2NF</strong>.
+              Un valor por celda y clave definida. Pero <code>apellido</code> y <code>email</code>
+              dependen solo de <code>legajo</code>, y <code>carrera</code> solo de
+              <code>materia</code>: no dependen de la clave completa
+              <code>(legajo, materia, ciclo)</code>.
+              <strong style="color:#fb7185;">Dependencias parciales → no cumple 2NF</strong>.
             </p>
           </div>
           <div class="expo-card">
@@ -2584,9 +2558,10 @@ PK: (legajo, materia, ciclo)</pre>
 MATERIA(materia, carrera, resolucion)
 CURSADA(legajo, materia, ciclo, nota)</pre>
             <p>
-              Todo atributo depende de la clave completa. Queda
-              <code>carrera → resolucion</code>,
-              <strong style="color:#fb7185;">dependencia transitiva → no cumple 3FN</strong>.
+              Los atributos no clave dependen ya de la clave completa. Queda
+              <code>carrera → resolucion</code>: <code>resolucion</code> depende de
+              <code>carrera</code>, no de la clave.
+              <strong style="color:#fb7185;">Dependencia transitiva → no cumple 3FN</strong>.
             </p>
           </div>
           <div class="expo-card">
@@ -2596,28 +2571,30 @@ CARRERA(carrera, resolucion)
 MATERIA(materia, carrera)
 CURSADA(legajo, materia, ciclo, nota)</pre>
             <p>
-              Sin grupos repetidos, sin parciales, sin transitivas.
-              <strong style="color:#34d399;">3FN alcanzada.</strong>
+              Ningún atributo no clave depende de otro atributo no clave: sin grupos repetidos, sin
+              parciales, sin transitivas. <strong style="color:#34d399;">3FN alcanzada</strong> y
+              cada dato se almacena en un solo lugar.
             </p>
           </div>
         </div>
         <div class="expo-note">
-          <i data-lucide="link" style="width:16px;height:16px;flex-shrink:0;color:#34d399;margin-top:2px;"></i>
+          <i data-lucide="link" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
           <span>
-            <b>Conexión con el modelo real:</b> la transitividad resuelta aquí es exactamente
-            <code>materia → plan_estudio → carrera</code>, que en el esquema se separa en
+            <b>Equivalencia con el modelo:</b> la transitividad resuelta aquí corresponde a
+            <code>materia → plan_estudio → carrera</code>, separada en el esquema en
             <code>carrera(id, nombre)</code>, <code>plan_estudio(id, carrera_id, resolucion)</code>
             y <code>materia(id, plan_estudio_id, nombre)</code>.
           </span>
         </div>
       </div>
 
-      <!-- ---------- SLIDE 4: SQL I — DIVISIÓN RELACIONAL ---------- -->
+      <!-- ---------- SLIDE 5: SQL I — DIVISIÓN RELACIONAL ---------- -->
       <div class="expo-slide" data-kicker="SQL — división relacional">
         <h2 class="expo-title">SQL I: <span class="accent">división relacional</span></h2>
         <p class="expo-lead tight">
-          Consulta de división relacional <code>R ÷ S</code>: alumnos que completaron
-          <em>todas</em> las materias de 1° año.
+          División relacional <code>R ÷ S</code>: devuelve los alumnos asociados a <em>todas</em>
+          las materias de 1° año del plan vigente —el «para todos» que un <code>JOIN</code> no
+          expresa—.
         </p>
         <div class="expo-grid code">
           <div class="expo-card">
@@ -2656,22 +2633,29 @@ WHERE NOT EXISTS (
                 <tr><td class="hl">1002</td><td>Rodríguez, María</td><td>Tec. Desarrollo de Software</td></tr>
               </tbody>
             </table>
-            <div class="expo-code-label" style="margin-top:18px;">Qué demuestra</div>
+            <div class="expo-code-label" style="margin-top:18px;">Cómo se lee la consulta</div>
             <ul>
-              <li><strong style="color:#fff;">División relacional</strong>: la consulta clásica que no se resuelve con un JOIN.</li>
-              <li><strong style="color:#fff;">Doble negación</strong>: «no existe materia que NO haya regularizado» = «regularizó todas».</li>
-              <li><strong style="color:#fff;">Correlación interna</strong>: el subconsulta de adentro referencia al <code>alumno</code> de afuera.</li>
-              <li>Las 8 consultas completas están en <b>Consultas SQL</b>.</li>
+              <li><strong style="color:#fff;">Enunciado:</strong> alumnos que regularizaron
+                <b>todas</b> las materias de 1° año. «Todas» es un cuantificador universal y un
+                <code>JOIN</code> solo produce cruces uno a uno: no lo puede expresar.</li>
+              <li><strong style="color:#fff;">R ÷ S:</strong> de la relación alumno × materia se
+                quedan los alumnos cuyo conjunto de materias <b>contiene a S completo</b>.</li>
+              <li><strong style="color:#fff;">Doble negación:</strong> se invierte la pregunta —
+                <code>NOT EXISTS (materia que NO regularizó)</code> ≡ «regularizó todas». Dos
+                <code>NOT EXISTS</code> anidados equivalen a «para todos».</li>
+              <li><strong style="color:#fff;">Correlación:</strong> la subconsulta interna usa
+                <code>a.id</code> de la consulta externa y se re-evalúa una vez por alumno; si
+                devuelve filas, ese alumno queda fuera del resultado.</li>
             </ul>
           </div>
         </div>
       </div>
 
-      <!-- ---------- SLIDE 5: SQL II — FUNCIÓN DE VENTANA ---------- -->
+      <!-- ---------- SLIDE 6: SQL II — FUNCIÓN DE VENTANA ---------- -->
       <div class="expo-slide" data-kicker="SQL — función de ventana">
         <h2 class="expo-title">SQL II: <span class="accent">función de ventana</span></h2>
         <p class="expo-lead tight">
-          Promedio general calculado <em>sin</em> agrupar ni perder el detalle fila por fila:
+          Promedio general calculado sin agrupar ni perder el detalle fila por fila:
           <code>AVG(...) OVER (PARTITION BY ...)</code>.
         </p>
         <div class="expo-grid code">
@@ -2703,124 +2687,92 @@ ORDER BY m.anio_en_plan, m.nombre;</pre>
                 <tr><td class="hl">Bases de Datos</td><td>2</td><td>8.0</td><td>7.67</td></tr>
               </tbody>
             </table>
-            <div class="expo-code-label" style="margin-top:18px;">Qué demuestra</div>
+            <div class="expo-code-label" style="margin-top:18px;">Por qué «función de ventana»</div>
             <ul>
-              <li><strong style="color:#fff;">PARTITION BY</strong> define la ventana: el promedio se reparte por alumno sin <code>GROUP BY</code>.</li>
-              <li><strong style="color:#fff;">No colapsa filas</strong>: a diferencia de <code>GROUP BY</code>, conserva cada materia.</li>
-              <li><strong style="color:#fff;">Se calcula después del WHERE</strong>: el promedio se ve limitado por el filtro de aprobadas.</li>
+              <li><strong style="color:#fff;">Ventana:</strong> <code>OVER (PARTITION BY a.id)</code> define el subconjunto de filas
+                —una ventana por alumno— sobre el que se calcula el valor de <b>cada</b> fila.</li>
+              <li><strong style="color:#fff;">Ventana ≠ <code>GROUP BY</code>:</strong> agrupar colapsa N filas en 1; la función se
+                «desliza» por el resultado y devuelve <b>tantas filas como entraron</b>, con el promedio repetido
+                en cada una.</li>
+              <li><strong style="color:#fff;">Marco:</strong> al no haber <code>ORDER BY</code>, la ventana son
+                <b>todas</b> las filas del alumno; con <code>ORDER BY ... ROWS BETWEEN</code> se acotaría a un
+                tramo (p. ej. las 3 anteriores + la actual).</li>
+              <li><strong style="color:#fff;">Orden de evaluación:</strong> primero el <code>WHERE</code> descarta filas;
+                después se calcula el promedio sobre las que quedan.</li>
             </ul>
           </div>
         </div>
       </div>
 
-      <!-- ---------- SLIDE 6: ÍNDICES B-TREE ---------- -->
-      <div class="expo-slide" data-kicker="Índices B-Tree">
-        <h2 class="expo-title">Índices B-Tree: <span class="accent">acceso directo a filas</span></h2>
+      <!-- ---------- SLIDE 7: ÍNDICES — B-TREE Y HNSW ---------- -->
+      <div class="expo-slide" data-kicker="Índices B-Tree y HNSW">
+        <h2 class="expo-title">Índices: <span class="accent">B-Tree y HNSW</span></h2>
         <p class="expo-lead tight">
-          Un B-Tree mantiene las claves ordenadas y equilibradas: la búsqueda desciende de raíz a hoja
-          en <code>O(log n)</code> en lugar de recorrer la tabla entera.
+          Dos estructuras de acceso según el tipo de dato: B-Tree sobre columnas ordenadas
+          (filas) y HNSW sobre vectores de 384 dimensiones (embeddings).
         </p>
-        <div class="expo-flow">
-          <div class="step"><b>WHERE apellido = 'Pérez'</b><span>el planner evalúa<br>el plan de acceso</span></div>
-          <div class="arrow">→</div>
-          <div class="step"><b>Raíz</b><span>1 página<br>guía de rangos</span></div>
-          <div class="arrow">→</div>
-          <div class="step"><b>Nodo intermedio</b><span>1 página<br>acota el rango</span></div>
-          <div class="arrow">→</div>
-          <div class="step"><b>Hoja</b><span>1 página ordenada<br>+ TID hacia la fila</span></div>
-          <div class="arrow">→</div>
-          <div class="step" style="border-color:rgba(16,185,129,.4);">
-            <b style="color:#34d399;">3 lecturas</b>
-            <span>en lugar de<br>N filas escaneadas</span>
-          </div>
-        </div>
-        <div class="expo-section-label">Ejemplo sobre el esquema</div>
-        <div class="expo-grid c3">
+        <div class="expo-grid c2">
           <div class="expo-card">
-            <h4><span class="expo-num">DDL</span> Índice compuesto</h4>
+            <h4><span class="expo-num">B-Tree</span> Filas relacionales</h4>
+            <div class="expo-flow">
+              <div class="step"><b>Raíz</b><span>1 página<br>guía de rangos</span></div>
+              <div class="arrow">→</div>
+              <div class="step"><b>Nodo intermedio</b><span>1 página<br>acota el rango</span></div>
+              <div class="arrow">→</div>
+              <div class="step"><b>Hoja</b><span>1 página ordenada<br>+ TID hacia la fila</span></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin:10px 0 14px;">
+              Búsqueda de raíz a hoja en <code>O(log n)</code>: 3 lecturas en lugar de N filas
+              escaneadas.
+            </p>
+            <div class="expo-code-label">DDL</div>
             <pre class="expo-code" data-sql>CREATE INDEX idx_alumno_apellido_nombre
     ON instituto.alumno (apellido, nombre);</pre>
-            <p>Alimenta las búsquedas por apellido del diccionario y los listados ordenados alfabéticamente.</p>
-          </div>
-          <div class="expo-card">
-            <h4><span class="expo-num amber">→</span> Prefijo izquierdo</h4>
+            <div class="expo-code-label" style="margin-top:14px;">Condiciones de uso</div>
             <ul>
-              <li><code>WHERE apellido = 'Pérez'</code> — <strong style="color:#34d399;">sí</strong> usa el índice.</li>
-              <li><code>WHERE apellido = 'Pérez' AND nombre = 'Juan'</code> — <strong style="color:#34d399;">sí</strong>.</li>
-              <li><code>WHERE nombre = 'Juan'</code> — <strong style="color:#fb7185;">no</strong>: omite la primera columna.</li>
+              <li>Prefijo izquierdo: <code>WHERE apellido = 'Pérez'</code> usa el índice; <code>WHERE nombre = 'Juan'</code> no.</li>
+              <li>No se usa con <code>LIKE '%texto%'</code>, en columnas de baja selectividad ni en tablas pequeñas (<code>Seq Scan</code>).</li>
             </ul>
           </div>
           <div class="expo-card">
-            <h4><span class="expo-num purple">!</span> Casos donde no se usa</h4>
-            <ul>
-              <li>Tablas de baja cantidad de filas: el <code>Seq Scan</code> es más eficiente.</li>
-              <li><code>LIKE '%texto%'</code>: el comodín inicial desordena el rango.</li>
-              <li>Columna de baja selectividad: <code>activo = TRUE</code> tiene baja discriminación.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <!-- ---------- SLIDE 7: ÍNDICE HNSW ---------- -->
-      <div class="expo-slide" data-kicker="Índice HNSW">
-        <h2 class="expo-title">Índice HNSW: <span class="accent">búsqueda por vecindad</span></h2>
-        <p class="expo-lead tight">
-          La comparación de un vector de 384 dimensiones contra toda la tabla implica un escaneo lineal.
-          HNSW resuelve la distancia mediante <strong style="color:#fff;">navegación sobre un grafo</strong> jerárquico.
-        </p>
-        <div class="expo-flow">
-          <div class="step"><b>Capa alta</b><span>escasa · saltos largos<br>encuadre grueso</span></div>
-          <div class="arrow">↓</div>
-          <div class="step"><b>Capas intermedias</b><span>densidad creciente<br>búsqueda greedy</span></div>
-          <div class="arrow">↓</div>
-          <div class="step"><b>Capa 0</b><span>la más densa<br>vecindad precisa</span></div>
-          <div class="arrow">→</div>
-          <div class="step" style="border-color:rgba(16,185,129,.4);">
-            <b style="color:#34d399;">top-k por coseno</b>
-            <span>operador <code>&lt;=&gt;</code><br>k vecinos más cercanos</span>
-          </div>
-        </div>
-        <div class="expo-grid c2" style="margin-top:22px;">
-          <div class="expo-card">
-            <div class="expo-code-label">Índice real del esquema</div>
+            <h4><span class="expo-num green">HNSW</span> Vectores 384-d</h4>
+            <div class="expo-flow">
+              <div class="step"><b>Capa alta</b><span>escasa<br>salto largo</span></div>
+              <div class="arrow">→</div>
+              <div class="step"><b>Capa 0</b><span>la más densa<br>búsqueda greedy</span></div>
+              <div class="arrow">→</div>
+              <div class="step"><b>top-k por coseno</b><span>operador <code>&lt;=&gt;</code><br>k vecinos</span></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin:10px 0 14px;">
+              Sustituye el escaneo lineal de la tabla completa por navegación sobre un grafo
+              jerárquico de vecindad.
+            </p>
+            <div class="expo-code-label">DDL</div>
             <pre class="expo-code" data-sql>CREATE INDEX idx_vectoriales_hnsw
     ON isft189.documentos_vectoriales
     USING hnsw (embedding vector_cosine_ops)
     WITH (m = 16, ef_construction = 64);</pre>
+            <div class="expo-code-label" style="margin-top:14px;">Parámetros y verificación</div>
             <ul>
-              <li><strong style="color:#fff;">m = 16</strong>: conexiones por nodo en cada capa.</li>
-              <li><strong style="color:#fff;">ef_construction = 64</strong>: ancho de búsqueda al construir.</li>
-              <li><strong style="color:#fff;">vector_cosine_ops</strong>: ordena por 1 − coseno.</li>
+              <li><code>m = 16</code> conexiones por nodo; <code>ef_construction = 64</code> ancho de construcción.</li>
+              <li><code>vector_cosine_ops</code> ordena por 1 − coseno.</li>
+              <li>Q5 forza el índice con <code>SET enable_seqscan = OFF</code>: <code>EXPLAIN</code> devuelve <code>Index Scan</code>.</li>
             </ul>
-          </div>
-          <div class="expo-card">
-            <div class="expo-code-label">Verificación: Q5 fuerza el índice</div>
-            <pre class="expo-code" data-sql>SET enable_seqscan = OFF;
-
-EXPLAIN
-SELECT dv.id
-FROM isft189.documentos_vectoriales dv
-ORDER BY dv.embedding &lt;=&gt; $1
-LIMIT 5;
-
--- Index Scan: idx_vectoriales_hnsw
--- (cost=0.00..42.18 rows=5)</pre>
-            <p>Sin el índice, el plan sería un <code>Seq Scan</code> sobre toda la tabla.</p>
           </div>
         </div>
       </div>
 
-      <!-- ---------- SLIDE 8: STORED PROCEDURES ---------- -->
-      <div class="expo-slide" data-kicker="Stored procedures">
-        <h2 class="expo-title">Stored procedures: <span class="accent">lógica de negocio en el motor</span></h2>
+      <!-- ---------- SLIDE 8: PL/PGSQL — PROCEDURES Y TRIGGERS ---------- -->
+      <div class="expo-slide" data-kicker="PL/pgSQL: procedures y triggers">
+        <h2 class="expo-title">PL/pgSQL: <span class="accent">procedures y triggers</span></h2>
         <p class="expo-lead tight">
-          Las reglas de correlatividades y de cierre de actas se ejecutan en el motor de base de datos,
-          junto al dato, con independencia de la aplicación cliente.
+          Las reglas de negocio se ejecutan en el motor, junto al dato, con independencia
+          del cliente que accede a la base.
         </p>
         <div class="expo-grid code">
           <div class="expo-card">
-            <div class="expo-code-label">FUNCTION · valida correlatividad y da de alta</div>
-            <pre class="expo-code" data-sql>CREATE OR REPLACE FUNCTION instituto.registrar_inscripcion_cursada(
+            <div class="expo-code-label">FUNCTION · validación de correlatividad</div>
+            <pre class="expo-code tight" data-sql>CREATE OR REPLACE FUNCTION instituto.registrar_inscripcion_cursada(
     p_alumno_id BIGINT, p_materia_id BIGINT, p_ciclo_id BIGINT
 ) RETURNS BIGINT LANGUAGE plpgsql AS $$
 DECLARE v_faltan TEXT; v_id BIGINT;
@@ -2843,37 +2795,15 @@ BEGIN
     VALUES (p_alumno_id, p_materia_id, p_ciclo_id, 'CURSANDO') RETURNING id INTO v_id;
     RETURN v_id;
 END $$;</pre>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin-top:12px;">
+              Invocación: <code>SELECT instituto.registrar_inscripcion_cursada(1001, 13, 2);</code>
+              devuelve el id generado; <code>CALL instituto.cerrar_acta_examen(1, 501);</code>
+              ejecuta el procedure y controla la transacción.
+            </p>
           </div>
           <div class="expo-card">
-            <div class="expo-code-label">Uso y segunda pieza</div>
-            <pre class="expo-code" data-sql>-- La función devuelve el id generado
-SELECT instituto.registrar_inscripcion_cursada(1001, 13, 2);
-
--- El procedure sí se invoca con CALL y puede
--- controlar la transacción
-CALL instituto.cerrar_acta_examen(1, 501);</pre>
-            <div class="expo-code-label" style="margin-top:16px;">Por qué dentro de la BD</div>
-            <ul>
-              <li><strong style="color:#fff;">Atomicidad</strong>: validar y guardar ocurre en una sola transacción.</li>
-              <li><strong style="color:#fff;">Una sola verdad</strong>: la regla no se reimplementa en cada cliente.</li>
-              <li><strong style="color:#fff;">Errores controlados</strong>: <code>RAISE EXCEPTION ... USING ERRCODE</code> vuelve al llamador como un error de integridad.</li>
-              <li><strong style="color:#fff;">FUNCTION vs PROCEDURE</strong>: la primera se usa en <code>SELECT</code> y devuelve un valor; la segunda con <code>CALL</code> y puede abrir y cerrar transacciones.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <!-- ---------- SLIDE 9: TRIGGERS ---------- -->
-      <div class="expo-slide" data-kicker="Triggers">
-        <h2 class="expo-title">Triggers: <span class="accent">restricciones automáticas</span></h2>
-        <p class="expo-lead tight">
-          Se ejecutan ante una sentencia <code>INSERT</code>, <code>UPDATE</code> o <code>DELETE</code>:
-          la restricción se aplica aunque el acceso no se realice a través de la API.
-        </p>
-        <div class="expo-grid code">
-          <div class="expo-card">
-            <div class="expo-code-label">Ejemplo completo · auditoría inmutable</div>
-            <pre class="expo-code" data-sql>CREATE OR REPLACE FUNCTION instituto.proteger_acta_cerrada()
+            <div class="expo-code-label">TRIGGER · acta cerrada inmutable</div>
+            <pre class="expo-code tight" data-sql>CREATE OR REPLACE FUNCTION instituto.proteger_acta_cerrada()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
 BEGIN
     IF OLD.estado = 'CERRADA' AND NEW.estado = 'CERRADA' THEN
@@ -2886,113 +2816,28 @@ END $$;
 CREATE TRIGGER trg_acta_cerrada_inmutable
     BEFORE UPDATE ON instituto.acta_examen
     FOR EACH ROW EXECUTE FUNCTION instituto.proteger_acta_cerrada();</pre>
-            <p>
-              <code>BEFORE</code> decide antes de escribir · <code>OLD</code> y <code>NEW</code> son las filas
-              antes y después del cambio · <code>RETURN NEW</code> permite la operación.
+            <p style="font-size:12.5px;color:var(--text-secondary);margin:10px 0 14px;">
+              <code>BEFORE</code> decide antes de escribir; <code>OLD</code> y <code>NEW</code>
+              son la fila antes y después del cambio.
             </p>
-          </div>
-          <div class="expo-card">
             <div class="expo-code-label">Triggers definidos en el esquema</div>
             <ul>
-              <li>
-                <strong style="color:#fff;">trg_asistencia_no_futura</strong> —
-                <code>BEFORE INSERT ON asistencia</code>. Rechaza presentismo con
-                <code>fecha_clase &gt; CURRENT_DATE</code>.
-              </li>
-              <li>
-                <strong style="color:#fff;">trg_acta_estampar_cierre</strong> —
-                <code>BEFORE UPDATE ON acta_examen</code>. Cuando el estado pasa a <code>CERRADA</code>,
-                completa <code>fecha_cierre = now()</code> y así se cumple el CHECK
-                <code>ck_acta_examen_cierre_coherente</code>.
-              </li>
-              <li>
-                <strong style="color:#fff;">trg_acta_cerrada_inmutable</strong> —
-                <code>BEFORE UPDATE ON acta_examen</code>. Bloquea cualquier modificación
-                posterior al cierre formal.
-              </li>
-            </ul>
-            <div class="expo-code-label" style="margin-top:16px;">Composición de los tres triggers</div>
-            <pre class="expo-code" data-sql>-- 1) el procedure cambia el estado a CERRADA
--- 2) el trigger de cierre estampa la fecha
--- 3) desde ese momento, cualquier UPDATE falla</pre>
-          </div>
-        </div>
-      </div>
-
-      <!-- ---------- SLIDE 10: BASE VECTORIAL ---------- -->
-      <div class="expo-slide" data-kicker="Base vectorial">
-        <h2 class="expo-title">Base vectorial: <span class="accent-green">proceso de respuesta</span></h2>
-        <p class="expo-lead tight">
-          El pipeline completo se ejecuta sobre el motor de PostgreSQL: no se requiere
-          infraestructura vectorial adicional.
-        </p>
-        <div class="expo-flow">
-          <div class="step"><b>01 · Ingesta</b><span>chunking 512 tokens<br>overlap 50<br><code>documentos_metadata</code></span></div>
-          <div class="arrow">→</div>
-          <div class="step"><b>02 · Embedding</b><span>MiniLM-L12-v2<br>texto → ℝ³⁸⁴<br>1.5 KB por fragmento</span></div>
-          <div class="arrow">→</div>
-          <div class="step"><b>03 · Indexación</b><span><code>vector(384)</code><br>HNSW coseno<br>GIN sobre JSONB</span></div>
-          <div class="arrow">→</div>
-          <div class="step"><b>04 · Recuperación</b><span>top-k vecinos<br>operador <code>&lt;=&gt;</code><br>sin escaneo secuencial</span></div>
-          <div class="arrow">→</div>
-          <div class="step"><b>05 · Generación</b><span>fragmentos + pregunta<br>al LLM<br><code>historial_consultas</code></span></div>
-        </div>
-        <div class="expo-section-label">Búsqueda semántica frente a búsqueda literal</div>
-        <div class="expo-grid c4">
-          <div class="expo-card">
-            <h4><span class="expo-num">ℝ</span> El embedding</h4>
-            <p>
-              Cada fragmento se convierte en un punto de 384 números. «Correlatividad», «requisito»
-              y «prerrequisito» caen <strong style="color:#fff;">cerca</strong> en ese espacio.
-            </p>
-          </div>
-          <div class="expo-card">
-            <h4><span class="expo-num green">∠</span> La distancia</h4>
-            <p>
-              <code>a &lt;=&gt; b</code> devuelve 1 − coseno: 0 = mismo significado, 2 = opuesto.
-              Solo compara dirección, no magnitud.
-            </p>
-          </div>
-          <div class="expo-card">
-            <h4><span class="expo-num amber">k</span> El top-k</h4>
-            <p>
-              Se recuperan los <code>k</code> vecinos más cercanos y entran como contexto del modelo.
-              El <strong style="color:#fff;">umbral de corte</strong> evita incluir documentos irrelevantes.
-            </p>
-          </div>
-          <div class="expo-card">
-            <h4><span class="expo-num purple">≠</span> Búsqueda literal con LIKE</h4>
-            <p>
-              <code>LIKE '%requisito%'</code> únicamente localiza esa cadena exacta.
-              Una consulta como «qué necesito para cursar» no obtiene resultados.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- ---------- SLIDE 11: CONCLUSIONES ---------- -->
-      <div class="expo-slide" data-kicker="Conclusiones">
-        <h2 class="expo-title">Conclusiones <span class="accent">&amp; trabajo futuro</span></h2>
-        <p class="expo-lead tight">Resultados obtenidos y mejoras propuestas.</p>
-        <div class="expo-grid c2">
-          <div class="expo-card">
-            <h4><span class="expo-num green">✓</span> Resultados</h4>
-            <ul>
-              <li>La integridad la impone la base: 30 FK, 12 ENUM y CHECKs de reglas de negocio reales.</li>
-              <li>La normalización llega a 3FN y el modelo refleja las dependencias sin redundancia.</li>
-              <li>Las consultas cubren desde un INNER JOIN hasta división relacional y funciones de ventana.</li>
-              <li>El esquema relacional y el vectorial conviven con un único puente controlado.</li>
+              <li><code>trg_asistencia_no_futura</code> — <code>BEFORE INSERT ON asistencia</code>: rechaza <code>fecha_clase &gt; CURRENT_DATE</code>.</li>
+              <li><code>trg_acta_estampar_cierre</code> — <code>BEFORE UPDATE ON acta_examen</code>: estampa <code>fecha_cierre = now()</code> al pasar a <code>CERRADA</code>.</li>
+              <li><code>trg_acta_cerrada_inmutable</code> — <code>BEFORE UPDATE ON acta_examen</code>: bloquea toda modificación posterior al cierre.</li>
             </ul>
           </div>
-          <div class="expo-card">
-            <h4><span class="expo-num amber">→</span> Mejoras propuestas</h4>
-            <ul>
-              <li>Vistas materializadas para los informes pesados (analítico del alumno, promedios por carrera).</li>
-              <li>Particionamiento de <code>asistencia</code> e <code>historial_consultas</code> por año.</li>
-              <li>Tests automatizados de integridad y replanificación de índices con <code>EXPLAIN ANALYZE</code>.</li>
-              <li>Umbral de similitud configurable por tipo de documento en la recuperación RAG.</li>
-            </ul>
-          </div>
+        </div>
+        <div class="expo-note">
+          <i data-lucide="git-branch" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
+          <span>
+            <b>Composición:</b> el procedure cambia el estado a <code>CERRADA</code>, el trigger
+            estampa <code>fecha_cierre</code> —lo que hace coherente el CHECK
+            <code>ck_acta_examen_cierre_coherente</code>— y todo <code>UPDATE</code> posterior
+            falla con <code>ERRCODE 23514</code>.
+            <code>FUNCTION</code>: <code>SELECT</code> + valor de retorno ·
+            <code>PROCEDURE</code>: <code>CALL</code> + control de la transacción.
+          </span>
         </div>
       </div>
 
@@ -3003,7 +2848,7 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
         </button>
         <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
           <span class="expo-hint"><kbd>←</kbd> <kbd>→</kbd> para navegar</span>
-          <span class="expo-counter" id="expoCounter"><b>01</b> / 11</span>
+          <span class="expo-counter" id="expoCounter"><b>01</b> / 06</span>
         </div>
         <button class="expo-nav-btn primary" id="expoNext" onclick="expoNext()">
           Siguiente <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
@@ -3339,7 +3184,7 @@ CREATE TRIGGER trg_acta_cerrada_inmutable
           <button class="val-view-toggle-btn" id="btnErCols" onclick="setErMode('columns')">Columnas</button>
         </div>
       </div>
-      <div class="er-grid" id="expoErMap"></div>
+      <div class="er-grid er-map-host" id="expoErMap"></div>
     </div>
   </section>
 
@@ -4408,7 +4253,7 @@ function copyCurrentDdl() {
 }
 
 /* ==========================================================================
-   MODO EXPOSICIÓN — RECORRIDO SECUENCIAL (11 PANTALLAS)
+   MODO EXPOSICIÓN — RECORRIDO SECUENCIAL (6 PANTALLAS)
    ========================================================================== */
 function getExpoSlides() {
   return Array.from(document.querySelectorAll('#view-expo .expo-slide'));
@@ -4469,14 +4314,16 @@ const MODULE_COLORS = {
 };
 
 function renderErMap() {
-  const container = document.getElementById('expoErMap');
-  if (!container) return;
+  // El mismo mapa se renderiza en la vista Diccionario y en la slide de
+  // "Modelo relacional" del modo exposición (.er-map-host).
+  const containers = document.querySelectorAll('.er-map-host');
+  if (!containers.length) return;
 
   const compact = AppState.erMode !== 'columns';
   const order = ['PK-SEC', 'PK-CUR', 'PK-ALU', 'PK-DOC', 'PK-CURS', 'PK-EXAM', 'PK-DOCUM'];
   const institutoTables = TABLES_DATA.filter(t => t.schema === 'instituto');
 
-  container.innerHTML = order.map(mod => {
+  const html = order.map(mod => {
     const tables = institutoTables.filter(t => t.module === mod);
     if (!tables.length) return '';
     const name = tables[0].moduleName;
@@ -4541,6 +4388,7 @@ function renderErMap() {
       </div>`;
   }).join('');
 
+  containers.forEach(c => { c.innerHTML = html; });
   if (window.lucide) lucide.createIcons();
 }
 
