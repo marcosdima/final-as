@@ -28,69 +28,75 @@
 <!-- ENCABEZADO Y NAVEGACIÓN PRINCIPAL -->
 <header class="app-header">
   <div class="header-top">
-    <div class="brand-section">
-      <div class="brand-logo">
-        <i data-lucide="database" style="width:20px;height:20px;"></i>
+    <a href="#expo" class="brand-section" onclick="switchView('expo'); return false;" title="Ir a Exposición">
+      <div class="brand-logo" aria-hidden="true">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="10.5" cy="6.5" rx="6.5" ry="2.5" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M4 6.5V12C4 13.38 6.91 14.5 10.5 14.5C12.05 14.5 13.48 14.29 14.6 13.94" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          <path d="M4 12V17.5C4 18.88 6.91 20 10.5 20C12.25 20 13.84 19.73 15 19.3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          <circle cx="18.25" cy="16.25" r="2.75" stroke="#67e8f9" stroke-width="1.75"/>
+          <path d="M18.25 11.5V13.5M18.25 19V21M13.5 16.25H15.5M21 16.25H22.25" stroke="#67e8f9" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
       </div>
-      <div>
+      <div class="brand-text">
         <div class="brand-title">
-          ISFT 189
-          <span style="font-weight:400;color:var(--text-muted);">/</span>
-          Documentación Técnica de Base de Datos
+          <span class="brand-code">ISFT 189</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-name">Documentación Técnica de Base de Datos</span>
         </div>
         <div class="brand-subtitle">
           Sistema Integral de Gestión Académica &amp; Asistente Virtual Inteligente (RAG)
         </div>
       </div>
-    </div>
+    </a>
     
     <div class="header-meta">
       <div class="badge-tag instituto">
-        <i data-lucide="layers" style="width:13px;height:13px;"></i>
-        instituto (19 tablas)
+        <i data-lucide="layers" style="width:12px;height:12px;"></i>
+        instituto · 19 tablas
       </div>
       <div class="badge-tag isft189">
-        <i data-lucide="cpu" style="width:13px;height:13px;"></i>
-        isft189 (4 tablas)
+        <i data-lucide="cpu" style="width:12px;height:12px;"></i>
+        isft189 · 4 tablas
       </div>
       <div class="badge-tag pgvector">
-        <i data-lucide="sparkles" style="width:13px;height:13px;"></i>
-        pgvector (384-d HNSW)
+        <i data-lucide="sparkles" style="width:12px;height:12px;"></i>
+        pgvector · 384-d HNSW
       </div>
     </div>
   </div>
   
-  <nav class="nav-tabs">
+  <nav class="nav-tabs" aria-label="Navegación principal">
     <button class="tab-btn active" onclick="switchView('expo')">
-      <i data-lucide="presentation" style="width:16px;height:16px;"></i>
+      <i data-lucide="presentation" style="width:15px;height:15px;"></i>
       Exposición
       <span class="tab-count">7</span>
     </button>
     <button class="tab-btn" onclick="switchView('dashboard')">
-      <i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i>
+      <i data-lucide="layout-dashboard" style="width:15px;height:15px;"></i>
       Dashboard General
     </button>
     <button class="tab-btn" onclick="switchView('dictionary')">
-      <i data-lucide="book-open" style="width:16px;height:16px;"></i>
+      <i data-lucide="book-open" style="width:15px;height:15px;"></i>
       Diccionario de Datos
       <span class="tab-count">23</span>
     </button>
     <button class="tab-btn" onclick="switchView('rag')">
-      <i data-lucide="cpu" style="width:16px;height:16px;"></i>
+      <i data-lucide="cpu" style="width:15px;height:15px;"></i>
       Arquitectura RAG
     </button>
     <button class="tab-btn" onclick="switchView('validation')">
-      <i data-lucide="terminal" style="width:16px;height:16px;"></i>
+      <i data-lucide="terminal" style="width:15px;height:15px;"></i>
       Consultas SQL &amp; Álgebra
       <span class="tab-count">Q1-Q8</span>
     </button>
     <button class="tab-btn" onclick="switchView('automation')">
-      <i data-lucide="workflow" style="width:16px;height:16px;"></i>
+      <i data-lucide="workflow" style="width:15px;height:15px;"></i>
       Automatización SQL
       <span class="tab-count">3</span>
     </button>
     <button class="tab-btn" onclick="switchView('dbml')">
-      <i data-lucide="network" style="width:16px;height:16px;"></i>
+      <i data-lucide="network" style="width:15px;height:15px;"></i>
       Modelo DBML
     </button>
   </nav>

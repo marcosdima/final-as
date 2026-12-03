@@ -68,8 +68,11 @@ body {
    HEADER & NAVBAR
    ========================================================================== */
 .app-header {
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(17, 24, 39, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+  box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.65);
   position: sticky;
   top: 0;
   z-index: 40;
@@ -82,54 +85,111 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 0 14px;
-  border-bottom: 1px solid var(--border-subtle);
+  gap: 18px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.9);
 }
 
 .brand-section {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--radius-md);
+  transition: var(--transition-fast);
+}
+
+.brand-section:focus-visible {
+  outline: 2px solid var(--border-accent);
+  outline-offset: 4px;
+}
+
+.brand-section:hover .brand-logo {
+  transform: translateY(-1px);
+  border-color: rgba(147, 197, 253, 0.6);
+  box-shadow: 0 6px 18px -2px rgba(37, 99, 235, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .brand-logo {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
-  border: 1px solid rgba(96, 165, 250, 0.35);
-  border-radius: var(--radius-md);
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(145deg, #2563eb 0%, #1d4ed8 52%, #0891b2 100%);
+  border: 1px solid rgba(147, 197, 253, 0.4);
+  box-shadow: 0 4px 14px -2px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
   flex-shrink: 0;
+  transition: var(--transition-fast);
+}
+
+.brand-mark {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.brand-text {
+  min-width: 0;
 }
 
 .brand-title {
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -0.6px;
-  color: #fff;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+  line-height: 1.2;
+}
+
+.brand-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  color: #93c5fd;
+  flex-shrink: 0;
+}
+
+.brand-sep {
+  font-weight: 400;
+  font-size: 17px;
+  color: var(--border-strong);
+}
+
+.brand-name {
+  font-size: 19.5px;
+  font-weight: 800;
+  letter-spacing: -0.45px;
+  color: #f8fafc;
 }
 
 /* Subtítulo con la voz del kicker de la exposición: mono, azul, mayúsculas */
 .brand-subtitle {
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.1px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.95px;
   text-transform: uppercase;
   color: #60a5fa;
-  margin-top: 5px;
+  margin-top: 4px;
+  opacity: 0.92;
 }
 
 .header-meta {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .badge-tag {
@@ -144,6 +204,13 @@ body {
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
+}
+
+.header-meta .badge-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  white-space: nowrap;
 }
 
 .badge-tag.instituto {
@@ -164,52 +231,136 @@ body {
   color: #a78bfa;
 }
 
-/* Barra de navegación de vistas (Tabs) — píldoras al estilo expo */
+/* Barra de navegación de vistas (Tabs) — rail alineado con el layout */
 .nav-tabs {
   max-width: 1600px;
   margin: 0 auto;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 12px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0 11px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.nav-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
-  font-size: 13.5px;
+  gap: 7px;
+  padding: 7px 13px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-secondary);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(51, 65, 85, 0.38);
+  border-radius: var(--radius-md);
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: var(--transition-fast);
+}
+
+.tab-btn svg {
+  opacity: 0.8;
+  flex-shrink: 0;
   transition: var(--transition-fast);
 }
 
 .tab-btn:hover {
   color: var(--text-primary);
-  border-color: rgba(96, 165, 250, 0.4);
+  background: rgba(30, 41, 59, 0.78);
+  border-color: rgba(96, 165, 250, 0.38);
+}
+
+.tab-btn:hover svg {
+  opacity: 1;
 }
 
 .tab-btn.active {
+  color: #93c5fd;
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.18) 0%, rgba(37, 99, 235, 0.11) 100%);
+  border-color: rgba(96, 165, 250, 0.45);
+  box-shadow: 0 2px 10px -2px rgba(59, 130, 246, 0.25), inset 0 1px 0 rgba(147, 197, 253, 0.15);
+}
+
+.tab-btn.active svg {
+  opacity: 1;
   color: #60a5fa;
-  background: rgba(59, 130, 246, 0.12);
-  border-color: rgba(59, 130, 246, 0.35);
 }
 
 .tab-btn .tab-count {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.4px;
-  background: var(--bg-surface-elevated);
-  padding: 2px 7px;
+  letter-spacing: 0.3px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(51, 65, 85, 0.5);
+  padding: 1.5px 6px;
   border-radius: 5px;
   color: var(--text-secondary);
+}
+
+.tab-btn.active .tab-count {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #bfdbfe;
+}
+
+@media (max-width: 1180px) {
+  .header-top {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .header-meta {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-header {
+    padding: 0 16px;
+  }
+  .header-top {
+    padding: 12px 0 10px;
+  }
+  .brand-section {
+    gap: 11px;
+  }
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .brand-mark {
+    width: 21px;
+    height: 21px;
+  }
+  .brand-name {
+    font-size: 16px;
+  }
+  .brand-sep {
+    display: none;
+  }
+  .brand-subtitle {
+    font-size: 9.5px;
+    letter-spacing: 0.65px;
+  }
+  .header-meta .badge-tag {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+  .nav-tabs {
+    padding: 8px 0 10px;
+  }
+  .tab-btn {
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
 }
 
 /* ==========================================================================
@@ -221,6 +372,12 @@ body {
   width: 100%;
   margin: 0 auto;
   padding: 24px 28px 48px;
+}
+
+@media (max-width: 700px) {
+  .main-content {
+    padding: 16px 16px 36px;
+  }
 }
 
 .view-section {
