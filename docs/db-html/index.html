@@ -14,10 +14,8 @@
 <link rel="stylesheet" href="css/dashboard.css">
 <link rel="stylesheet" href="css/dictionary.css">
 <link rel="stylesheet" href="css/rag.css">
-<link rel="stylesheet" href="css/queries.css">
 <link rel="stylesheet" href="css/expo.css">
 <link rel="stylesheet" href="css/er-map.css">
-<link rel="stylesheet" href="css/fk-matrix.css">
 <link rel="stylesheet" href="css/toast.css">
 <link rel="stylesheet" href="css/automation.css">
 <link rel="stylesheet" href="css/dbml.css">
@@ -85,11 +83,6 @@
       <i data-lucide="cpu" style="width:15px;height:15px;"></i>
       Arquitectura RAG
     </button>
-    <button class="tab-btn" onclick="switchView('validation')">
-      <i data-lucide="git-branch" style="width:15px;height:15px;"></i>
-      Matriz de Integridad
-      <span class="tab-count">30 FK</span>
-    </button>
     <button class="tab-btn" onclick="switchView('automation')">
       <i data-lucide="workflow" style="width:15px;height:15px;"></i>
       Automatización SQL
@@ -125,11 +118,6 @@
        VISTA: RAG — el contenido vive en views/rag.html
        ========================================================================= -->
   <section id="view-rag" class="view-section"></section>
-
-  <!-- =========================================================================
-       VISTA: VALIDATION — el contenido vive en views/validation.html
-       ========================================================================= -->
-  <section id="view-validation" class="view-section"></section>
 
   <!-- =========================================================================
        VISTA: AUTOMATION — el contenido vive en views/automation.html
@@ -232,7 +220,6 @@
 <script src="js/dictionary.js"></script>
 <script src="js/expo.js"></script>
 <script src="js/er-map.js"></script>
-<script src="js/queries.js"></script>
 <script src="js/dbml-parser.js"></script>
 <script src="js/dbml-embed.js"></script>
 </body>

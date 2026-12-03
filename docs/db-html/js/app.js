@@ -8,8 +8,6 @@ const AppState = {  currentView: 'expo',
   viewMode: 'grid',
   activeDrawerTable: null,
   expoSlide: 0,
-  validationTab: 'fk',
-  fkFilter: 'ALL',
   erMode: 'compact'
 };
 
@@ -24,7 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderExpoProgress();
   renderExpoSlide(0);
   renderErMap();
-  renderForeignKeyMatrix();
   renderDictionary();
   highlightCodeBlocks();
   setupKeyboardShortcuts();
@@ -62,7 +59,7 @@ function setupKeyboardShortcuts() {
 // Cambio de Vistas Principales
 function switchView(viewName) {
   AppState.currentView = viewName;
-  const views = ['expo', 'dashboard', 'dictionary', 'rag', 'validation', 'automation', 'dbml'];
+  const views = ['expo', 'dashboard', 'dictionary', 'rag', 'automation', 'dbml'];
   const buttons = document.querySelectorAll('.nav-tabs .tab-btn');
   buttons.forEach((btn, idx) => {
     btn.classList.toggle('active', views[idx] === viewName);
