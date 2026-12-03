@@ -3,14 +3,15 @@
     <div class="rag-header-box">
       <h2>
         <i data-lucide="workflow" style="width:22px;height:22px;color:#60a5fa;"></i>
-        Automatización en el Motor: Log, Trigger y Procedure
+        Automatización: el motor trabaja por vos
       </h2>
       <p>
-        Además de las tablas y restricciones, el esquema <code>instituto</code> incorpora una capa de
-        automatización en <strong>PL/pgSQL</strong> definida en el script
-        <code>db/instituto/03_trigger_procedure_log.sql</code>. Tres piezas trabajan juntas: una tabla de
-        <strong>log de eventos</strong>, un <strong>trigger</strong> que audita los cambios de nota final y un
-        <strong>procedure</strong> que cierra un acta de examen con validaciones y registro automático.
+        El esquema <code>instituto</code> tiene una capa de automatización en <strong>PL/pgSQL</strong>
+        definida en <code>db/instituto/03_trigger_procedure_log.sql</code>. Son tres piezas que se
+        conectan: un <strong>trigger</strong> que audita los cambios de nota, un <strong>procedure</strong>
+        que cierra un acta y una tabla de <strong>log</strong> que guarda todo con detalle JSONB.
+        La idea para la exposición es simple: <em>el trigger audita solo; el cierre del acta es una
+        decisión explícita</em>.
       </p>
       <div class="rag-badge-group">
         <span class="meta-pill"><i data-lucide="database" style="width:12px;height:12px;"></i> PostgreSQL 16 · PL/pgSQL</span>
@@ -20,273 +21,214 @@
       </div>
     </div>
 
-    <!-- Las tres piezas -->
-    <div class="auto-grid-3">
-      <div class="rag-step-card">
-        <div class="rag-step-header">
-          <span class="rag-step-num">PIEZA 01</span>
-          <div class="rag-step-icon"><i data-lucide="scroll-text" style="width:16px;height:16px;"></i></div>
-        </div>
-        <div class="rag-step-title">Log de eventos</div>
-        <div class="rag-step-desc">
-          Tabla <code>instituto.log_eventos</code> append-only con nivel (<code>INFO</code>/<code>WARN</code>/<code>ERROR</code>),
-          origen, mensaje, detalle JSONB y usuario de base. La función <code>fn_log()</code> centraliza la escritura:
-          cualquier rutina registra un evento con una sola llamada.
-        </div>
-        <div class="rag-step-footer">
-          <i data-lucide="table" style="width:12px;height:12px;"></i>
-          log_eventos · fn_log()
-        </div>
+    <!-- Resumen en tres frases -->
+    <div class="auto-facts">
+      <div class="auto-fact amber">
+        <span class="auto-fact-tag"><i data-lucide="zap" style="width:12px;height:12px;"></i> Automático</span>
+        <b>Cambiar una nota dispara el trigger.</b>
+        <span>No lo llama la aplicación: lo hace el motor, una vez por cada fila modificada.</span>
       </div>
-
-      <div class="rag-step-card">
-        <div class="rag-step-header">
-          <span class="rag-step-num">PIEZA 02</span>
-          <div class="rag-step-icon" style="background:rgba(245,158,11,0.1);color:#fbbf24;">
-            <i data-lucide="zap" style="width:16px;height:16px;"></i>
-          </div>
-        </div>
-        <div class="rag-step-title">Trigger de auditoría</div>
-        <div class="rag-step-desc">
-          <code>trg_log_nota_final</code> se dispara <code>AFTER UPDATE OF nota_final</code> sobre
-          <code>inscripcion_examen</code>. Compara <code>OLD</code> y <code>NEW</code> con
-          <code>IS DISTINCT FROM</code> y solo escribe si la nota cambió, guardando el valor anterior y el nuevo.
-        </div>
-        <div class="rag-step-footer">
-          <i data-lucide="shield-check" style="width:12px;height:12px;"></i>
-          inscripcion_examen · fn_log_nota_final()
-        </div>
+      <div class="auto-fact purple">
+        <span class="auto-fact-tag"><i data-lucide="terminal" style="width:12px;height:12px;"></i> Explícito</span>
+        <b>Cerrar el acta requiere <code>CALL</code>.</b>
+        <span>El trigger no cierra actas. El procedure valida, bloquea y recién ahí cierra.</span>
       </div>
-
-      <div class="rag-step-card">
-        <div class="rag-step-header">
-          <span class="rag-step-num">PIEZA 03</span>
-          <div class="rag-step-icon" style="background:rgba(139,92,246,0.1);color:#a78bfa;">
-            <i data-lucide="terminal" style="width:16px;height:16px;"></i>
-          </div>
-        </div>
-        <div class="rag-step-title">Procedure de cierre</div>
-        <div class="rag-step-desc">
-          <code>sp_cerrar_acta(p_acta_id)</code> bloquea el acta con <code>FOR UPDATE</code>, valida su estado,
-          cuenta inscriptos y notas cargadas, la marca <code>CERRADA</code> con fecha de cierre y deja el evento
-          en el log. Si ya estaba cerrada, registra un <code>WARN</code> y no modifica nada.
-        </div>
-        <div class="rag-step-footer">
-          <i data-lucide="check-circle" style="width:12px;height:12px;"></i>
-          CALL sp_cerrar_acta(id)
-        </div>
+      <div class="auto-fact green">
+        <span class="auto-fact-tag"><i data-lucide="scroll-text" style="width:12px;height:12px;"></i> Auditable</span>
+        <b>Todo queda en <code>log_eventos</code>.</b>
+        <span>Nivel, origen, mensaje, usuario de base y un detalle JSONB con los valores del cambio.</span>
       </div>
     </div>
 
-    <!-- Flujo del procedure -->
+    <!-- Mapa de flujo -->
+    <div class="rag-tables-card">
+      <h3>
+        <i data-lucide="git-branch" style="width:18px;height:18px;color:#60a5fa;"></i>
+        Mapa de flujo: quién llama a quién
+      </h3>
+      <p class="auto-lead">
+        Dos caminos llegan al mismo lugar. Arriba, el <strong>trigger</strong> reacciona a un
+        <code>UPDATE</code>. Abajo, el <strong>procedure</strong> se ejecuta cuando alguien lo invoca
+        con <code>CALL</code>. Ambos escriben en <code>log_eventos</code> a través de <code>fn_log()</code>.
+      </p>
+
+      <div class="auto-flow-wrap">
+        <svg class="auto-flow-svg" viewBox="0 0 1180 372" role="img"
+             aria-label="Diagrama de flujo: UPDATE dispara el trigger y llega al log; CALL ejecuta el procedure y también llega al log.">
+          <defs>
+            <marker id="ar-amber" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#f59e0b"/>
+            </marker>
+            <marker id="ar-purple" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#8b5cf6"/>
+            </marker>
+            <marker id="ar-green" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#10b981"/>
+            </marker>
+          </defs>
+
+          <!-- límite del motor -->
+          <rect x="232" y="8" width="940" height="348" rx="16"
+                fill="none" stroke="rgba(51,65,85,0.85)" stroke-dasharray="4 6"/>
+          <text x="1160" y="24" text-anchor="end" class="svg-boundary">PostgreSQL 16</text>
+
+          <!-- etiquetas de ruta -->
+          <text x="15" y="22" class="lane-label" style="fill:#fbbf24;">RUTA AUTOMÁTICA · TRIGGER</text>
+          <text x="15" y="252" class="lane-label" style="fill:#a78bfa;">RUTA EXPLÍCITA · CALL</text>
+
+          <!-- fila 1 -->
+          <g class="nd nd-blue">
+            <rect x="15" y="40" width="185" height="68" rx="12"/>
+            <text x="107" y="68" text-anchor="middle" class="nd-title">UPDATE nota_final</text>
+            <text x="107" y="88" text-anchor="middle" class="nd-sub">inscripcion_examen · 1 fila</text>
+          </g>
+          <g class="nd nd-amber">
+            <rect x="250" y="40" width="185" height="68" rx="12"/>
+            <text x="342" y="68" text-anchor="middle" class="nd-title">trg_log_nota_final</text>
+            <text x="342" y="88" text-anchor="middle" class="nd-sub">AFTER UPDATE · FOR EACH ROW</text>
+          </g>
+          <g class="nd nd-amber">
+            <rect x="485" y="40" width="185" height="68" rx="12"/>
+            <text x="577" y="68" text-anchor="middle" class="nd-title">fn_log_nota_final()</text>
+            <text x="577" y="88" text-anchor="middle" class="nd-sub">compara OLD y NEW</text>
+          </g>
+
+          <!-- fila 2 -->
+          <g class="nd nd-blue">
+            <rect x="15" y="270" width="185" height="68" rx="12"/>
+            <text x="107" y="298" text-anchor="middle" class="nd-title">CALL</text>
+            <text x="107" y="318" text-anchor="middle" class="nd-sub">sp_cerrar_acta(11)</text>
+          </g>
+          <g class="nd nd-purple">
+            <rect x="250" y="270" width="185" height="68" rx="12"/>
+            <text x="342" y="298" text-anchor="middle" class="nd-title">sp_cerrar_acta()</text>
+            <text x="342" y="318" text-anchor="middle" class="nd-sub">FOR UPDATE · valida estado</text>
+          </g>
+          <g class="nd nd-purple">
+            <rect x="485" y="270" width="185" height="68" rx="12"/>
+            <text x="577" y="298" text-anchor="middle" class="nd-title">UPDATE acta_examen</text>
+            <text x="577" y="318" text-anchor="middle" class="nd-sub">estado y fecha_cierre</text>
+          </g>
+
+          <!-- pieza compartida -->
+          <g class="nd nd-green">
+            <rect x="720" y="152" width="185" height="100" rx="12"/>
+            <text x="812" y="190" text-anchor="middle" class="nd-title">fn_log()</text>
+            <text x="812" y="212" text-anchor="middle" class="nd-sub">centraliza el INSERT</text>
+            <text x="812" y="232" text-anchor="middle" class="nd-sub">compartida por ambos</text>
+          </g>
+          <g class="nd nd-green">
+            <rect x="955" y="138" width="210" height="128" rx="12"/>
+            <text x="1060" y="180" text-anchor="middle" class="nd-title">log_eventos</text>
+            <text x="1060" y="202" text-anchor="middle" class="nd-sub">append-only</text>
+            <text x="1060" y="222" text-anchor="middle" class="nd-sub">detalle JSONB</text>
+          </g>
+
+          <!-- conectores -->
+          <path class="flow-line amber" d="M200 74 H250" marker-end="url(#ar-amber)"/>
+          <path class="flow-line amber" d="M435 74 H485" marker-end="url(#ar-amber)"/>
+          <path class="flow-line amber" d="M670 74 C 700 74, 700 190, 720 190" marker-end="url(#ar-amber)"/>
+          <path class="flow-line purple" d="M200 304 H250" marker-end="url(#ar-purple)"/>
+          <path class="flow-line purple" d="M435 304 H485" marker-end="url(#ar-purple)"/>
+          <path class="flow-line purple" d="M670 304 C 700 304, 700 214, 720 214" marker-end="url(#ar-purple)"/>
+          <path class="flow-line green" d="M905 202 H955" marker-end="url(#ar-green)"/>
+
+          <!-- etiquetas de conectores -->
+          <text x="225" y="64" text-anchor="middle" class="flow-label">dispara</text>
+          <text x="460" y="64" text-anchor="middle" class="flow-label">PERFORM</text>
+          <text x="460" y="294" text-anchor="middle" class="flow-label">bloquea</text>
+          <text x="930" y="192" text-anchor="middle" class="flow-label">INSERT</text>
+        </svg>
+      </div>
+
+      <div class="auto-legend">
+        <span><i style="background:#3b82f6;"></i> SQL del cliente</span>
+        <span><i style="background:#f59e0b;"></i> automático (trigger)</span>
+        <span><i style="background:#8b5cf6;"></i> explícito (CALL)</span>
+        <span><i style="background:#10b981;"></i> auditoría compartida</span>
+      </div>
+      <p class="auto-flow-hint">
+        <i data-lucide="move-horizontal" style="width:14px;height:14px;"></i>
+        En pantallas angostas, deslizá el diagrama para ver el circuito completo.
+      </p>
+    </div>
+
+    <!-- Explicación de cada ruta -->
+    <div class="auto-lane-grid">
+      <div class="auto-lane amber">
+        <h4><i data-lucide="zap" style="width:16px;height:16px;color:#fbbf24;"></i> Ruta automática: cambiar una nota</h4>
+        <ol class="auto-lane-steps">
+          <li>Se ejecuta un <code>UPDATE</code> que toca <code>nota_final</code> en <code>inscripcion_examen</code>.</li>
+          <li>El motor dispara <code>trg_log_nota_final</code> por cada fila modificada.</li>
+          <li>La función compara <code>OLD</code> y <code>NEW</code> con <code>IS DISTINCT FROM</code>: si la nota no cambió, no escribe nada.</li>
+          <li>Si cambió, <code>fn_log()</code> inserta un evento <code>INFO</code> con la nota anterior y la nueva.</li>
+        </ol>
+        <p class="auto-lane-foot">Nadie llama al trigger: vive pegado a la tabla.</p>
+      </div>
+
+      <div class="auto-lane purple">
+        <h4><i data-lucide="terminal" style="width:16px;height:16px;color:#a78bfa;"></i> Ruta explícita: cerrar el acta</h4>
+        <ol class="auto-lane-steps">
+          <li>Alguien ejecuta <code>CALL sp_cerrar_acta(11)</code>. Sin ese <code>CALL</code>, el acta no se cierra.</li>
+          <li>El procedure bloquea el acta con <code>FOR UPDATE</code> y valida que exista y esté abierta.</li>
+          <li>Cuenta inscriptos y notas, actualiza <code>estado = 'CERRADA'</code> y <code>fecha_cierre</code>.</li>
+          <li><code>fn_log()</code> inserta el evento con <code>inscriptos</code> y <code>con_nota</code>.</li>
+        </ol>
+        <p class="auto-lane-foot">Si el acta ya estaba cerrada: <code>WARN</code> y no se modifica nada.</p>
+      </div>
+    </div>
+
+    <!-- Qué es automático y qué no -->
     <div class="rag-tables-card">
       <h3>
         <i data-lucide="list-checks" style="width:18px;height:18px;color:#60a5fa;"></i>
-        Flujo interno de <code>sp_cerrar_acta</code>
+        Qué se dispara solo y qué no
       </h3>
-      <ol class="auto-steps">
-        <li><b>Bloquea la fila:</b> <code>SELECT estado, numero ... FOR UPDATE</code> evita cierres simultáneos.</li>
-        <li><b>Valida existencia:</b> si no hay fila, lanza <code>RAISE EXCEPTION</code>.</li>
-        <li><b>Cierre idempotente:</b> si el acta ya está <code>CERRADA</code>, escribe un <code>WARN</code> y retorna sin tocarla.</li>
-        <li><b>Mide:</b> cuenta inscriptos y cuántos tienen <code>nota_final</code> cargada.</li>
-        <li><b>Actualiza:</b> <code>estado = 'CERRADA'</code> y <code>fecha_cierre = now()</code> en un solo UPDATE.</li>
-        <li><b>Registra:</b> inserta un evento <code>INFO</code> en <code>log_eventos</code> con las métricas.</li>
-        <li><b>Informa:</b> emite un <code>RAISE NOTICE</code> con el resumen del cierre.</li>
-      </ol>
-      <p class="auto-note">
-        El procedure corre dentro de la transacción del llamador: si este hace <code>ROLLBACK</code>, se revierten
-        tanto el cierre como el log. No ejecuta <code>COMMIT</code> por su cuenta.
-      </p>
-    </div>
-
-    <!-- Definiciones SQL -->
-    <div class="rag-tables-card">
-      <h3>
-        <i data-lucide="file-code" style="width:18px;height:18px;color:#60a5fa;"></i>
-        Definiciones SQL
-      </h3>
-      <div class="auto-sql-grid">
-        <div class="ddl-container">
-          <div class="ddl-toolbar">
-            <span class="ddl-lang">01 · log_eventos + fn_log()</span>
-          </div>
-          <pre class="sql-code">CREATE TABLE instituto.log_eventos (
-    id          BIGSERIAL    PRIMARY KEY,
-    fecha       TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    nivel       VARCHAR(10)  NOT NULL DEFAULT 'INFO',  -- INFO | WARN | ERROR
-    origen      VARCHAR(60)  NOT NULL,                -- componente que emite el evento
-    mensaje     TEXT         NOT NULL,
-    detalle     JSONB        NOT NULL DEFAULT '{}'::jsonb,
-    usuario_bd  TEXT         NOT NULL DEFAULT current_user,
-    CONSTRAINT ck_log_eventos_nivel
-        CHECK (nivel IN ('INFO', 'WARN', 'ERROR'))
-);
-
-CREATE OR REPLACE FUNCTION instituto.fn_log(
-    p_nivel VARCHAR, p_origen VARCHAR, p_mensaje TEXT,
-    p_detalle JSONB DEFAULT '{}'::jsonb
-) RETURNS BIGINT LANGUAGE plpgsql AS $$
-DECLARE v_id BIGINT;
-BEGIN
-    INSERT INTO instituto.log_eventos (nivel, origen, mensaje, detalle)
-    VALUES (p_nivel, p_origen, p_mensaje, COALESCE(p_detalle, '{}'::jsonb))
-    RETURNING id INTO v_id;
-    RETURN v_id;
-END;
-$$;</pre>
-        </div>
-
-        <div class="ddl-container">
-          <div class="ddl-toolbar">
-            <span class="ddl-lang">02 · trigger de auditoría de nota final</span>
-          </div>
-          <pre class="sql-code">CREATE OR REPLACE FUNCTION instituto.fn_log_nota_final()
-RETURNS TRIGGER LANGUAGE plpgsql AS $$
-BEGIN
-    IF NEW.nota_final IS DISTINCT FROM OLD.nota_final THEN
-        PERFORM instituto.fn_log(
-            'INFO', 'trg_nota_final', 'Nota final modificada',
-            jsonb_build_object(
-                'inscripcion_examen_id', NEW.id,
-                'alumno_id',             NEW.alumno_id,
-                'mesa_examen_id',        NEW.mesa_examen_id,
-                'nota_anterior',         OLD.nota_final,
-                'nota_nueva',            NEW.nota_final
-            )
-        );
-    END IF;
-    RETURN NEW;
-END;
-$$;
-
-CREATE TRIGGER trg_log_nota_final
-AFTER UPDATE OF nota_final ON instituto.inscripcion_examen
-FOR EACH ROW EXECUTE FUNCTION instituto.fn_log_nota_final();</pre>
-        </div>
-
-        <div class="ddl-container">
-          <div class="ddl-toolbar">
-            <span class="ddl-lang">03 · procedure de cierre de acta</span>
-          </div>
-          <pre class="sql-code">CREATE OR REPLACE PROCEDURE instituto.sp_cerrar_acta(p_acta_id BIGINT)
-LANGUAGE plpgsql AS $$
-DECLARE
-    v_estado instituto.estado_acta;
-    v_numero INT; v_total INT; v_cargadas INT;
-BEGIN
-    SELECT estado, numero INTO v_estado, v_numero
-      FROM instituto.acta_examen
-     WHERE id = p_acta_id
-       FOR UPDATE;
-
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'El acta % no existe', p_acta_id;
-    END IF;
-
-    IF v_estado = 'CERRADA' THEN
-        PERFORM instituto.fn_log('WARN', 'sp_cerrar_acta',
-            'Intento de cerrar un acta ya cerrada',
-            jsonb_build_object('acta_id', p_acta_id, 'numero', v_numero));
-        RAISE NOTICE 'El acta % ya estaba cerrada; no se modificó.', p_acta_id;
-        RETURN;
-    END IF;
-
-    SELECT count(*), count(nota_final) INTO v_total, v_cargadas
-      FROM instituto.inscripcion_examen
-     WHERE acta_examen_id = p_acta_id;
-
-    UPDATE instituto.acta_examen
-       SET estado = 'CERRADA', fecha_cierre = now()
-     WHERE id = p_acta_id;
-
-    PERFORM instituto.fn_log('INFO', 'sp_cerrar_acta', 'Acta cerrada',
-        jsonb_build_object('acta_id', p_acta_id, 'numero', v_numero,
-                           'inscriptos', v_total, 'con_nota', v_cargadas));
-
-    RAISE NOTICE 'Acta % (N° %) cerrada: % inscriptos, % con nota final.',
-        p_acta_id, v_numero, v_total, v_cargadas;
-END;
-$$;</pre>
-        </div>
+      <div class="auto-table-wrap">
+        <table class="auto-demo-table">
+          <thead>
+            <tr>
+              <th>Acción</th>
+              <th>¿Automático?</th>
+              <th>Quién lo ejecuta</th>
+              <th>Qué deja</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>UPDATE ... nota_final</code></td>
+              <td><span class="auto-yes">Sí</span></td>
+              <td><code>trg_log_nota_final</code></td>
+              <td>1 evento por fila modificada</td>
+            </tr>
+            <tr>
+              <td><code>CALL sp_cerrar_acta(id)</code></td>
+              <td><span class="auto-no">No</span></td>
+              <td>La persona o la aplicación</td>
+              <td>1 evento <code>INFO</code> con el resumen</td>
+            </tr>
+            <tr>
+              <td>Cerrar un acta ya cerrada</td>
+              <td><span class="auto-no">No</span></td>
+              <td><code>sp_cerrar_acta</code></td>
+              <td>1 evento <code>WARN</code>, sin cambios</td>
+            </tr>
+            <tr>
+              <td><code>UPDATE</code> con la misma nota</td>
+              <td><span class="auto-yes">Sí, pero…</span></td>
+              <td><code>fn_log_nota_final</code></td>
+              <td>Nada: <code>IS DISTINCT FROM</code> da falso</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </div>
-
-    <!-- Prueba real -->
-    <div class="rag-tables-card">
-      <h3>
-        <i data-lucide="play-circle" style="width:18px;height:18px;color:#34d399;"></i>
-        Prueba real ejecutada sobre la base
-      </h3>
-      <pre class="sql-code">-- Ejecutado al final de db/instituto/04_carga_alumnos.sql
-UPDATE instituto.inscripcion_examen
-   SET nota_final = CASE id WHEN 6 THEN 8.00 WHEN 7 THEN 9.00 END
- WHERE id IN (6, 7) AND nota_final IS NULL;
-
-CALL instituto.sp_cerrar_acta(4);
-
-SELECT id, fecha, nivel, origen, mensaje, detalle
-  FROM instituto.log_eventos
- ORDER BY id;</pre>
-      <table class="auto-demo-table">
-        <thead>
-          <tr>
-            <th>Nivel</th>
-            <th>Origen</th>
-            <th>Mensaje</th>
-            <th>Detalle</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>INFO</code></td>
-            <td><code>trg_nota_final</code></td>
-            <td>Nota final modificada</td>
-            <td><code>{"inscripcion_examen_id": 6, "alumno_id": 1, "nota_anterior": null, "nota_nueva": 8.00}</code></td>
-          </tr>
-          <tr>
-            <td><code>INFO</code></td>
-            <td><code>trg_nota_final</code></td>
-            <td>Nota final modificada</td>
-            <td><code>{"inscripcion_examen_id": 7, "alumno_id": 2, "nota_anterior": null, "nota_nueva": 9.00}</code></td>
-          </tr>
-          <tr>
-            <td><code>INFO</code></td>
-            <td><code>sp_cerrar_acta</code></td>
-            <td>Acta cerrada</td>
-            <td><code>{"acta_id": 4, "numero": 504, "inscriptos": 2, "con_nota": 2}</code></td>
-          </tr>
-        </tbody>
-      </table>
       <p class="auto-note">
-        Los tres eventos quedaron persistidos en <code>log_eventos</code> (ids 48–50) como parte de la
-        carga real: el trigger se disparó al asignar las notas de POO y el procedure cerró el acta 504
-        con sus 2 inscriptos y 2 notas cargadas.
+        <b>Frase para la defensa:</b> «El trigger audita; el procedure decide. Separar las dos cosas
+        evita cierres accidentales y deja la decisión de negocio en una llamada explícita».
       </p>
     </div>
 
-    <!-- Cómo ejecutar -->
-    <div class="rag-tables-card">
-      <h3>
-        <i data-lucide="book-open" style="width:18px;height:18px;color:#60a5fa;"></i>
-        Cómo ejecutarlo
-      </h3>
-      <pre class="sql-code">-- 1) Crear los objetos (después de 01_ddl.sql y 02_dml.sql)
-psql -U tpi -d isft189 -v ON_ERROR_STOP=1 -f db/instituto/03_trigger_procedure_log.sql
 
--- 2) Modificar una nota: el trigger registra solo
-UPDATE instituto.inscripcion_examen SET nota_final = 8.00 WHERE id = 6;
-
--- 3) Cerrar el acta del turno
-CALL instituto.sp_cerrar_acta(4);
-
--- 4) Consultar la bitácora
-SELECT id, fecha, nivel, origen, mensaje, detalle
-  FROM instituto.log_eventos
- ORDER BY id DESC LIMIT 10;</pre>
-      <p class="auto-note">
-        Si se vuelve a ejecutar <code>01_ddl.sql</code>, el <code>DROP SCHEMA instituto CASCADE</code> elimina estos
-        objetos y hay que reejecutar el script 03. La tabla de log crece de forma indefinida: a futuro conviene una
-        política de retención o particionado mensual.
-      </p>
-    </div>
-  
