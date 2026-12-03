@@ -145,28 +145,6 @@
       </div>
     </div>
 
-    <!-- Ejemplo de Consulta SQL de Búsqueda Vectorial -->
-    <div class="rag-tables-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-        <h3 style="margin-bottom:0;">
-          <i data-lucide="terminal" style="width:18px;height:18px;color:#10b981;"></i>
-          Consulta Vectorial en Tiempo Real (Operador &lt;=&gt; de Coseno con pgvector)
-        </h3>
-        <button class="btn-ddl" onclick="switchView('validation'); renderQueryDetail('Q5');">
-          Ver en Matriz SQL <i data-lucide="arrow-right" style="width:12px;height:12px;"></i>
-        </button>
-      </div>
-      <div class="rag-code-block"><pre><code><span style="color:#60a5fa;">SELECT</span> 
-    d.titulo <span style="color:#60a5fa;">AS</span> documento_origen,
-    v.contenido <span style="color:#60a5fa;">AS</span> fragmento_recuperado,
-    <span style="color:#f59e0b;">ROUND</span>((<span style="color:#34d399;">1</span> - (v.embedding &lt;=&gt; <span style="color:#a78bfa;">'[0.042, -0.015, ..., 0.089]'</span>::<span style="color:#10b981;">vector</span>))::<span style="color:#60a5fa;">numeric</span>, <span style="color:#34d399;">4</span>) <span style="color:#60a5fa;">AS</span> similitud_coseno
-<span style="color:#60a5fa;">FROM</span> isft189.documentos_vectoriales v
-<span style="color:#60a5fa;">JOIN</span> isft189.documentos_metadata d <span style="color:#60a5fa;">ON</span> d.id = v.documento_id
-<span style="color:#60a5fa;">WHERE</span> d.activo = <span style="color:#34d399;">true</span>
-<span style="color:#60a5fa;">ORDER BY</span> v.embedding &lt;=&gt; <span style="color:#a78bfa;">'[0.042, -0.015, ..., 0.089]'</span>::<span style="color:#10b981;">vector</span>
-<span style="color:#60a5fa;">LIMIT</span> <span style="color:#34d399;">3</span>;</code></pre></div>
-    </div>
-
     <!-- Explicación del operador &lt;=&gt; -->
     <div class="rag-tables-card">
       <h3>
@@ -183,8 +161,8 @@
             Rango <b>0 a 2</b> — 0 son idénticos, 1 ortogonales, 2 opuestos.
           </p>
           <p class="rag-op-text">
-            Devuelve distancia, no similitud: por eso la consulta anterior invierte con
-            <code>1 − (v.embedding &lt;=&gt; q)</code> para mostrar un porcentaje.
+            Devuelve distancia, no similitud: por eso para expresarlo como porcentaje se invierte con
+            <code>1 − (A &lt;=&gt; B)</code>.
             Los módulos ‖A‖ y ‖B‖ se dividen fuera del resultado, de modo
             que la longitud del texto no altera la comparación y no hace falta normalizar los embeddings.
           </p>
@@ -194,8 +172,8 @@
           <ol class="rag-op-steps">
             <li>La pregunta del usuario se vectoriza con el mismo modelo del índice
               (<code>all-MiniLM-L6-v2</code>, 384 dimensiones).</li>
-            <li><code>ORDER BY embedding &lt;=&gt; q LIMIT 3</code> pide los tres vectores
-              de <b>menor distancia</b> respecto de <code>q</code>.</li>
+            <li>El motor busca los <em>top-k</em> vectores de <b>menor distancia</b> respecto de la
+              pregunta vectorizada <code>q</code> usando el operador <code>&lt;=&gt;</code>.</li>
             <li>El índice HNSW está construido con la opclass
               <code>vector_cosine_ops</code>: cada salto del grafo compara con
               <code>&lt;=&gt;</code> y desciende por los vecinos más cercanos en coseno

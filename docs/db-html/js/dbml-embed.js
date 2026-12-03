@@ -9,14 +9,14 @@
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
   var FALLBACK_MODULOS = [
-    { clave: 'all', nombre: 'Todo — Modelo completo', archivo: 'dbml/instituto.dbml', layout: 'dbml/instituto.dbdiagram', descripcion: 'Todas las tablas, enums y relaciones del modelo instituto', tablas: 19, enums: 11 },
     { clave: '01-seguridad', nombre: '01 · Seguridad y accesos', archivo: 'dbml/modulos/01-seguridad.dbml', layout: 'dbml/modulos/01-seguridad.dbdiagram', descripcion: 'usuario, aviso', tablas: 2, enums: ['rol_usuario'] },
     { clave: '02-curricular', nombre: '02 · Estructura curricular', archivo: 'dbml/modulos/02-curricular.dbml', layout: 'dbml/modulos/02-curricular.dbdiagram', descripcion: 'carrera, plan_estudio, materia, correlatividad, ciclo_lectivo, periodo_inscripcion', tablas: 6, enums: ['tipo_correlatividad', 'estado_ciclo', 'tipo_periodo'] },
     { clave: '03-alumnos', nombre: '03 · Alumnos y legajos', archivo: 'dbml/modulos/03-alumnos.dbml', layout: 'dbml/modulos/03-alumnos.dbdiagram', descripcion: 'alumno, inscripcion_carrera', tablas: 2, enums: ['estado_alumno', 'estado_inscripcion_carrera'] },
     { clave: '04-docentes', nombre: '04 · Docentes y asignaciones', archivo: 'dbml/modulos/04-docentes.dbml', layout: 'dbml/modulos/04-docentes.dbdiagram', descripcion: 'docente, asignacion_materia', tablas: 2, enums: ['cargo_docente'] },
     { clave: '05-cursadas', nombre: '05 · Cursadas, asistencias y parciales', archivo: 'dbml/modulos/05-cursadas.dbml', layout: 'dbml/modulos/05-cursadas.dbdiagram', descripcion: 'inscripcion_cursada, asistencia, calificacion_parcial', tablas: 3, enums: ['condicion_cursada', 'instancia_evaluacion'] },
     { clave: '06-examenes', nombre: '06 · Mesas de examen y actas', archivo: 'dbml/modulos/06-examenes.dbml', layout: 'dbml/modulos/06-examenes.dbdiagram', descripcion: 'mesa_examen, acta_examen, inscripcion_examen', tablas: 3, enums: ['estado_acta', 'estado_inscripcion_examen'] },
-    { clave: '07-documentos', nombre: '07 · Documentación institucional', archivo: 'dbml/modulos/07-documentos.dbml', layout: 'dbml/modulos/07-documentos.dbdiagram', descripcion: 'plantilla_documento', tablas: 1, enums: [] }
+    { clave: '07-documentos', nombre: '07 · Documentación institucional', archivo: 'dbml/modulos/07-documentos.dbml', layout: 'dbml/modulos/07-documentos.dbdiagram', descripcion: 'plantilla_documento', tablas: 1, enums: [] },
+    { clave: 'all', nombre: 'Todo — Modelo completo', archivo: 'dbml/instituto.dbml', layout: 'dbml/instituto.dbdiagram', descripcion: 'Todas las tablas, enums y relaciones del modelo instituto', tablas: 19, enums: 11 }
   ];
 
   var TABLE_COLORS = {
@@ -957,7 +957,7 @@
     select.addEventListener('change', function () {
       loadModule(select.value);
     });
-    loadModule(select.value || state.modKeys[0] || 'all');
+    loadModule(select.value || state.modKeys[0] || '01-seguridad');
   }
 
   function start() {

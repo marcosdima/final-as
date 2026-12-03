@@ -7,9 +7,8 @@ const AppState = {  currentView: 'expo',
   searchTerm: '',
   viewMode: 'grid',
   activeDrawerTable: null,
-  activeQueryId: 'Q1',
   expoSlide: 0,
-  validationTab: 'queries',
+  validationTab: 'fk',
   fkFilter: 'ALL',
   erMode: 'compact'
 };
@@ -27,8 +26,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderErMap();
   renderForeignKeyMatrix();
   renderDictionary();
-  renderQueriesNav();
-  renderQueryDetail('Q1');
   highlightCodeBlocks();
   setupKeyboardShortcuts();
   };

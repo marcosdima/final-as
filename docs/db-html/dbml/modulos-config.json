@@ -1,15 +1,6 @@
 {
   "modulos": [
     {
-      "clave": "all",
-      "nombre": "Todo — Modelo completo",
-      "archivo": "dbml/instituto.dbml",
-      "layout": "dbml/instituto.dbdiagram",
-      "descripcion": "Todas las tablas, enums y relaciones del modelo instituto",
-      "tablas": 19,
-      "enums": 11
-    },
-    {
       "clave": "01-seguridad",
       "nombre": "01 · Seguridad y accesos",
       "archivo": "dbml/modulos/01-seguridad.dbml",
@@ -71,6 +62,15 @@
       "descripcion": "plantilla_documento",
       "tablas": 1,
       "enums": []
+    },
+    {
+      "clave": "all",
+      "nombre": "Todo — Modelo completo",
+      "archivo": "dbml/instituto.dbml",
+      "layout": "dbml/instituto.dbdiagram",
+      "descripcion": "Todas las tablas, enums y relaciones del modelo instituto",
+      "tablas": 19,
+      "enums": 11
     }
   ]
 }

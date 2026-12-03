@@ -213,8 +213,8 @@ CREATE INDEX idx_vectoriales_metadata_gin
             <ul>
               <li>A diferencia de un B-Tree, HNSW resuelve vecinos aproximados (<em>ANN</em>) sin
                 orden total escalar.</li>
-              <li>En <code>Q5</code> se valida con <code>SET enable_seqscan = OFF</code> y
-                <code>EXPLAIN</code> confirma <code>Index Scan using idx_vectoriales_hnsw</code>.</li>
+              <li>Al ordenar por distancia coseno <code>&lt;=&gt;</code>, el planificador elige
+                <code>Index Scan using idx_vectoriales_hnsw</code> en lugar de recorrer toda la tabla.</li>
             </ul>
           </div>
         </div>
