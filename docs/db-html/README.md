@@ -29,7 +29,7 @@ dbml/*.dbml         archivos DBML y .dbdiagram del modelo (los lee js/dbml-embed
 
 | Archivo | Vista |
 |---|---|
-| `views/expo.html` | Exposición (recorrido de 5 pantallas) |
+| `views/expo.html` | Exposición (recorrido de 7 pantallas) |
 | `views/dashboard.html` | Dashboard General |
 | `views/dictionary.html` | Diccionario de Datos |
 | `views/rag.html` | Arquitectura RAG |
