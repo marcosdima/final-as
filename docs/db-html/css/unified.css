@@ -10,7 +10,7 @@
    ========================================================================== */
 
 /* Shell de presentación: misma superficie, borde y radio que .expo-shell */
-#view-dashboard, #view-dictionary, #view-rag, #view-validation {
+#view-dashboard, #view-dictionary, #view-validation {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
@@ -95,5 +95,5 @@
   .view-head p, .rag-header-box p { font-size: 15.5px; }
 }
 @media (max-width: 700px) {
-  #view-dashboard, #view-dictionary, #view-rag, #view-validation { padding: 20px; }
+  #view-dashboard, #view-dictionary, #view-validation { padding: 20px; }
 }

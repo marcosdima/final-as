@@ -49,32 +49,19 @@
     </a>
 
     <nav class="nav-tabs" aria-label="Navegación principal">
-      <button class="tab-btn active" onclick="switchView('expo')">
-        <i data-lucide="presentation" style="width:15px;height:15px;"></i>
+      <button class="tab-btn active" data-view="expo" onclick="switchView('expo')">
+        <i data-lucide="presentation" style="width:16px;height:16px;"></i>
         Exposición
-        <span class="tab-count">6</span>
+        <span class="tab-count">7</span>
       </button>
-      <button class="tab-btn" onclick="switchView('dashboard')">
-        <i data-lucide="layout-dashboard" style="width:15px;height:15px;"></i>
-        Dashboard General
-      </button>
-      <button class="tab-btn" onclick="switchView('dictionary')">
-        <i data-lucide="book-open" style="width:15px;height:15px;"></i>
-        Diccionario de Datos
-        <span class="tab-count">22</span>
-      </button>
-      <button class="tab-btn" onclick="switchView('rag')">
-        <i data-lucide="cpu" style="width:15px;height:15px;"></i>
-        Arquitectura RAG
-      </button>
-      <button class="tab-btn" onclick="switchView('automation')">
-        <i data-lucide="workflow" style="width:15px;height:15px;"></i>
+      <button class="tab-btn" data-view="automation" onclick="switchView('automation')">
+        <i data-lucide="workflow" style="width:16px;height:16px;"></i>
         Automatización SQL
         <span class="tab-count">3</span>
       </button>
-      <button class="tab-btn" onclick="switchView('dbml')">
-        <i data-lucide="network" style="width:15px;height:15px;"></i>
-        Modelo DBML
+      <button class="tab-btn" data-view="rag" onclick="switchView('rag')">
+        <i data-lucide="cpu" style="width:16px;height:16px;"></i>
+        Arquitectura RAG
       </button>
     </nav>
   </div>
@@ -90,14 +77,9 @@
   <section id="view-expo" class="view-section active"></section>
 
   <!-- =========================================================================
-       VISTA: DASHBOARD — el contenido vive en views/dashboard.html
+       VISTA: AUTOMATION — el contenido vive en views/automation.html
        ========================================================================= -->
-  <section id="view-dashboard" class="view-section"></section>
-
-  <!-- =========================================================================
-       VISTA: DICTIONARY — el contenido vive en views/dictionary.html
-       ========================================================================= -->
-  <section id="view-dictionary" class="view-section"></section>
+  <section id="view-automation" class="view-section"></section>
 
   <!-- =========================================================================
        VISTA: RAG — el contenido vive en views/rag.html
@@ -105,11 +87,11 @@
   <section id="view-rag" class="view-section"></section>
 
   <!-- =========================================================================
-       VISTA: AUTOMATION — el contenido vive en views/automation.html
+       VISTA: DICTIONARY — el contenido vive en views/dictionary.html
        ========================================================================= -->
-  <section id="view-automation" class="view-section"></section>
+  <section id="view-dictionary" class="view-section"></section>
 
-<!-- =========================================================================
+  <!-- =========================================================================
        VISTA: DBML — el contenido vive en views/dbml.html
        ========================================================================= -->
   <section id="view-dbml" class="view-section"></section>

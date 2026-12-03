@@ -5,40 +5,281 @@
         <div class="expo-progress" id="expoProgress"></div>
       </div>
 
-      <!-- ---------- SLIDE 3: MODELO RELACIONAL (MAPA ER) ---------- -->
-      <div class="expo-slide active" data-kicker="Modelo relacional">
-        <h2 class="expo-title">Modelo relacional: <span class="accent">7 módulos funcionales</span></h2>
+      <!-- ---------- SLIDE 1: CONTEXTO, DASHBOARD Y ACCESOS ---------- -->
+      <div class="expo-slide active" data-kicker="Dashboard y arquitectura dual">
+        <h1 class="expo-title">Arquitectura dual: <span class="accent">gestión académica + RAG</span></h1>
         <p class="expo-lead tight">
-          Las 19 tablas de <code>instituto</code> agrupadas por dominio. Cada entidad muestra su
-          clave primaria y el destino de sus claves foráneas. El detalle de columnas está en
-          <b>Diccionario de Datos</b>.
+          El <strong style="color:#fff;">ISFT 189</strong> unifica en un único motor
+          <code>PostgreSQL 16 + pgvector</code> la operación académica transaccional
+          (<code>instituto</code>) y la recuperación semántica del asistente virtual
+          (<code>isft189</code>).
         </p>
-        <div class="er-toolbar">
-          <div class="er-legend">
-            <span class="lg pk"></span> clave primaria
-            <span class="lg fk"></span> FK → tabla destino
+
+        <!-- Accesos directos a Diccionario de Datos y Modelo DBML -->
+        <div class="expo-access-grid">
+          <button type="button" class="expo-access-card" onclick="switchView('dictionary')">
+            <div class="expo-access-left">
+              <div class="expo-access-icon">
+                <i data-lucide="book-open" style="width:20px;height:20px;"></i>
+              </div>
+              <div>
+                <div class="expo-access-title">
+                  Diccionario de Datos
+                  <span class="badge-tag">22 tablas</span>
+                </div>
+                <div class="expo-access-desc">
+                  Columnas, tipos, PK/FK, restricciones, índices y DDL PostgreSQL (atajo <code>⌘K</code> o <code>/</code>).
+                </div>
+              </div>
+            </div>
+            <span class="expo-access-cta">
+              Abrir <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+            </span>
+          </button>
+
+          <button type="button" class="expo-access-card dbml" onclick="switchView('dbml')">
+            <div class="expo-access-left">
+              <div class="expo-access-icon">
+                <i data-lucide="network" style="width:20px;height:20px;"></i>
+              </div>
+              <div>
+                <div class="expo-access-title">
+                  Modelo DBML
+                  <span class="badge-tag isft189">Diagrama interactivo</span>
+                </div>
+                <div class="expo-access-desc">
+                  Explorá los 7 módulos y el modelo completo con zoom, paneo y código fuente DBML.
+                </div>
+              </div>
+            </div>
+            <span class="expo-access-cta">
+              Abrir <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+            </span>
+          </button>
+        </div>
+
+        <!-- Tarjetas de Métricas Globales (KPIs) -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon" style="background:rgba(59,130,246,0.15);color:#60a5fa;">
+                <i data-lucide="table" style="width:18px;height:18px;"></i>
+              </div>
+              <span class="badge-tag">Dual Schema</span>
+            </div>
+            <div class="stat-value">22</div>
+            <div class="stat-label">Tablas Relacionales</div>
+            <div class="stat-sub">19 en 'instituto' + 3 en 'isft189'</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon" style="background:rgba(16,185,129,0.15);color:#34d399;">
+                <i data-lucide="git-branch" style="width:18px;height:18px;"></i>
+              </div>
+              <span class="badge-tag">Integridad</span>
+            </div>
+            <div class="stat-value">30</div>
+            <div class="stat-label">Claves Foráneas (FK)</div>
+            <div class="stat-sub">Incluye 2 cross-schema referenciales</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon" style="background:rgba(139,92,246,0.15);color:#a78bfa;">
+                <i data-lucide="zap" style="width:18px;height:18px;"></i>
+              </div>
+              <span class="badge-tag">Rendimiento</span>
+            </div>
+            <div class="stat-value">38</div>
+            <div class="stat-label">Índices de Búsqueda</div>
+            <div class="stat-sub">36 B-Tree + 1 HNSW Cosine + 1 GIN JSONB</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon" style="background:rgba(245,158,11,0.15);color:#fbbf24;">
+                <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+              </div>
+              <span class="badge-tag">Dominios</span>
+            </div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">Tipos Enumerados (ENUM)</div>
+            <div class="stat-sub">Valores cerrados libres de tipografía errónea</div>
           </div>
         </div>
-        <div class="er-grid er-map-host"></div>
-        <div class="expo-note">
-          <i data-lucide="link" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
-          <span>
-            <b>Puente entre esquemas:</b>
-            <code>isft189.documentos_metadata.carrera_id → instituto.carrera(id)</code>
-            (<code>ON DELETE RESTRICT</code>) e
-            <code>isft189.historial_consultas.usuario_id → instituto.usuario(id)</code>
-            (<code>ON DELETE SET NULL</code>, nullable). Son las 2 relaciones cross-schema
-            del modelo; las otras 28 FK son intra-esquema.
-          </span>
+
+        <!-- Comparativa de Arquitectura de Esquemas -->
+        <div class="arch-grid">
+          <div class="arch-card instituto">
+            <div class="arch-card-header">
+              <div class="arch-card-title">
+                <i data-lucide="database" style="color:var(--color-instituto);width:22px;height:22px;"></i>
+                Esquema Académico: instituto
+              </div>
+              <span class="badge-tag instituto">19 Tablas</span>
+            </div>
+            <div class="arch-card-desc">
+              Núcleo relacional del Sistema Integral de Gestión Académica. Modela la estructura formal de carreras, planes de estudio, regímenes de correlatividades, legajos patronímicos, cursadas regulares, presentismo clase por clase y actas oficiales de examen ministerial.
+            </div>
+          </div>
+
+          <div class="arch-card isft189">
+            <div class="arch-card-header">
+              <div class="arch-card-title">
+                <i data-lucide="cpu" style="color:var(--color-isft189);width:22px;height:22px;"></i>
+                Esquema Vectorial: isft189 (RAG)
+              </div>
+              <span class="badge-tag isft189">3 Tablas + Vector Search</span>
+            </div>
+            <div class="arch-card-desc">
+              Subsistema de Inteligencia Artificial para el Asistente Virtual RAG (Retrieval-Augmented Generation). Almacena documentos institucionales fragmentados (chunking) y representados semánticamente en vectores de 384 dimensiones generados con FastEmbed.
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner de Integración Cross-Schema -->
+        <div class="cross-banner">
+          <div class="cross-banner-content">
+            <div class="cross-banner-icon">
+              <i data-lucide="link-2" style="width:22px;height:22px;"></i>
+            </div>
+            <div class="cross-banner-text">
+              <h4>Vínculos e Integración Cross-Schema</h4>
+              <p><code>isft189.documentos_metadata.carrera_id</code> referencia a <code>instituto.carrera(id)</code> (<code>ON DELETE RESTRICT</code>) e <code>isft189.historial_consultas.usuario_id</code> referencia a <code>instituto.usuario(id)</code> (<code>ON DELETE SET NULL</code>, nullable) para auditar consultas con una única tabla de usuarios.</p>
+            </div>
+          </div>
+          <button class="filter-pill" style="background:#2563eb;color:#fff;border-color:#3b82f6;" onclick="inspectTable('isft189.documentos_metadata')">
+            Ver Relación en Drawer
+          </button>
+        </div>
+
+        <!-- Módulos Funcionales (TableGroups) -->
+        <div class="section-title">
+          <i data-lucide="boxes" style="width:18px;height:18px;color:#60a5fa;"></i>
+          Paquetes Funcionales del Sistema
+        </div>
+
+        <div class="modules-grid">
+          <div class="module-card" onclick="filterByModule('PK-SEC')">
+            <div class="module-card-top">
+              <span class="module-code">PK-SEC</span>
+              <span class="badge-tag">2 tablas</span>
+            </div>
+            <h4>Seguridad y Control de Acceso</h4>
+            <p>Autenticación RBAC, credenciales bcrypt y cartelera de avisos institucionales segmentados.</p>
+            <div class="module-tables-list">
+              <span class="table-mini-tag">usuario</span>
+              <span class="table-mini-tag">aviso</span>
+            </div>
+          </div>
+
+          <div class="module-card" onclick="filterByModule('PK-CUR')">
+            <div class="module-card-top">
+              <span class="module-code">PK-CUR</span>
+              <span class="badge-tag">6 tablas</span>
+            </div>
+            <h4>Estructura Curricular</h4>
+            <p>Ofertas de carreras, resoluciones, materias, correlatividades (cursar/rendir) y ciclos lectivos.</p>
+            <div class="module-tables-list">
+              <span class="table-mini-tag">carrera</span>
+              <span class="table-mini-tag">plan_estudio</span>
+              <span class="table-mini-tag">materia</span>
+              <span class="table-mini-tag">correlatividad</span>
+              <span class="table-mini-tag">ciclo_lectivo</span>
+              <span class="table-mini-tag">periodo_inscripcion</span>
+            </div>
+          </div>
+
+          <div class="module-card" onclick="filterByModule('PK-ALU')">
+            <div class="module-card-top">
+              <span class="module-code">PK-ALU</span>
+              <span class="badge-tag">2 tablas</span>
+            </div>
+            <h4>Alumnos y Legajos</h4>
+            <p>Legajos patronímicos, DNI unívoco y matriculación formal a carreras técnicas.</p>
+            <div class="module-tables-list">
+              <span class="table-mini-tag">alumno</span>
+              <span class="table-mini-tag">inscripcion_carrera</span>
+            </div>
+          </div>
+
+          <div class="module-card" onclick="filterByModule('PK-DOC')">
+            <div class="module-card-top">
+              <span class="module-code">PK-DOC</span>
+              <span class="badge-tag">2 tablas</span>
+            </div>
+            <h4>Planta Docente</h4>
+            <p>Registro de profesores, número de CUIL y asignación de cátedras por ciclo lectivo.</p>
+            <div class="module-tables-list">
+              <span class="table-mini-tag">docente</span>
+              <span class="table-mini-tag">asignacion_materia</span>
+            </div>
+          </div>
+
+          <div class="module-card" onclick="filterByModule('PK-CURS')">
+            <div class="module-card-top">
+              <span class="module-code">PK-CURS</span>
+              <span class="badge-tag">3 tablas</span>
+            </div>
+            <h4>Cursadas y Asistencias</h4>
+            <p>Inscripciones en aula, control de presentismo diario y registro de notas parciales/TPs.</p>
+            <div class="module-tables-list">
+              <span class="table-mini-tag">inscripcion_cursada</span>
+              <span class="table-mini-tag">asistencia</span>
+              <span class="table-mini-tag">calificacion_parcial</span>
+            </div>
+          </div>
+
+          <div class="module-card" onclick="filterByModule('PK-EXAM')">
+            <div class="module-card-top">
+              <span class="module-code">PK-EXAM</span>
+              <span class="badge-tag">3 tablas</span>
+            </div>
+            <h4>Exámenes Finales y Actas</h4>
+            <p>Mesas evaluadoras, constitución de tribunal, actas oficiales cerradas y actas digitales.</p>
+            <div class="module-tables-list">
+              <span class="table-mini-tag">mesa_examen</span>
+              <span class="table-mini-tag">acta_examen</span>
+              <span class="table-mini-tag">inscripcion_examen</span>
+            </div>
+          </div>
+
+          <div class="module-card" onclick="filterByModule('PK-DOCUM')">
+            <div class="module-card-top">
+              <span class="module-code">PK-DOCUM</span>
+              <span class="badge-tag">1 tabla</span>
+            </div>
+            <h4>Gestión Documental</h4>
+            <p>Repositorio de modelos descargables y plantillas oficiales en blanco.</p>
+            <div class="module-tables-list">
+              <span class="table-mini-tag">plantilla_documento</span>
+            </div>
+          </div>
+
+          <div class="module-card" onclick="filterByModule('RAG-CORE')">
+            <div class="module-card-top">
+              <span class="module-code" style="color:#34d399;">RAG-CORE</span>
+              <span class="badge-tag isft189">3 tablas</span>
+            </div>
+            <h4>Asistente Virtual RAG</h4>
+            <p>Indexación documental semántica, vectores 384-d, índice HNSW y auditoría de chats.</p>
+            <div class="module-tables-list">
+              <span class="table-mini-tag">documentos_metadata</span>
+              <span class="table-mini-tag">documentos_vectoriales</span>
+              <span class="table-mini-tag">historial_consultas</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- ---------- SLIDE 4: NORMALIZACIÓN ---------- -->
+      <!-- ---------- SLIDE 2: NORMALIZACIÓN (0NF → 3FN) ---------- -->
       <div class="expo-slide" data-kicker="Normalización 0NF → 3FN">
         <h2 class="expo-title">Normalización: <span class="accent">0NF → 3FN</span></h2>
         <div class="nf-bar">
           <p class="expo-lead tight">
-            Evolución paso a paso de la planilla académica original hasta eliminar redundancias.
+            Primer paso del diseño: transformar la planilla académica original en entidades atómicas
+            y sin redundancias, base del esquema <code>instituto</code>.
           </p>
           <div class="nf-dots" id="nfDots" role="tablist" aria-label="Etapas de normalización">
             <button type="button" class="nf-dot active" onclick="nfGo(0)" title="0NF · Sin atomizar">0NF</button>
@@ -177,8 +418,8 @@ legajo | apellido  | email            | <span class="nf-bad">materias (carrera, 
                   <p>Sin grupos repetidos, sin dependencias parciales y sin transitivas: cada dato vive en un solo lugar.</p>
                 </div>
                 <div class="expo-card">
-                  <h4><span class="expo-num">03</span> Modelo real</h4>
-                  <p>Equivale a <code>materia → plan_estudio → carrera</code> y a separar <code>email</code> en <code>instituto.usuario</code>.</p>
+                  <h4><span class="expo-num">03</span> Paso al modelo real</h4>
+                  <p>En producción se escala a <code>materia → plan_estudio → carrera</code> y se separa <code>email</code> en <code>instituto.usuario</code>.</p>
                 </div>
               </div>
             </div>
@@ -186,17 +427,46 @@ legajo | apellido  | email            | <span class="nf-bad">materias (carrera, 
         </div>
       </div>
 
-      <!-- ---------- SLIDE 5: SQL I — DIVISIÓN RELACIONAL ---------- -->
-      <div class="expo-slide" data-kicker="SQL — división relacional">
-        <h2 class="expo-title">SQL I: <span class="accent">división relacional</span></h2>
+      <!-- ---------- SLIDE 3: MODELO RELACIONAL (MAPA ER) ---------- -->
+      <div class="expo-slide" data-kicker="Modelo relacional">
+        <h2 class="expo-title">Modelo relacional: <span class="accent">7 módulos funcionales</span></h2>
         <p class="expo-lead tight">
-          División relacional <code>R ÷ S</code>: devuelve los alumnos asociados a <em>todas</em>
-          las materias de 1° año del plan vigente —el «para todos» que un <code>JOIN</code> no
-          expresa—.
+          Aplicando esa <code>3FN</code> al dominio completo surgen las 19 tablas de
+          <code>instituto</code> agrupadas por área. Cada entidad muestra su clave primaria y el
+          destino de sus claves foráneas; el detalle de columnas está en <b>Diccionario de Datos</b>.
+        </p>
+        <div class="er-toolbar">
+          <div class="er-legend">
+            <span class="lg pk"></span> clave primaria
+            <span class="lg fk"></span> FK → tabla destino
+          </div>
+        </div>
+        <div class="er-grid er-map-host"></div>
+        <div class="expo-note">
+          <i data-lucide="link" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
+          <span>
+            <b>Puente entre esquemas:</b> del núcleo académico salen las 2 relaciones cross-schema
+            hacia <code>isft189</code>:
+            <code>isft189.documentos_metadata.carrera_id → instituto.carrera(id)</code>
+            (<code>ON DELETE RESTRICT</code>) e
+            <code>isft189.historial_consultas.usuario_id → instituto.usuario(id)</code>
+            (<code>ON DELETE SET NULL</code>, nullable); las otras 28 FK son intra-esquema.
+          </span>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 4: CONSULTA RELACIONAL — DIVISIÓN ---------- -->
+      <div class="expo-slide" data-kicker="Consulta SQL — división relacional">
+        <h2 class="expo-title">Consulta relacional: <span class="accent">división (R ÷ S)</span></h2>
+        <p class="expo-lead tight">
+          Con las entidades ya separadas en 3FN (<code>alumno</code>, <code>plan_estudio</code>,
+          <code>materia</code>, <code>inscripcion_cursada</code>), resolvemos lo que una planilla o
+          un <code>JOIN</code> simple no expresan: alumnos que regularizaron <em>todas</em> las
+          materias de 1° año.
         </p>
         <div class="expo-grid code">
           <div class="expo-card">
-            <div class="expo-code-label">Q4 · consulta completa</div>
+            <div class="expo-code-label">db/consultas/04_division_relacional.sql · doble NOT EXISTS</div>
             <pre class="expo-code" data-sql>SELECT
     a.legajo,
     a.apellido || ', ' || a.nombre AS alumno,
@@ -235,85 +505,35 @@ WHERE NOT EXISTS (
             </table>
             <div class="expo-code-label" style="margin-top:18px;">Cómo se lee la consulta</div>
             <ul>
-              <li><strong style="color:#fff;">Enunciado:</strong> alumnos que regularizaron
-                <b>todas</b> las materias de 1° año. «Todas» es un cuantificador universal y un
-                <code>JOIN</code> solo produce cruces uno a uno: no lo puede expresar.</li>
-              <li><strong style="color:#fff;">R ÷ S:</strong> de la relación alumno × materia se
-                quedan los alumnos cuyo conjunto de materias <b>contiene a S completo</b>.</li>
-              <li><strong style="color:#fff;">Doble negación:</strong> se invierte la pregunta —
-                <code>NOT EXISTS (materia que NO regularizó)</code> ≡ «regularizó todas». Dos
-                <code>NOT EXISTS</code> anidados equivalen a «para todos».</li>
+              <li><strong style="color:#fff;">Enunciado:</strong> «todas» es un cuantificador
+                universal; un <code>JOIN</code> solo produce cruces uno a uno y no puede
+                verificar completitud.</li>
+              <li><strong style="color:#fff;">R ÷ S:</strong> de alumno × materia se conservan los
+                alumnos cuyo conjunto de cursadas regulares <b>contiene a S completo</b>.</li>
+              <li><strong style="color:#fff;">Doble negación:</strong>
+                <code>NOT EXISTS (materia que NO regularizó)</code> ≡ «regularizó todas».</li>
               <li><strong style="color:#fff;">Correlación:</strong> la subconsulta interna usa
-                <code>a.id</code> de la consulta externa y se re-evalúa una vez por alumno; si
-                devuelve filas, ese alumno queda fuera del resultado.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <!-- ---------- SLIDE 5: ÍNDICES HNSW (PGVECTOR) ---------- -->
-      <div class="expo-slide" data-kicker="Índices HNSW (pgvector)">
-        <h2 class="expo-title">Índices: <span class="accent-green">HNSW en pgvector</span></h2>
-        <p class="expo-lead tight">
-          Grafo jerárquico navegable (<em>Hierarchical Navigable Small World</em>) para recuperar los
-          <em>top-k</em> fragmentos más cercanos en espacio vectorial de 384 dimensiones.
-        </p>
-        <div class="expo-grid code">
-          <div class="expo-card">
-            <div class="expo-code-label">db/bot/01_ddl.sql · índice vectorial + metadatos</div>
-            <pre class="expo-code" data-sql>-- Índice HNSW optimizado para similitud de coseno (&lt;=&gt;)
-CREATE INDEX idx_vectoriales_hnsw
-    ON isft189.documentos_vectoriales
-    USING hnsw (embedding vector_cosine_ops)
-    WITH (m = 16, ef_construction = 64);
-
--- Índice GIN para filtros híbridos sobre metadatos JSONB
-CREATE INDEX idx_vectoriales_metadata_gin
-    ON isft189.documentos_vectoriales
-    USING gin (metadata);</pre>
-            <div class="expo-flow" style="margin-top:14px;">
-              <div class="step"><b>Capa alta</b><span>pocos nodos<br>saltos largos</span></div>
-              <div class="arrow">→</div>
-              <div class="step"><b>Capa 0</b><span>grafo denso<br>búsqueda greedy</span></div>
-              <div class="arrow">→</div>
-              <div class="step"><b>Top-k coseno</b><span>operador <code>&lt;=&gt;</code><br>k vecinos</span></div>
-            </div>
-          </div>
-          <div class="expo-card">
-            <div class="expo-code-label">Parámetros y métrica</div>
-            <ul>
-              <li><strong style="color:#fff;"><code>vector_cosine_ops</code>:</strong> alinea el
-                índice con el operador de distancia coseno <code>&lt;=&gt;</code>
-                (<code>1 − similitud</code>).</li>
-              <li><strong style="color:#fff;"><code>m = 16</code>:</strong> máximo de enlaces por
-                nodo en el grafo; equilibra memoria y precisión del recorrido.</li>
-              <li><strong style="color:#fff;"><code>ef_construction = 64</code>:</strong> ancho de
-                lista de candidatos al construir el índice (mayor valor = mejor recall).</li>
-            </ul>
-            <div class="expo-code-label" style="margin-top:16px;">Verificación con EXPLAIN</div>
-            <ul>
-              <li>A diferencia de un B-Tree, HNSW resuelve vecinos aproximados (<em>ANN</em>) sin
-                orden total escalar.</li>
-              <li>Al ordenar por distancia coseno <code>&lt;=&gt;</code>, el planificador elige
-                <code>Index Scan using idx_vectoriales_hnsw</code> en lugar de recorrer toda la tabla.</li>
+                <code>a.id</code> de la consulta externa y se re-evalúa por cada alumno.</li>
             </ul>
           </div>
         </div>
         <div class="expo-note">
-          <i data-lucide="cpu" style="width:16px;height:16px;flex-shrink:0;color:#34d399;margin-top:2px;"></i>
+          <i data-lucide="shield" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
           <span>
-            <b>Búsqueda híbrida en el bot RAG:</b> <code>idx_vectoriales_hnsw</code> acelera el
-            ranking semántico por <code>embedding &lt;=&gt; query_vec</code>, mientras que
-            <code>idx_vectoriales_metadata_gin</code> acelera el filtrado relacional por carrera o tipo.
+            <b>De la lectura a la escritura segura:</b> una vez regularizada la cursada, el alumno
+            rinde finales en <code>instituto.inscripcion_examen</code>. A partir de aquí vemos cómo
+            el propio motor audita y controla esos cambios de estado con <b>PL/pgSQL</b>.
           </span>
         </div>
       </div>
 
-      <!-- ---------- SLIDE 6: PL/PGSQL — TRIGGERS ---------- -->
+      <!-- ---------- SLIDE 5: PL/PGSQL — TRIGGERS ---------- -->
       <div class="expo-slide" data-kicker="PL/pgSQL — Triggers">
         <h2 class="expo-title">PL/pgSQL: <span class="accent">Triggers de auditoría</span></h2>
         <p class="expo-lead tight">
-          Disparadores automáticos asociados a eventos DML: reaccionan en el motor sin importar
-          qué aplicación o script ejecute la modificación.
+          Cuando se cargan o corrigen notas en <code>instituto.inscripcion_examen</code>, los
+          disparadores reaccionan automáticamente en el motor sin importar qué aplicación ejecute
+          la modificación.
         </p>
         <div class="expo-grid code">
           <div class="expo-card">
@@ -373,19 +593,20 @@ FOR EACH ROW EXECUTE FUNCTION instituto.fn_log_nota_final();</pre>
         <div class="expo-note">
           <i data-lucide="zap" style="width:16px;height:16px;flex-shrink:0;color:#fbbf24;margin-top:2px;"></i>
           <span>
-            <b>Auditoría garantizada:</b> el trigger vive en <code>db/instituto/04_ddl_triggers.sql</code>
-            y no puede saltearse desde el backend ni desde consola SQL: toda modificación de nota
-            final deja rastro en <code>instituto.log_eventos</code>.
+            <b>Automático vs. explícito:</b> el trigger en <code>db/instituto/04_ddl_triggers.sql</code>
+            audita cada nota automáticamente en <code>instituto.log_eventos</code>, pero nunca cierra
+            el acta solo: esa decisión de negocio se encapsula en el Stored Procedure siguiente.
           </span>
         </div>
       </div>
 
-      <!-- ---------- SLIDE 7: PL/PGSQL — STORED PROCEDURES ---------- -->
+      <!-- ---------- SLIDE 6: PL/PGSQL — STORED PROCEDURES ---------- -->
       <div class="expo-slide" data-kicker="PL/pgSQL — Stored Procedures">
         <h2 class="expo-title">PL/pgSQL: <span class="accent">Stored Procedures</span></h2>
         <p class="expo-lead tight">
-          Rutinas invocadas explícitamente con <code>CALL</code> para encapsular operaciones
-          críticas de negocio con bloqueo, validaciones y registro transaccional.
+          A diferencia del trigger reactivo, estas rutinas se invocan explícitamente con
+          <code>CALL</code> para encapsular operaciones críticas de negocio con bloqueo,
+          validaciones y registro transaccional.
         </p>
         <div class="expo-grid code">
           <div class="expo-card">
@@ -451,10 +672,70 @@ END $$;</pre>
         <div class="expo-note">
           <i data-lucide="git-branch" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
           <span>
-            <b>Integridad garantizada:</b> al actualizar <code>estado</code> y
-            <code>fecha_cierre</code> juntos en <code>sp_cerrar_acta()</code>, se cumple la
-            restricción <code>ck_acta_examen_cierre_coherente</code> y queda registrada la
-            trazabilidad completa en <code>instituto.log_eventos</code>.
+            <b>Cierre del núcleo transaccional:</b> con <code>sp_cerrar_acta()</code> y
+            <code>ck_acta_examen_cierre_coherente</code> completamos la trazabilidad en
+            <code>instituto</code>. Ahora cruzamos el puente cross-schema hacia <code>isft189</code>
+            para ver el índice vectorial del asistente RAG.
+          </span>
+        </div>
+      </div>
+
+      <!-- ---------- SLIDE 7: ÍNDICES HNSW (PGVECTOR) ---------- -->
+      <div class="expo-slide" data-kicker="Búsqueda vectorial — HNSW (pgvector)">
+        <h2 class="expo-title">Búsqueda vectorial: <span class="accent-green">HNSW en pgvector</span></h2>
+        <p class="expo-lead tight">
+          Cerrando la arquitectura dual en <code>isft189</code>, el grafo jerárquico navegable
+          (<em>Hierarchical Navigable Small World</em>) recupera los <em>top-k</em> fragmentos más
+          cercanos en espacio vectorial de 384 dimensiones.
+        </p>
+        <div class="expo-grid code">
+          <div class="expo-card">
+            <div class="expo-code-label">db/bot/01_ddl.sql · índice vectorial + metadatos</div>
+            <pre class="expo-code" data-sql>-- Índice HNSW optimizado para similitud de coseno (&lt;=&gt;)
+CREATE INDEX idx_vectoriales_hnsw
+    ON isft189.documentos_vectoriales
+    USING hnsw (embedding vector_cosine_ops)
+    WITH (m = 16, ef_construction = 64);
+
+-- Índice GIN para filtros híbridos sobre metadatos JSONB
+CREATE INDEX idx_vectoriales_metadata_gin
+    ON isft189.documentos_vectoriales
+    USING gin (metadata);</pre>
+            <div class="expo-flow" style="margin-top:14px;">
+              <div class="step"><b>Capa alta</b><span>pocos nodos<br>saltos largos</span></div>
+              <div class="arrow">→</div>
+              <div class="step"><b>Capa 0</b><span>grafo denso<br>búsqueda greedy</span></div>
+              <div class="arrow">→</div>
+              <div class="step"><b>Top-k coseno</b><span>operador <code>&lt;=&gt;</code><br>k vecinos</span></div>
+            </div>
+          </div>
+          <div class="expo-card">
+            <div class="expo-code-label">Parámetros y métrica</div>
+            <ul>
+              <li><strong style="color:#fff;"><code>vector_cosine_ops</code>:</strong> alinea el
+                índice con el operador de distancia coseno <code>&lt;=&gt;</code>
+                (<code>1 − similitud</code>).</li>
+              <li><strong style="color:#fff;"><code>m = 16</code>:</strong> máximo de enlaces por
+                nodo en el grafo; equilibra memoria y precisión del recorrido.</li>
+              <li><strong style="color:#fff;"><code>ef_construction = 64</code>:</strong> ancho de
+                lista de candidatos al construir el índice (mayor valor = mejor recall).</li>
+            </ul>
+            <div class="expo-code-label" style="margin-top:16px;">Verificación con EXPLAIN</div>
+            <ul>
+              <li>A diferencia de un B-Tree, HNSW resuelve vecinos aproximados (<em>ANN</em>) sin
+                orden total escalar.</li>
+              <li>Al ordenar por distancia coseno <code>&lt;=&gt;</code>, el planificador elige
+                <code>Index Scan using idx_vectoriales_hnsw</code> en lugar de recorrer toda la tabla.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="expo-note">
+          <i data-lucide="cpu" style="width:16px;height:16px;flex-shrink:0;color:#34d399;margin-top:2px;"></i>
+          <span>
+            <b>Búsqueda híbrida en el bot RAG:</b> <code>idx_vectoriales_hnsw</code> acelera el
+            ranking semántico por <code>embedding &lt;=&gt; query_vec</code>, mientras que
+            <code>idx_vectoriales_metadata_gin</code> y la FK hacia <code>instituto.carrera</code>
+            permiten filtrar por carrera o tipo documental dentro del mismo motor.
           </span>
         </div>
       </div>

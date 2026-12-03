@@ -12,8 +12,8 @@
   padding: 30px 38px 26px;
   /* Altura fija: todas las pantallas ocupan el mismo espacio en pantalla,
      independientemente de cuánto contenido tengan. */
-  min-height: calc(100vh - 102px);
-  max-height: calc(100vh - 102px);
+  min-height: calc(100vh - 118px);
+  max-height: calc(100vh - 118px);
   display: flex;
   flex-direction: column;
 }
@@ -532,15 +532,11 @@
 }
 
 @media (max-height: 950px) {
-  /* Se recupera altura vertical para el recorrido: encabezado más compacto */
-  .header-top { padding: 7px 0; }
-  .brand-logo { width: 34px; height: 34px; border-radius: 9px; }
-  .brand-name { font-size: 14.5px; }
-  .nav-tabs { padding: 0; }
-  .main-content { padding-top: 12px; padding-bottom: 14px; }
+  /* Se mantiene el encabezado amplio; ajustamos la altura del recorrido */
+  .main-content { padding-top: 14px; padding-bottom: 14px; }
   .expo-shell {
-    min-height: calc(100vh - 86px);
-    max-height: calc(100vh - 86px);
+    min-height: calc(100vh - 106px);
+    max-height: calc(100vh - 106px);
     padding: 18px 30px 14px;
   }
   .expo-topbar { margin-bottom: 16px; padding-bottom: 12px; }
@@ -560,4 +556,144 @@
   .er-map-host .er-cluster { padding: 9px; }
   .er-map-host .er-cluster-head { margin-bottom: 7px; }
   .er-map-host .er-chip { padding: 4px 7px; }
+}
+
+/* ==========================================================================
+   SLIDE 1: DASHBOARD INTEGRADO + ACCESOS (DICCIONARIO & DBML)
+   ========================================================================== */
+#view-expo .stat-card,
+#view-expo .arch-card,
+#view-expo .module-card {
+  background: var(--bg-surface);
+}
+#view-expo .module-card:hover {
+  background: var(--bg-card-hover);
+}
+#view-expo .stats-grid,
+#view-expo .arch-grid,
+#view-expo .cross-banner,
+#view-expo .modules-grid {
+  margin-bottom: 18px;
+}
+
+.expo-access-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 900px) {
+  .expo-access-grid { grid-template-columns: 1fr; }
+}
+
+.expo-access-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(17, 24, 39, 0.92));
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  color: inherit;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.expo-access-card.dbml {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.11), rgba(17, 24, 39, 0.92));
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.expo-access-card:hover {
+  transform: translateY(-2px);
+  border-color: #60a5fa;
+  box-shadow: 0 10px 24px -10px rgba(59, 130, 246, 0.45);
+}
+
+.expo-access-card.dbml:hover {
+  border-color: #34d399;
+  box-shadow: 0 10px 24px -10px rgba(16, 185, 129, 0.45);
+}
+
+.expo-access-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.expo-access-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: rgba(59, 130, 246, 0.18);
+  color: #60a5fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.expo-access-card.dbml .expo-access-icon {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
+.expo-access-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.expo-access-desc {
+  font-size: 12.8px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.expo-access-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #93c5fd;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.expo-access-card.dbml .expo-access-cta {
+  color: #6ee7b7;
+}
+
+/* Botón de regreso en sub-vistas abiertas desde Slide 1 (Diccionario / DBML) */
+.view-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: var(--radius-md);
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(96, 165, 250, 0.32);
+  color: #93c5fd;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  margin-bottom: 14px;
+}
+
+.view-back-btn:hover {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #fff;
 }

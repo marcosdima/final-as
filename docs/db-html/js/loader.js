@@ -1,7 +1,7 @@
 /* loader.js — inyecta los partials de views/*.html en sus <section>
    Necesita el sitio servido por HTTP (levantar.bat / http.server), no file://. */
 window.partialsReady = (function () {
-  const views = ['expo', 'dashboard', 'dictionary', 'rag', 'automation', 'dbml'];
+  const views = ['expo', 'dictionary', 'rag', 'automation', 'dbml'];
   return Promise.all(views.map(function (v) {
     return fetch('views/' + v + '.html')
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })

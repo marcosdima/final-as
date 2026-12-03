@@ -59,10 +59,9 @@ function setupKeyboardShortcuts() {
 // Cambio de Vistas Principales
 function switchView(viewName) {
   AppState.currentView = viewName;
-  const views = ['expo', 'dashboard', 'dictionary', 'rag', 'automation', 'dbml'];
   const buttons = document.querySelectorAll('.nav-tabs .tab-btn');
-  buttons.forEach((btn, idx) => {
-    btn.classList.toggle('active', views[idx] === viewName);
+  buttons.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === viewName);
   });
 
   const sections = document.querySelectorAll('.view-section');
