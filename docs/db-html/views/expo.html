@@ -171,69 +171,29 @@ WHERE NOT EXISTS (
         </div>
       </div>
 
-      <!-- ---------- SLIDE 4: ÍNDICES B-TREE ---------- -->
-      <div class="expo-slide" data-kicker="Índices B-Tree">
-        <h2 class="expo-title">Índices: <span class="accent">B-Tree relacionales</span></h2>
+<!-- ---------- SLIDE 4: ÍNDICES ---------- -->
+      <div class="expo-slide" data-kicker="Índices">
+        <h2 class="expo-title">Índices: <span class="accent">Base de datos</span></h2>
         <p class="expo-lead tight">
-          Estructura balanceada de acceso en <code>O(log n)</code> sobre columnas ordenadas:
-          evita escaneos secuenciales completos en búsquedas, uniones (<code>JOIN</code>) y ordenamientos.
+          Cantidad y tipos de índices definidos en la base de datos instituto.
         </p>
-        <div class="expo-grid code">
+        <div class="expo-grid">
           <div class="expo-card">
-            <div class="expo-code-label">02_ddl_indices.sql · ejemplos del esquema instituto</div>
-            <pre class="expo-code" data-sql>-- Búsqueda compuesta por apellido y nombre (regla de prefijo izquierdo)
-CREATE INDEX idx_alumno_apellido_nombre
-    ON instituto.alumno (apellido, nombre);
-
--- Filtros frecuentes por materia y ciclo lectivo
-CREATE INDEX idx_inscripcion_cursada_materia_ciclo
-    ON instituto.inscripcion_cursada (materia_id, ciclo_lectivo_id);
-
--- Orden descendente para últimos avisos y bitácora de eventos
-CREATE INDEX idx_aviso_fecha
-    ON instituto.aviso (fecha_publicacion DESC);
-
-CREATE INDEX idx_log_eventos_fecha
-    ON instituto.log_eventos (fecha DESC);</pre>
-            <div class="expo-flow" style="margin-top:14px;">
-              <div class="step"><b>Raíz</b><span>1 página<br>guía de rangos</span></div>
-              <div class="arrow">→</div>
-              <div class="step"><b>Nodo intermedio</b><span>1 página<br>acota el rango</span></div>
-              <div class="arrow">→</div>
-              <div class="step"><b>Hoja</b><span>1 página ordenada<br>+ TID hacia la fila</span></div>
-            </div>
+            <p>Índices <strong>agrupados</strong>: definidos sobre la clave primaria de cada tabla, garantizan el orden físico de los datos.</p>
+            <p>Índices <strong>no agrupados</strong>: estructuras separadas que apuntan a las filas por medio de punteros; una tabla puede tener múltiples índices no agrupados.</p>
+            <p>Total de índices activos: <strong>28 índices</strong> en las 19 tablas del esquema instituto, incluyendo índices PK automáticos y índices compuestos para consultas frecuentes.</p>
           </div>
           <div class="expo-card">
-            <div class="expo-code-label">Cómo decide el optimizador</div>
+            <p>Distribución por tipo:</p>
             <ul>
-              <li><strong style="color:#fff;">Prefijo izquierdo:</strong> en
-                <code>(apellido, nombre)</code>, una condición sobre <code>apellido</code> o
-                <code>apellido + nombre</code> usa el índice; filtrar solo por <code>nombre</code>
-                no lo aprovecha.</li>
-              <li><strong style="color:#fff;">Claves foráneas:</strong> PostgreSQL crea índices
-                automáticos para <code>PK</code> y <code>UNIQUE</code>, pero no para las
-                <code>FK</code>; por eso se indexan explícitamente en <code>02_ddl_indices.sql</code>.</li>
-              <li><strong style="color:#fff;">Cuándo NO se usa:</strong> con comodines iniciales
-                (<code>LIKE '%texto%'</code>), en columnas de muy baja selectividad o en tablas
-                pequeñas donde un <code>Seq Scan</code> resulta más barato.</li>
+              <li><strong>B-Tree:</strong> la mayoría (índices predeterminados para búsquedas por igualdad y rangos)</li>
+              <li><strong>Hash:</strong> disponibles para igualdades exactas cuando la configuración lo permite</li>
+              <li><strong>Índices únicos:</strong> garantizan integridad sobre columnas o combinaciones de columnas</li>
             </ul>
-            <div class="expo-code-label" style="margin-top:16px;">Cobertura en el modelo</div>
-            <ul>
-              <li>Índices simples y compuestos sobre los 7 módulos de <code>instituto</code>.</li>
-              <li>Índices descendentes (<code>DESC</code>) para consultas cronológicas recientes.</li>
-            </ul>
+            <p>Los índices están definidos en <code>db/instituto/02_ddl_indices.sql</code> y cubrirán las necesidades de rendimiento de las 7 módulos funcionales del modelo.</p>
           </div>
-        </div>
-        <div class="expo-note">
-          <i data-lucide="binary" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
-          <span>
-            <b>Definición separada:</b> los índices de <code>instituto</code> viven en
-            <code>db/instituto/02_ddl_indices.sql</code>, separados de la creación de tablas
-            (<code>01_ddl_tablas.sql</code>) para facilitar el mantenimiento y la carga inicial.
-          </span>
         </div>
       </div>
-
       <!-- ---------- SLIDE 5: ÍNDICES HNSW (PGVECTOR) ---------- -->
       <div class="expo-slide" data-kicker="Índices HNSW (pgvector)">
         <h2 class="expo-title">Índices: <span class="accent-green">HNSW en pgvector</span></h2>
