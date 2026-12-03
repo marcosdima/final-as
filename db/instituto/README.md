@@ -16,7 +16,7 @@
 | [`02_dml.sql`](02_dml.sql) | Script **DML** transaccional con datos de prueba realistas basados en los diseños curriculares oficiales (*Tecnicatura Superior en Análisis, Desarrollo y Programación de Aplicaciones* y *Tecnicatura Superior en Desarrollo de Software*) + **8 consultas SQL de validación** que comprueban la resolución de los Casos de Uso del sistema. |
 | [`03_ddl_procedimientos.sql`](03_ddl_procedimientos.sql) | **Stored procedures** y funciones del motor: `fn_log()` (escritura de eventos) y `sp_cerrar_acta()` (cierre de acta con validaciones). |
 | [`04_ddl_triggers.sql`](04_ddl_triggers.sql) | **Triggers** de auditoría: `fn_log_nota_final()` y `trg_log_nota_final` (audita cambios de nota final en `inscripcion_examen`). |
-| [`04_carga_alumnos.sql`](04_carga_alumnos.sql) | Carga **académica para la demostración**: completa el 1° año aprobado y el 2° año 2026 de los alumnos, las mesas y actas de diciembre, parciales y asistencias. Es idempotente (`ON CONFLICT`) y transaccional. Se ejecuta después de `03_trigger_procedure_log.sql`. |
+| [`04_carga_alumnos.sql`](04_carga_alumnos.sql) | Carga **académica para la demostración**: completa el 1° año aprobado y el 2° año 2026 de los alumnos, las mesas y actas de diciembre, parciales y asistencias. Es idempotente (`ON CONFLICT`) y transaccional. Se ejecuta después de `04_ddl_triggers.sql`. |
 
 ---
 
@@ -132,19 +132,23 @@ flowchart TD
 # 1. Crear el esquema y las tablas
 psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/01_ddl_tablas.sql
 
-# 2. Crear los índices de rendimiento
+# 2. Crear los índices B-Tree de rendimiento
 psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/02_ddl_indices.sql
 
-# 3. Cargar datos de prueba y ejecutar las 8 consultas de validación
+# 3. Índices HNSW para búsqueda semántica vectorial (pgvector)
+#    Requiere la extensión pgvector instalada en el motor.
+#    Consulta de ejemplo: db/consultas/05_busqueda_semantica_hnsw.sql
+
+# 4. Cargar datos de prueba y ejecutar las 8 consultas de validación
 psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/02_dml.sql
 
-# 4. Crear funciones y procedimientos (stored procedures)
+# 5. Crear funciones y procedimientos (stored procedures)
 psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/03_ddl_procedimientos.sql
 
-# 5. Crear triggers de auditoría
+# 6. Crear triggers de auditoría
 psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/04_ddl_triggers.sql
 
-# 6. Cargar la situación académica de los alumnos para la demostración
+# 7. Cargar la situación académica de los alumnos para la demostración
 psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/04_carga_alumnos.sql
 ```
 
@@ -152,6 +156,7 @@ psql -d postgres -v ON_ERROR_STOP=1 -f db/instituto/04_carga_alumnos.sql
 ```bash
 docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/01_ddl_tablas.sql
 docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/02_ddl_indices.sql
+# Índices HNSW (pgvector): requieren la extensión instalada; ver db/consultas/05_busqueda_semantica_hnsw.sql
 docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/02_dml.sql
 docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/03_ddl_procedimientos.sql
 docker exec -i pg-isft189 psql -U postgres -v ON_ERROR_STOP=1 < db/instituto/04_ddl_triggers.sql
