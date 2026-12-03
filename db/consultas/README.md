@@ -54,6 +54,13 @@ Get-ChildItem db\consultas\*.sql | Sort-Object Name | ForEach-Object {
 | [`12_cursadas_sin_correlatividad.sql`](12_cursadas_sin_correlatividad.sql) | Control: cursadas cuyo requisito `PARA_CURSAR` no está regularizado. En la carga demo devuelve 1 caso real (Castro, Mateo). |
 | [`13_control_integridad.sql`](13_control_integridad.sql) | Ocho verificaciones de coherencia (actas, mesas, notas, asistencias). Todas deben dar `0`. |
 
+## Carga de notas (demo en vivo)
+
+| Archivo | Qué hace |
+|---|---|
+| [`15_cargar_nota_base_datos.sql`](15_cargar_nota_base_datos.sql) | Dos `UPDATE` (Marcos, legajo 1001, y Nahuel, legajo 1002) sobre la mesa 11 de Base de Datos 2026 y un `CALL sp_cerrar_acta(11)`. Solo hay que cambiar `8.00` y `9.00` por las notas reales. El trigger registra el cambio solo. |
+| [`16_ver_nota_base_datos.sql`](16_ver_nota_base_datos.sql) | Solo lectura: notas con su resultado y los últimos cinco eventos de auditoría. |
+
 ## Automatización
 
 | Archivo | Qué resuelve |
