@@ -464,6 +464,107 @@ legajo | apellido  | email            | <span class="nf-bad">materias (carrera, 
           un <code>JOIN</code> simple no expresan: alumnos que regularizaron <em>todas</em> las
           materias de 1° año.
         </p>
+
+        <!-- Flujo visual: el filtro de dos capas -->
+        <div class="div-flow-wrap">
+          <svg class="div-flow-svg" viewBox="0 0 1180 210" role="img"
+     aria-label="Diagrama: por cada alumno se revisan las materias de 1.° año; si falta alguna queda afuera y si no falta ninguna entra al resultado.">
+  <defs>
+    <marker id="dv-ar-blue" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="dv-ar-amber" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="dv-ar-green" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#10b981"/>
+    </marker>
+    <marker id="dv-ar-red" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#ef4444"/>
+    </marker>
+  </defs>
+
+  <text x="15" y="16" class="lane-label" style="fill:#93c5fd;">CÓMO SE FILTRA CADA ALUMNO</text>
+
+  <!-- datos de entrada -->
+  <g class="nd nd-blue">
+    <rect x="15" y="45" width="175" height="82" rx="12"/>
+    <text x="102" y="77" text-anchor="middle" class="nd-title">Alumno + plan</text>
+    <text x="102" y="95" text-anchor="middle" class="nd-sub">a.id · pe vigente</text>
+    <text x="102" y="110" text-anchor="middle" class="nd-sub">uno por vez</text>
+  </g>
+  <g class="nd nd-blue">
+    <rect x="210" y="45" width="185" height="82" rx="12"/>
+    <text x="302" y="77" text-anchor="middle" class="nd-title">S = materias</text>
+    <text x="302" y="95" text-anchor="middle" class="nd-sub">anio_en_plan = 1</text>
+    <text x="302" y="110" text-anchor="middle" class="nd-sub">del plan vigente</text>
+  </g>
+
+  <!-- doble negación -->
+  <rect x="415" y="28" width="500" height="158" rx="14"
+        fill="none" stroke="rgba(251,191,36,0.35)" stroke-dasharray="4 6"/>
+  <text x="430" y="45" class="lane-label" style="fill:#fbbf24;">DOBLE NEGACIÓN</text>
+
+  <g class="nd nd-amber">
+    <rect x="435" y="55" width="210" height="110" rx="12"/>
+    <text x="540" y="80" text-anchor="middle" class="nd-title">NOT EXISTS interno</text>
+    <text x="540" y="98" text-anchor="middle" class="nd-sub">¿tiene cursada REGULAR</text>
+    <text x="540" y="113" text-anchor="middle" class="nd-sub">o PROMOCIONADO?</text>
+    <text x="540" y="135" text-anchor="middle" class="nd-tag">si no, la materia falta</text>
+  </g>
+
+  <g class="nd nd-purple">
+    <rect x="685" y="55" width="210" height="110" rx="12"/>
+    <text x="790" y="80" text-anchor="middle" class="nd-title">NOT EXISTS externo</text>
+    <text x="790" y="98" text-anchor="middle" class="nd-sub">¿quedó alguna materia</text>
+    <text x="790" y="113" text-anchor="middle" class="nd-sub">sin cubrir?</text>
+    <text x="790" y="135" text-anchor="middle" class="nd-tag">si no quedó ninguna, entra</text>
+  </g>
+
+  <!-- resultados -->
+  <g class="nd nd-green">
+    <rect x="940" y="25" width="225" height="72" rx="12"/>
+    <text x="1052" y="50" text-anchor="middle" class="nd-title">ENTRA</text>
+    <text x="1052" y="68" text-anchor="middle" class="nd-sub">no le falta ninguna</text>
+    <text x="1052" y="84" text-anchor="middle" class="nd-sub">→ 4 alumnos</text>
+  </g>
+  <g class="nd nd-red">
+    <rect x="940" y="118" width="225" height="72" rx="12"/>
+    <text x="1052" y="143" text-anchor="middle" class="nd-title">QUEDA AFUERA</text>
+    <text x="1052" y="161" text-anchor="middle" class="nd-sub">le faltó al menos una</text>
+    <text x="1052" y="177" text-anchor="middle" class="nd-sub">materia de S</text>
+  </g>
+
+  <!-- conectores -->
+  <path class="flow-line blue" d="M190 86 H210" marker-end="url(#dv-ar-blue)"/>
+  <path class="flow-line blue" d="M395 86 H435" marker-end="url(#dv-ar-blue)"/>
+  <path class="flow-line amber" d="M645 110 H685" marker-end="url(#dv-ar-amber)"/>
+  <path class="flow-line green" d="M895 110 H915 V61 H940" marker-end="url(#dv-ar-green)"/>
+  <path class="flow-line red" d="M895 110 H915 V154 H940" marker-end="url(#dv-ar-red)"/>
+
+  <!-- etiquetas -->
+  <text x="665" y="102" text-anchor="middle" class="flow-label" style="fill:#fbbf24;">falta</text>
+  <text x="921" y="55" class="flow-label" style="fill:#34d399;">no</text>
+  <text x="921" y="148" class="flow-label" style="fill:#f87171;">sí</text>
+</svg>
+        </div>
+
+        <div class="div-legend">
+          <span><i style="background:#3b82f6;"></i> datos de entrada</span>
+          <span><i style="background:#f59e0b;"></i> filtro por materia</span>
+          <span><i style="background:#8b5cf6;"></i> filtro por alumno</span>
+          <span><i style="background:#10b981;"></i> entra al resultado</span>
+          <span><i style="background:#ef4444;"></i> queda afuera</span>
+        </div>
+        <p class="div-flow-hint">
+          <i data-lucide="move-horizontal" style="width:14px;height:14px;"></i>
+          En pantallas angostas, deslizá el diagrama para ver el circuito completo.
+        </p>
+
         <div class="expo-grid code">
           <div class="expo-card">
             <div class="expo-code-label">db/consultas/04_division_relacional.sql · doble NOT EXISTS</div>
