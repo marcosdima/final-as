@@ -4,7 +4,7 @@
       <div class="expo-topbar">
         <div class="expo-kicker">
           <i data-lucide="presentation" style="width:15px;height:15px;"></i>
-          <span id="expoKicker">Paso 01 / 07 — Modelo relacional</span>
+          <span id="expoKicker">Paso 01 / 06 — Modelo relacional</span>
         </div>
         <div class="expo-progress" id="expoProgress"></div>
       </div>
@@ -167,30 +167,6 @@ WHERE NOT EXISTS (
                 <code>a.id</code> de la consulta externa y se re-evalúa una vez por alumno; si
                 devuelve filas, ese alumno queda fuera del resultado.</li>
             </ul>
-          </div>
-        </div>
-      </div>
-
-<!-- ---------- SLIDE 4: ÍNDICES ---------- -->
-      <div class="expo-slide" data-kicker="Índices">
-        <h2 class="expo-title">Índices: <span class="accent">Base de datos</span></h2>
-        <p class="expo-lead tight">
-          Cantidad y tipos de índices definidos en la base de datos instituto.
-        </p>
-        <div class="expo-grid">
-          <div class="expo-card">
-            <p>Índices <strong>agrupados</strong>: definidos sobre la clave primaria de cada tabla, garantizan el orden físico de los datos.</p>
-            <p>Índices <strong>no agrupados</strong>: estructuras separadas que apuntan a las filas por medio de punteros; una tabla puede tener múltiples índices no agrupados.</p>
-            <p>Total de índices activos: <strong>28 índices</strong> en las 19 tablas del esquema instituto, incluyendo índices PK automáticos y índices compuestos para consultas frecuentes.</p>
-          </div>
-          <div class="expo-card">
-            <p>Distribución por tipo:</p>
-            <ul>
-              <li><strong>B-Tree:</strong> la mayoría (índices predeterminados para búsquedas por igualdad y rangos)</li>
-              <li><strong>Hash:</strong> disponibles para igualdades exactas cuando la configuración lo permite</li>
-              <li><strong>Índices únicos:</strong> garantizan integridad sobre columnas o combinaciones de columnas</li>
-            </ul>
-            <p>Los índices están definidos en <code>db/instituto/02_ddl_indices.sql</code> y cubrirán las necesidades de rendimiento de las 7 módulos funcionales del modelo.</p>
           </div>
         </div>
       </div>
@@ -410,7 +386,7 @@ END $$;</pre>
         </button>
         <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
           <span class="expo-hint"><kbd>←</kbd> <kbd>→</kbd> para navegar</span>
-          <span class="expo-counter" id="expoCounter"><b>01</b> / 07</span>
+          <span class="expo-counter" id="expoCounter"><b>01</b> / 06</span>
         </div>
         <button class="expo-nav-btn primary" id="expoNext" onclick="expoNext()">
           Siguiente <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
