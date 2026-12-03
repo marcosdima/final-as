@@ -34,71 +34,153 @@
       <!-- ---------- SLIDE 4: NORMALIZACIÓN ---------- -->
       <div class="expo-slide" data-kicker="Normalización 0NF → 3FN">
         <h2 class="expo-title">Normalización: <span class="accent">0NF → 3FN</span></h2>
-        <p class="expo-lead tight">
-          Planilla de la secretaría académica llevada a 3FN. Cada forma normal elimina un tipo de
-          dependencia ilegítima: grupos repetidos (1NF), dependencias parciales (2NF) y
-          transitivas (3FN).
-        </p>
-        <div class="expo-grid c2">
-          <div class="expo-card">
-            <h4><span class="stage-tag bad">0NF</span> Planilla de origen (sin atomizar)</h4>
-            <pre class="expo-code" data-sql>legajo | apellido  | email              | materias (carrera, res.)        | nota | ciclo
--------+-----------+--------------------+---------------------------------+------+------
-1001   | Di Matteo | m@isft189.edu.ar   | "BD (TADP, R.12); POO (TADP)"   | 8; 9 | 2025
-1002   | Quiñonez  | n@isft189.edu.ar   | "SO (TADP, R.12); BD (TADP)"    | 7; 8 | 2025</pre>
-            <p>
-              Celdas con múltiples valores (<code>materias</code>, <code>nota</code>) y datos
-              repetidos, sin clave candidata que identifique la fila.
-              <strong style="color:#fb7185;">No cumple 1NF</strong>: los atributos no son atómicos.
-            </p>
-          </div>
-          <div class="expo-card">
-            <h4><span class="stage-tag step">1NF</span> Aplanamiento de grupos</h4>
-            <pre class="expo-code" data-sql>CURSADA(legajo, apellido, email, materia, carrera, resolucion, nota, ciclo)
-PK: (legajo, materia, ciclo)</pre>
-            <p>
-              Un valor por celda y clave compuesta definida. Pero <code>apellido</code> y
-              <code>email</code> dependen solo de <code>legajo</code>, y <code>carrera</code> y
-              <code>resolucion</code> dependen solo de <code>materia</code>: no dependen de la
-              clave completa <code>(legajo, materia, ciclo)</code>.
-              <strong style="color:#fb7185;">Dependencias parciales → no cumple 2NF</strong>.
-            </p>
-          </div>
-          <div class="expo-card">
-            <h4><span class="stage-tag step">2NF</span> Eliminación de parciales</h4>
-            <pre class="expo-code" data-sql>ALUMNO (PK legajo, apellido, email)
-MATERIA(PK materia, carrera, resolucion)
-CURSADA(PK (legajo, materia, ciclo), nota)</pre>
-            <p>
-              Todos los atributos no clave dependen de la clave completa de su tabla. Sin embargo,
-              en <code>MATERIA</code> persiste <code>materia → carrera → resolucion</code>:
-              <code>resolucion</code> depende de <code>carrera</code>, no de la clave.
-              <strong style="color:#fb7185;">Dependencia transitiva → no cumple 3FN</strong>.
-            </p>
-          </div>
-          <div class="expo-card">
-            <h4><span class="stage-tag ok">3FN</span> Eliminación de transitivas</h4>
-            <pre class="expo-code" data-sql>ALUMNO (PK legajo, apellido, email)
-CARRERA(PK carrera, resolucion)
-MATERIA(PK materia, FK carrera)
-CURSADA(PK (legajo, materia, ciclo), nota)</pre>
-            <p>
-              Ningún atributo no clave depende de otro atributo no clave: sin grupos repetidos, sin
-              parciales y sin transitivas. <strong style="color:#34d399;">3FN alcanzada</strong>:
-              cada dato se almacena en un único lugar sin redundancia.
-            </p>
+        <div class="nf-bar">
+          <p class="expo-lead tight">
+            Evolución paso a paso de la planilla académica original hasta eliminar redundancias.
+          </p>
+          <div class="nf-dots" id="nfDots" role="tablist" aria-label="Etapas de normalización">
+            <button type="button" class="nf-dot active" onclick="nfGo(0)" title="0NF · Sin atomizar">0NF</button>
+            <button type="button" class="nf-dot" onclick="nfGo(1)" title="1NF · Valores atómicos">1NF</button>
+            <button type="button" class="nf-dot" onclick="nfGo(2)" title="2NF · Sin dependencias parciales">2NF</button>
+            <button type="button" class="nf-dot ok" onclick="nfGo(3)" title="3FN · Sin dependencias transitivas">3FN</button>
           </div>
         </div>
-        <div class="expo-note">
-          <i data-lucide="link" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
-          <span>
-            <b>Equivalencia con el modelo real:</b> la transitividad resuelta corresponde a
-            <code>materia → plan_estudio → carrera</code> (<code>carrera(id, nombre)</code>,
-            <code>plan_estudio(id, carrera_id, resolucion)</code> y
-            <code>materia(id, plan_estudio_id, nombre)</code>); además, los datos de cuenta como
-            <code>email</code> se separan en <code>instituto.usuario</code> referenciado por
-            <code>alumno.usuario_id</code>.
-          </span>
+
+        <div id="nfCarousel">
+          <!-- PASO 0: 0NF -->
+          <div class="nf-step active">
+            <div class="nf-grid">
+              <div class="expo-card">
+                <div class="expo-code-label"><span class="stage-tag bad">0NF</span> Planilla de origen · datos sin atomizar</div>
+                <pre class="nf-ascii"><span class="nf-tbl">PLANILLA_ACADEMICA</span>  <span class="nf-bad">(sin clave primaria)</span>
+legajo | apellido  | email            | <span class="nf-bad">materias (carrera, res.)</span>      | <span class="nf-bad">nota</span> | ciclo
+<span class="nf-dim">-------+-----------+------------------+-------------------------------+------+------</span>
+1001   | Di Matteo | m@isft189.edu.ar | <span class="nf-bad">"BD (TADP, R.12); POO (TADP)"</span> | <span class="nf-bad">8; 9</span> | 2025
+1002   | Quiñonez  | n@isft189.edu.ar | <span class="nf-bad">"SO (TADP, R.12); BD (TADP)"</span>  | <span class="nf-bad">7; 8</span> | 2025</pre>
+                <div class="nf-legend">
+                  <span><i style="background:#fb7185;"></i> grupos repetidos / sin atomizar</span>
+                </div>
+              </div>
+              <div class="expo-grid c3">
+                <div class="expo-card">
+                  <h4><span class="expo-num" style="color:#fb7185;background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.3);">01</span> Celdas multivaluadas</h4>
+                  <p><code>materias</code> y <code>nota</code> mezclan varios registros dentro de una misma fila, impidiendo filtrar o promediar directo.</p>
+                </div>
+                <div class="expo-card">
+                  <h4><span class="expo-num" style="color:#fb7185;background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.3);">02</span> Datos compuestos</h4>
+                  <p>En una misma cadena conviven el nombre de la materia, la carrera y la resolución (<code>"BD (TADP, R.12)"</code>).</p>
+                </div>
+                <div class="expo-card">
+                  <h4><span class="expo-num" style="color:#fb7185;background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.3);">03</span> Sin clave primaria</h4>
+                  <p>No existe una clave candidata que identifique de forma única cada cursada. <strong style="color:#fb7185;">No cumple 1NF</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 1: 1NF -->
+          <div class="nf-step">
+            <div class="nf-grid">
+              <div class="expo-card">
+                <div class="expo-code-label"><span class="stage-tag step">1NF</span> Aplanamiento · 1 valor por celda y PK compuesta</div>
+                <pre class="nf-ascii"><span class="nf-tbl">CURSADA</span>   <span class="nf-key">PK: (legajo, materia, ciclo)</span>
+<span class="nf-key">legajo</span> | <span class="nf-bad">apellido  | email</span>            | <span class="nf-key">materia</span> | <span class="nf-bad">carrera | res.</span> | nota | <span class="nf-key">ciclo</span>
+<span class="nf-dim">-------+-----------+------------------+---------+---------+------+------+------</span>
+<span class="nf-key">1001</span>   | <span class="nf-bad">Di Matteo | m@isft189.edu.ar</span> | <span class="nf-key">BD</span>      | <span class="nf-bad">TADP    | R.12</span> | 8    | <span class="nf-key">2025</span>
+<span class="nf-key">1001</span>   | <span class="nf-bad">Di Matteo | m@isft189.edu.ar</span> | <span class="nf-key">POO</span>     | <span class="nf-bad">TADP    | R.12</span> | 9    | <span class="nf-key">2025</span>
+<span class="nf-key">1002</span>   | <span class="nf-bad">Quiñonez  | n@isft189.edu.ar</span> | <span class="nf-key">SO</span>      | <span class="nf-bad">TADP    | R.12</span> | 7    | <span class="nf-key">2025</span>
+<span class="nf-key">1002</span>   | <span class="nf-bad">Quiñonez  | n@isft189.edu.ar</span> | <span class="nf-key">BD</span>      | <span class="nf-bad">TADP    | R.12</span> | 8    | <span class="nf-key">2025</span></pre>
+                <div class="nf-legend">
+                  <span><i style="background:#fbbf24;"></i> clave primaria compuesta</span>
+                  <span><i style="background:#fb7185;"></i> dependencia parcial (datos repetidos)</span>
+                </div>
+              </div>
+              <div class="expo-grid c3">
+                <div class="expo-card">
+                  <h4><span class="expo-num">01</span> Atributos atómicos</h4>
+                  <p>Cada celda guarda un único valor y se define la clave compuesta <code>PK (legajo, materia, ciclo)</code>.</p>
+                </div>
+                <div class="expo-card">
+                  <h4><span class="expo-num" style="color:#fb7185;background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.3);">02</span> Dependencia parcial</h4>
+                  <p><code>apellido</code> y <code>email</code> dependen solo de <code>legajo</code>; <code>carrera</code> y <code>res.</code> solo de <code>materia</code>.</p>
+                </div>
+                <div class="expo-card">
+                  <h4><span class="expo-num amber">03</span> Anomalía de cambio</h4>
+                  <p>Si cambia el email del legajo <code>1001</code>, hay que modificar múltiples filas. <strong style="color:#fb7185;">No cumple 2NF</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 2: 2NF -->
+          <div class="nf-step">
+            <div class="nf-grid">
+              <div class="expo-card">
+                <div class="expo-code-label"><span class="stage-tag step">2NF</span> Separación en entidades · eliminación de parciales</div>
+                <pre class="nf-ascii"><span class="nf-ok">ALUMNO</span> <span class="nf-dim">(nueva)</span>                        <span class="nf-tbl">CURSADA</span>  <span class="nf-key">PK: (legajo, materia, ciclo)</span>             <span class="nf-ok">MATERIA</span> <span class="nf-dim">(nueva)</span>
+<span class="nf-key">PK legajo</span> | apellido  | email         <span class="nf-fk">legajo</span> | <span class="nf-fk">materia</span> | nota | <span class="nf-key">ciclo</span>                   <span class="nf-key">PK materia</span> | <span class="nf-bad">carrera | res.</span>
+<span class="nf-dim">----------+-----------+------         -------+---------+------+------                   -----------+---------+-----</span>
+<span class="nf-key">1001</span>      | Di Matteo | m@... <span class="nf-fk">◄─ FK ─</span> 1001   | BD      | 8    | 2025  <span class="nf-fk">─ FK materia ─►</span>     <span class="nf-key">BD</span>         | <span class="nf-bad">TADP    | R.12</span>
+<span class="nf-key">1002</span>      | Quiñonez  | n@...  <span class="nf-fk">legajo</span> 1001   | POO     | 9    | 2025                      <span class="nf-key">POO</span>        | <span class="nf-bad">TADP    | R.12</span>
+                                      1002   | SO      | 7    | 2025                      <span class="nf-key">SO</span>         | <span class="nf-bad">TADP    | R.12</span>
+                                      1002   | BD      | 8    | 2025</pre>
+                <div class="nf-legend">
+                  <span><i style="background:#34d399;"></i> nuevas tablas</span>
+                  <span><i style="background:#38bdf8;"></i> nuevas relaciones FK</span>
+                  <span><i style="background:#fb7185;"></i> dependencia transitiva</span>
+                </div>
+              </div>
+              <div class="expo-grid c3">
+                <div class="expo-card">
+                  <h4><span class="expo-num green">01</span> Nuevas relaciones</h4>
+                  <p>Se extraen <code>ALUMNO</code> y <code>MATERIA</code>; <code>CURSADA</code> las referencia mediante claves foráneas.</p>
+                </div>
+                <div class="expo-card">
+                  <h4><span class="expo-num" style="color:#fb7185;background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.3);">02</span> Dependencia transitiva</h4>
+                  <p>En <code>MATERIA</code> persiste la cadena <code>materia → carrera → res.</code>: un atributo no clave depende de otro.</p>
+                </div>
+                <div class="expo-card">
+                  <h4><span class="expo-num amber">03</span> Redundancia restante</h4>
+                  <p>La resolución <code>R.12</code> depende de <code>TADP</code> y sigue repitiéndose por cada materia. <strong style="color:#fb7185;">No cumple 3FN</strong>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 3: 3FN -->
+          <div class="nf-step">
+            <div class="nf-grid">
+              <div class="expo-card">
+                <div class="expo-code-label"><span class="stage-tag ok">3FN</span> Esquema final en 3FN · cero redundancia</div>
+                <pre class="nf-ascii"><span class="nf-tbl">ALUMNO</span>                                <span class="nf-tbl">CURSADA</span>  <span class="nf-key">PK: (legajo, materia, ciclo)</span>        <span class="nf-tbl">MATERIA</span>                  <span class="nf-ok">CARRERA</span> <span class="nf-dim">(nueva)</span>
+<span class="nf-key">PK legajo</span> | apellido  | email         <span class="nf-fk">legajo</span> | <span class="nf-fk">materia</span> | nota | <span class="nf-key">ciclo</span>              <span class="nf-key">PK materia</span> | <span class="nf-fk">FK carr.</span>    <span class="nf-key">PK carrera</span> | <span class="nf-ok">res.</span>
+<span class="nf-dim">----------+-----------+------         -------+---------+------+------              -----------+---------    -----------+-----</span>
+<span class="nf-key">1001</span>      | Di Matteo | m@... <span class="nf-fk">◄─ FK ─</span> 1001   | BD      | 8    | 2025  <span class="nf-fk">─ FK mat. ─►</span> <span class="nf-key">BD</span>         | <span class="nf-fk">TADP ─ FK ─► TADP</span>      | <span class="nf-ok">R.12</span>
+<span class="nf-key">1002</span>      | Quiñonez  | n@...  <span class="nf-fk">legajo</span> 1001   | POO     | 9    | 2025               <span class="nf-key">POO</span>        | <span class="nf-fk">TADP</span>
+                                      1002   | SO      | 7    | 2025               <span class="nf-key">SO</span>         | <span class="nf-fk">TADP</span>
+                                      1002   | BD      | 8    | 2025</pre>
+                <div class="nf-legend">
+                  <span><i style="background:#34d399;"></i> entidad extraída</span>
+                  <span><i style="background:#fbbf24;"></i> PK</span>
+                  <span><i style="background:#38bdf8;"></i> FK → relación</span>
+                </div>
+              </div>
+              <div class="expo-grid c3">
+                <div class="expo-card">
+                  <h4><span class="expo-num green">01</span> <code>CARRERA</code> extraída</h4>
+                  <p><code>R.12</code> se almacena una única vez en <code>CARRERA</code>; <code>MATERIA</code> solo conserva la <code>FK carrera</code>.</p>
+                </div>
+                <div class="expo-card">
+                  <h4><span class="expo-num green">02</span> 3FN alcanzada</h4>
+                  <p>Sin grupos repetidos, sin dependencias parciales y sin transitivas: cada dato vive en un solo lugar.</p>
+                </div>
+                <div class="expo-card">
+                  <h4><span class="expo-num">03</span> Modelo real</h4>
+                  <p>Equivale a <code>materia → plan_estudio → carrera</code> y a separar <code>email</code> en <code>instituto.usuario</code>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
