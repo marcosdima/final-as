@@ -178,3 +178,62 @@
       </div>
     </div>
 
+    <!-- Búsqueda vectorial: HNSW en pgvector -->
+    <div class="rag-tables-card">
+      <h3>
+        <i data-lucide="zap" style="width:18px;height:18px;color:#10b981;"></i>
+        Búsqueda vectorial: HNSW en pgvector
+      </h3>
+      <p class="auto-lead">
+        El grafo jerárquico navegable (<em>Hierarchical Navigable Small World</em>) recupera los
+        <em>top-k</em> fragmentos más cercanos en espacio vectorial de 384 dimensiones.
+      </p>
+      <div class="expo-grid code">
+        <div class="expo-card">
+          <div class="expo-code-label">db/bot/01_ddl.sql · índice vectorial + metadatos</div>
+          <pre class="expo-code" data-sql>-- Índice HNSW optimizado para similitud de coseno (&lt;=&gt;)
+CREATE INDEX idx_vectoriales_hnsw
+    ON isft189.documentos_vectoriales
+    USING hnsw (embedding vector_cosine_ops)
+    WITH (m = 16, ef_construction = 64);
+
+-- Índice GIN para filtros híbridos sobre metadatos JSONB
+CREATE INDEX idx_vectoriales_metadata_gin
+    ON isft189.documentos_vectoriales
+    USING gin (metadata);</pre>
+          <div class="expo-flow" style="margin-top:14px;">
+            <div class="step"><b>Capa alta</b><span>pocos nodos<br>saltos largos</span></div>
+            <div class="arrow">→</div>
+            <div class="step"><b>Capa 0</b><span>grafo denso<br>búsqueda greedy</span></div>
+            <div class="arrow">→</div>
+            <div class="step"><b>Top-k coseno</b><span>operador <code>&lt;=&gt;</code><br>k vecinos</span></div>
+          </div>
+        </div>
+        <div class="expo-card">
+          <div class="expo-code-label">Parámetros y métrica</div>
+          <ul>
+            <li><strong style="color:#fff;"><code>vector_cosine_ops</code>:</strong> alinea el
+              índice con el operador de distancia coseno <code>&lt;=&gt;</code>
+              (<code>1 − similitud</code>).</li>
+            <li><strong style="color:#fff;"><code>m = 16</code>:</strong> máximo de enlaces por
+              nodo en el grafo; equilibra memoria y precisión del recorrido.</li>
+            <li><strong style="color:#fff;"><code>ef_construction = 64</code>:</strong> ancho de
+              lista de candidatos al construir el índice (mayor valor = mejor recall).</li>
+          </ul>
+          <div class="expo-code-label" style="margin-top:16px;">Verificación con EXPLAIN</div>
+          <ul>
+            <li>A diferencia de un B-Tree, HNSW resuelve vecinos aproximados (<em>ANN</em>) sin
+              orden total escalar.</li>
+            <li>Al ordenar por distancia coseno <code>&lt;=&gt;</code>, el planificador elige
+              <code>Index Scan using idx_vectoriales_hnsw</code> en lugar de recorrer toda la tabla.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rag-op-note">
+        <b>Búsqueda híbrida en el bot RAG:</b> <code>idx_vectoriales_hnsw</code> acelera el
+        ranking semántico por <code>embedding &lt;=&gt; query_vec</code>, mientras que
+        <code>idx_vectoriales_metadata_gin</code> y la FK hacia <code>instituto.carrera</code>
+        permiten filtrar por carrera o tipo documental dentro del mismo motor.
+      </div>
+    </div>
+

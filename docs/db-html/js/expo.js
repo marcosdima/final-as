@@ -1,7 +1,7 @@
 /* expo — fragmento de index.html (split sin build) */
 // Modo exposición (recorrido secuencial)
 /* ==========================================================================
-   MODO EXPOSICIÓN — RECORRIDO SECUENCIAL (7 PANTALLAS)
+   MODO EXPOSICIÓN — RECORRIDO SECUENCIAL (6 PANTALLAS)
    ========================================================================== */
 function getExpoSlides() {
   return Array.from(document.querySelectorAll('#view-expo .expo-slide'));
