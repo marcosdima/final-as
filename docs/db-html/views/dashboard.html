@@ -1,14 +1,10 @@
 <!-- Partial de la vista "dashboard" — se inyecta en #view-dashboard desde js/loader.js
      Editar SOLO este archivo para cambios de contenido de esta vista. -->
     <div class="view-head">
-      <div class="view-kicker">
-        <i data-lucide="layout-dashboard" style="width:14px;height:14px;"></i>
-        Vista exploración — 01 / 03
-      </div>
       <h2>Dashboard <span class="accent">General</span></h2>
       <p>
         Resumen ejecutivo del modelo: métricas globales, comparativa de los dos esquemas
-        y agrupación de las 23 tablas por módulo funcional.
+        y agrupación de las 22 tablas por módulo funcional.
       </p>
     </div>
 
@@ -21,9 +17,9 @@
           </div>
           <span class="badge-tag">Dual Schema</span>
         </div>
-        <div class="stat-value">23</div>
+        <div class="stat-value">22</div>
         <div class="stat-label">Tablas Relacionales</div>
-        <div class="stat-sub">19 en 'instituto' + 4 en 'isft189'</div>
+        <div class="stat-sub">19 en 'instituto' + 3 en 'isft189'</div>
       </div>
       
       <div class="stat-card">
@@ -35,7 +31,7 @@
         </div>
         <div class="stat-value">30</div>
         <div class="stat-label">Claves Foráneas (FK)</div>
-        <div class="stat-sub">Incluye 1 cross-schema referencial</div>
+        <div class="stat-sub">Incluye 2 cross-schema referenciales</div>
       </div>
       
       <div class="stat-card">
@@ -45,9 +41,9 @@
           </div>
           <span class="badge-tag">Rendimiento</span>
         </div>
-        <div class="stat-value">39</div>
+        <div class="stat-value">38</div>
         <div class="stat-label">Índices de Búsqueda</div>
-        <div class="stat-sub">37 B-Tree + 1 HNSW Cosine + 1 GIN JSONB</div>
+        <div class="stat-sub">36 B-Tree + 1 HNSW Cosine + 1 GIN JSONB</div>
       </div>
       
       <div class="stat-card">
@@ -85,7 +81,7 @@
             <i data-lucide="cpu" style="color:var(--color-isft189);width:22px;height:22px;"></i>
             Esquema Vectorial: isft189 (RAG)
           </div>
-          <span class="badge-tag isft189">4 Tablas + Vector Search</span>
+          <span class="badge-tag isft189">3 Tablas + Vector Search</span>
         </div>
         <div class="arch-card-desc">
           Subsistema de Inteligencia Artificial para el Asistente Virtual RAG (Retrieval-Augmented Generation). Almacena documentos institucionales fragmentados (chunking) y representados semánticamente en vectores de 384 dimensiones generados con FastEmbed.
@@ -101,8 +97,8 @@
           <i data-lucide="link-2" style="width:22px;height:22px;"></i>
         </div>
         <div class="cross-banner-text">
-          <h4>Vínculo e Integración Cross-Schema</h4>
-          <p>La tabla <code>isft189.documentos_metadata</code> implementa una clave foránea formal hacia <code>instituto.carrera(id)</code> (ON DELETE RESTRICT ON UPDATE CASCADE). Esto permite al chatbot RAG contextualizar las respuestas semánticas en función estricta de la carrera técnica del estudiante.</p>
+          <h4>Vínculos e Integración Cross-Schema</h4>
+          <p><code>isft189.documentos_metadata.carrera_id</code> referencia a <code>instituto.carrera(id)</code> (<code>ON DELETE RESTRICT</code>) para contextualizar el RAG por carrera, e <code>isft189.historial_consultas.usuario_id</code> referencia a <code>instituto.usuario(id)</code> (<code>ON DELETE SET NULL</code>, nullable) para auditar consultas con una única tabla de usuarios.</p>
         </div>
       </div>
       <button class="filter-pill" style="background:#2563eb;color:#fff;border-color:#3b82f6;" onclick="inspectTable('isft189.documentos_metadata')">
@@ -216,12 +212,11 @@
       <div class="module-card" onclick="filterByModule('RAG-CORE')">
         <div class="module-card-top">
           <span class="module-code" style="color:#34d399;">RAG-CORE</span>
-          <span class="badge-tag isft189">4 tablas</span>
+          <span class="badge-tag isft189">3 tablas</span>
         </div>
         <h4>Asistente Virtual RAG</h4>
         <p>Indexación documental semántica, vectores 384-d, índice HNSW y auditoría de chats.</p>
         <div class="module-tables-list">
-          <span class="table-mini-tag">usuarios</span>
           <span class="table-mini-tag">documentos_metadata</span>
           <span class="table-mini-tag">documentos_vectoriales</span>
           <span class="table-mini-tag">historial_consultas</span>

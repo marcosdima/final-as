@@ -102,8 +102,8 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-sm);
-  background: rgba(59, 130, 246, 0.1);
-  color: #60a5fa;
+  background: rgba(16, 185, 129, 0.1);
+  color: #34d399;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -155,7 +155,7 @@
 
 .rag-tables-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 14px;
 }
 
@@ -168,7 +168,7 @@
 }
 
 .rag-table-box:hover {
-  border-color: #3b82f6;
+  border-color: #10b981;
 }
 
 .rag-table-top {
@@ -229,6 +229,24 @@
   box-shadow: 0 0 10px rgba(59, 130, 246, 0.35);
 }
 
+/* Código de color del módulo RAG (verde isft189; azul solo para referencias a instituto) */
+#view-rag .btn-ddl {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #34d399;
+}
+
+#view-rag .btn-ddl:hover {
+  background: #059669;
+  border-color: #10b981;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
+}
+
+#view-rag code.instituto-ref {
+  color: #60a5fa;
+}
+
 .table-card-meta {
   display: flex;
   flex-wrap: wrap;
@@ -272,7 +290,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #a78bfa;
+  color: #34d399;
   margin-bottom: 10px;
 }
 
@@ -311,8 +329,8 @@
 .rag-op-note {
   margin-top: 14px;
   padding: 12px 14px;
-  background: rgba(59, 130, 246, 0.08);
-  border: 1px solid rgba(59, 130, 246, 0.28);
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.28);
   border-radius: var(--radius-md);
   font-size: 12.5px;
   color: var(--text-secondary);

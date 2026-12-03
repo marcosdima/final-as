@@ -7,19 +7,7 @@ SET search_path TO isft189, public;
 
 START TRANSACTION;
 
--- 1. Inserción de usuarios (alineados con esquema instituto)
-INSERT INTO isft189.usuarios (id, nombre, email, rol) VALUES
-    (1, 'Nora Gómez',         'admin@isft189.edu.ar',            'ADMINISTRADOR'),
-    (2, 'Roberto Paz',        'rpaz@isft189.edu.ar',             'PRECEPTOR'),
-    (3, 'Leonel Luengo',      'lluengo@isft189.edu.ar',          'DOCENTE'),
-    (4, 'Marcos Di Matteo',   'mdimatteo@alumno.isft189.edu.ar', 'ALUMNO'),
-    (5, 'Nahuel Quiñonez',    'nquinonez@alumno.isft189.edu.ar', 'ALUMNO'),
-    (6, 'Sofía Álvarez',      'salvarez@alumno.isft189.edu.ar',  'ALUMNO');
-
-SELECT setval(pg_get_serial_sequence('isft189.usuarios', 'id'),
-              (SELECT MAX(id) FROM isft189.usuarios));
-
--- 2. Inserción de documentos_metadata (planes oficiales en docs/planes/, FK a instituto.carrera)
+-- 1. Inserción de documentos_metadata (planes oficiales en docs/planes/, FK a instituto.carrera)
 INSERT INTO isft189.documentos_metadata
     (id, titulo, tipo_documento, fecha_subida, carrera_id, activo) VALUES
     (1, 'Diseño Curricular - Tecnicatura Superior en Análisis, Desarrollo y Programación de Aplicaciones (Res. 6175/03)',
@@ -47,7 +35,7 @@ INSERT INTO isft189.documentos_metadata
 SELECT setval(pg_get_serial_sequence('isft189.documentos_metadata', 'id'),
               (SELECT MAX(id) FROM isft189.documentos_metadata));
 
--- 3. Inserción de fragmentos y embeddings reales (384-d) en documentos_vectoriales
+-- 2. Inserción de fragmentos y embeddings reales (384-d) en documentos_vectoriales
 INSERT INTO isft189.documentos_vectoriales
     (id, documento_id, contenido, metadata, embedding) VALUES
     (1, 1, 'La carrera Tecnicatura Superior en Análisis, Desarrollo y Programación de Aplicaciones (Resolución 6175/03) otorga el título de Analista Programador en Desarrollo de Aplicaciones, tiene modalidad presencial, duración de 3 años y una carga horaria total de 1824 horas reloj.', '{"carrera": "Tecnicatura Superior en Análisis, Desarrollo y Programación de Aplicaciones", "tipo": "plan_estudio", "resolucion": "Res. 6175/03", "duracion_anios": 3}'::jsonb, '[-0.165642,0.094748,0.038369,-0.107121,0.096854,-0.032363,-0.254946,-0.019974,-0.019145,0.081291,-0.004805,0.019930,-0.029639,-0.005147,-0.088116,0.018977,0.140941,0.043722,0.209451,-0.288253,0.107605,-0.118658,0.201371,-0.297587,0.276065,0.165489,-0.077607,-0.161656,0.218634,-0.134326,-0.093189,0.098243,0.406426,-0.161620,-0.230767,0.132660,-0.160630,0.031397,0.146972,-0.048434,-0.061866,0.214538,-0.035603,-0.013520,0.008770,-0.336668,-0.137362,-0.231499,-0.255819,0.098770,-0.115476,-0.330515,0.120775,0.044649,-0.004144,-0.056296,0.103000,0.097444,-0.036022,0.198610,-0.197432,0.039120,-0.210287,0.068643,0.069479,0.038595,0.048617,0.026663,-0.033726,-0.241718,-0.377975,-0.226890,-0.117813,0.114086,-0.071877,-0.090146,0.015185,0.222777,0.194722,-0.071549,0.060565,-0.105188,0.040801,0.146340,0.115080,-0.065444,-0.054336,0.401257,0.232478,0.082414,0.128860,-0.109625,-0.092420,-0.074971,-0.000277,0.036913,0.190763,0.033733,-0.151585,0.188927,-0.262667,-0.089129,-0.400982,0.138872,-0.093275,0.226838,0.229403,-0.222496,-0.010129,-0.017823,-0.026541,0.071256,0.137718,-0.157334,0.219681,0.381245,-0.241459,-0.069836,0.223343,0.090155,-0.006022,0.196911,0.120744,-0.099148,-0.094347,-0.104451,0.102230,0.090418,-0.265708,-0.094046,0.182974,0.206483,-0.141757,-0.101305,0.190674,0.199054,0.059404,0.045043,-0.168456,0.075946,-0.037366,0.217847,0.221987,0.274610,0.000560,0.287461,0.136253,-0.029241,-0.176328,-0.220303,-0.171118,-0.102635,0.243430,0.024067,-0.128296,-0.128581,0.275481,-0.262059,0.042347,-0.205952,-0.078881,0.201989,0.327689,0.045260,0.137802,-0.090628,0.285006,-0.013364,-0.069873,0.164822,0.244728,-0.304196,-0.129816,-0.109932,0.216948,-0.079814,0.083253,0.337234,0.010350,0.152902,0.543056,-0.127749,0.110263,0.104170,-0.025463,-0.030140,0.104870,0.213986,-0.145190,0.068401,-0.068940,-0.037490,-0.080058,0.012970,-0.245945,-0.134073,0.432878,0.124682,-0.075445,-0.025553,0.000627,-0.048974,-0.005414,0.015582,-0.023195,0.054548,-0.287179,-0.012144,0.275017,0.126780,-0.170300,-0.198937,0.166478,-0.031136,-0.019628,-0.082117,-0.082644,0.216708,-0.046239,0.318751,-0.132426,0.221215,0.118322,-0.182281,0.123526,0.111881,-0.373725,-0.036650,-0.003728,-0.246836,-0.226134,0.094548,0.071724,0.003290,-0.184429,-0.068301,0.062655,0.089420,-0.136408,-0.079809,0.135472,-0.258597,0.011233,-0.024046,0.123451,0.008809,-0.237931,-0.494459,0.262489,0.055514,-0.006328,-0.021931,-0.153220,-0.002031,0.047923,-0.299626,-0.133491,0.265115,-0.075304,-0.035742,0.083596,-0.036427,0.269545,0.130188,0.094713,-0.084481,-0.059670,0.046221,-0.106155,-0.012964,-0.411193,-0.051092,0.010992,-0.104776,-0.034145,-0.262216,0.104393,-0.166448,0.079473,-0.128390,-0.069417,0.056604,0.053292,-0.057776,0.070100,0.006468,0.185014,0.078156,-0.213119,0.052782,-0.032950,0.097961,-0.289190,-0.048144,0.191867,0.115564,-0.364565,0.085411,-0.394418,0.165335,0.201216,0.091118,-0.330807,-0.223333,-0.267669,0.028119,0.019749,-0.001395,-0.349575,-0.058081,0.140430,-0.071261,0.256389,0.029229,0.102160,-0.037368,-0.345746,0.134434,0.071133,-0.182688,-0.133985,0.039529,-0.239327,-0.099260,0.136172,0.067532,-0.179083,0.042406,-0.093699,-0.021686,0.190583,0.000925,-0.007841,0.211052,0.087375,-0.277770,-0.035054,0.078699,-0.134798,-0.198787,0.319857,0.110640,-0.219804,-0.020060,-0.031450,0.026878,0.237040,0.279778,-0.182118,-0.077889,-0.162668,0.234234,0.024609,-0.127352,0.138909,0.001296,0.039800,-0.054349,0.048448,0.235982,-0.176513,0.092868,-0.008408,-0.003410,0.185614,-0.058873,-0.180782,-0.081541,0.228600,0.160247,0.127880,0.177142,0.110045,-0.055317,0.250602,0.142470,0.141269,-0.322612,-0.266544,0.082026,-0.279382,0.079593,0.122640,0.012156]'::vector),
@@ -65,25 +53,25 @@ INSERT INTO isft189.documentos_vectoriales
 SELECT setval(pg_get_serial_sequence('isft189.documentos_vectoriales', 'id'),
               (SELECT MAX(id) FROM isft189.documentos_vectoriales));
 
--- 4. Inserción de auditoría en historial_consultas
+-- 3. Inserción de auditoría en historial_consultas (FK cross-schema a instituto.usuario)
 INSERT INTO isft189.historial_consultas
     (id, usuario_id, pregunta, respuesta, fecha_consulta) VALUES
-    (1, 4, '¿Cuál es la correlatividad de Base de Datos en Análisis y Desarrollo de Aplicaciones?',
+    (1, 8, '¿Cuál es la correlatividad de Base de Datos en Análisis y Desarrollo de Aplicaciones?',
         'Según la Resolución 6175/03, para cursar y aprobar Base de Datos se requiere tener aprobada Programación I.',
         '2026-08-10 10:15:00-03'),
-    (2, 4, '¿Cuántas horas dura la carrera Análisis, Desarrollo y Programación de Aplicaciones?',
+    (2, 8, '¿Cuántas horas dura la carrera Análisis, Desarrollo y Programación de Aplicaciones?',
         'Tiene una duración de 3 años y una carga horaria total de 1824 horas reloj.',
         '2026-08-12 11:05:00-03'),
-    (3, 5, '¿Qué porcentaje de asistencia necesito para mantener la regularidad?',
+    (3, 9, '¿Qué porcentaje de asistencia necesito para mantener la regularidad?',
         'El reglamento general del estudiante establece una asistencia mínima obligatoria del 75%.',
         '2026-08-13 09:40:00-03'),
-    (4, 5, '¿En qué meses se sustancian los exámenes finales?',
+    (4, 9, '¿En qué meses se sustancian los exámenes finales?',
         'Según el reglamento general, los turnos ordinarios se realizan en julio/agosto y noviembre/diciembre.',
         '2026-08-15 16:20:00-03'),
-    (5, 6, '¿Qué necesito para cursar Desarrollo de sistemas Web en Desarrollo de Software?',
+    (5, 11, '¿Qué necesito para cursar Desarrollo de sistemas Web en Desarrollo de Software?',
         'Se requiere Introducción a la programación, Administración y gestión de base de datos y Diseño Web.',
         '2026-08-18 12:30:00-03'),
-    (6, 3, '¿Cuál es el plazo para justificar una inasistencia médica?',
+    (6, 4, '¿Cuál es el plazo para justificar una inasistencia médica?',
         'El plazo máximo de presentación del certificado médico es de 48 horas hábiles posteriores según la Resolución 123/2024.',
         '2026-08-20 14:10:00-03');
 
@@ -131,12 +119,12 @@ WHERE  d.activo = TRUE
 ORDER  BY v.embedding <=> (SELECT embedding FROM isft189.documentos_vectoriales WHERE id = 7)
 LIMIT  3;
 
--- Consulta 4: Auditoría cruzada - Historial de consultas con usuario y conteo de interacciones
+-- Consulta 4: Auditoría cruzada - Historial de consultas con usuario (instituto.usuario) y conteo de interacciones
 SELECT u.nombre,
        u.rol,
        COUNT(h.id) AS total_consultas,
        MAX(h.fecha_consulta) AS ultima_consulta
-FROM   isft189.usuarios u
+FROM   instituto.usuario u
 LEFT JOIN isft189.historial_consultas h ON h.usuario_id = u.id
 GROUP  BY u.id, u.nombre, u.rol
 ORDER  BY total_consultas DESC, u.nombre;

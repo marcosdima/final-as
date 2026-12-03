@@ -77,6 +77,7 @@ class InstituteUser(Base):
 
     student = relationship("Student", back_populates="user", uselist=False)
     teacher = relationship("Teacher", back_populates="user", uselist=False)
+    queries = relationship("ChatHistory", back_populates="user")
 
 
 class Notice(Base):

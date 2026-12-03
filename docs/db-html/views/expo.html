@@ -24,9 +24,11 @@
           <i data-lucide="link" style="width:16px;height:16px;flex-shrink:0;color:#60a5fa;margin-top:2px;"></i>
           <span>
             <b>Puente entre esquemas:</b>
-            <code>isft189.documentos_metadata.carrera_id → instituto.carrera(id)</code>,
-            con <code>ON DELETE RESTRICT</code> y <code>ON UPDATE CASCADE</code>. Es la única
-            relación cross-schema del modelo; el resto de las 29 FK son intra-esquema.
+            <code>isft189.documentos_metadata.carrera_id → instituto.carrera(id)</code>
+            (<code>ON DELETE RESTRICT</code>) e
+            <code>isft189.historial_consultas.usuario_id → instituto.usuario(id)</code>
+            (<code>ON DELETE SET NULL</code>, nullable). Son las 2 relaciones cross-schema
+            del modelo; las otras 28 FK son intra-esquema.
           </span>
         </div>
       </div>

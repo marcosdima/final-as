@@ -3,14 +3,13 @@ from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import or_, select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.clients.embeddings import embed_query_async
 from app.clients.llm import llm_service
 from app.core.config import settings
 from app.core.security import AuthenticatedUser
-from app.models.bot import BotUser, ChatHistory, DocumentChunk, DocumentMetadata
+from app.models.bot import ChatHistory, DocumentChunk, DocumentMetadata
 from app.models.institute import Career
 from app.schemas.chat import ChatQueryRequest, ChatQueryResponse
 from app.schemas.documents import DocumentChunkResponse
@@ -217,26 +216,6 @@ def _build_tools_for_user(user: AuthenticatedUser) -> list[dict[str, Any]]:
     return tools
 
 
-async def _ensure_bot_user_id(db: AsyncSession, user: AuthenticatedUser) -> int:
-    """Atomically upsert `isft189.usuarios` by email to bridge `instituto.usuario` safely."""
-    stmt = (
-        pg_insert(BotUser)
-        .values(
-            nombre=user.full_name,
-            email=user.email,
-            rol=user.db_role,
-            fecha_registro=datetime.now(UTC),
-        )
-        .on_conflict_do_update(
-            index_elements=[BotUser.email],
-            set_={"nombre": user.full_name, "rol": user.db_role},
-        )
-        .returning(BotUser.id)
-    )
-    bot_user_id = (await db.execute(stmt)).scalar_one()
-    return int(bot_user_id)
-
-
 async def _fallback_academic_lookup(
     db: AsyncSession,
     user: AuthenticatedUser,
@@ -431,9 +410,8 @@ async def answer_chat_query(
                 "Recomendamos consultar en Secretaría del Instituto."
             )
 
-    bot_user_id = await _ensure_bot_user_id(db, user)
     history_entry = ChatHistory(
-        user_id=bot_user_id,
+        user_id=user.user_id,
         question=request.question,
         answer=generated_answer,
         created_at=datetime.now(UTC),

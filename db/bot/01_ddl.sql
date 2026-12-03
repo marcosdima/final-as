@@ -1,6 +1,6 @@
 -- ISFT 189 — TPI Base de Datos · Archivo 01: DDL
 -- Requiere PostgreSQL 16+ con extensión pgvector y el esquema `instituto` creado previamente
--- (ejecutar antes db/instituto/01_ddl.sql).
+-- (ejecutar antes db/instituto/01_ddl_tablas.sql y 02_dml.sql).
 -- Módulo: Asistente Virtual Inteligente (RAG)
 -- Ejecutar: psql -U <usuario> -d <base> -f 01_ddl.sql
 
@@ -22,26 +22,7 @@ CREATE TYPE isft189.tipo_documento AS ENUM (
     'otro'
 );
 
--- Tabla 1: usuarios (acceso e identificación)
-CREATE TABLE isft189.usuarios (
-    id             BIGSERIAL        PRIMARY KEY,
-    nombre         VARCHAR(100)     NOT NULL,
-    email          VARCHAR(100)     NOT NULL UNIQUE,
-    rol            VARCHAR(20)      NOT NULL DEFAULT 'ALUMNO',
-    fecha_registro TIMESTAMPTZ      NOT NULL DEFAULT now(),
-
-    CONSTRAINT ck_usuarios_nombre_no_vacio
-        CHECK (length(btrim(nombre)) > 0),
-    CONSTRAINT ck_usuarios_email_valido
-        CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'),
-    CONSTRAINT ck_usuarios_rol_valido
-        CHECK (rol IN ('ALUMNO', 'DOCENTE', 'PRECEPTOR', 'ADMINISTRADOR'))
-);
-
-CREATE INDEX idx_usuarios_email
-    ON isft189.usuarios (email);
-
--- Tabla 2: documentos_metadata (registro estructurado de documentos institucionales)
+-- Tabla 1: documentos_metadata (registro estructurado de documentos institucionales)
 CREATE TABLE isft189.documentos_metadata (
     id             BIGSERIAL              PRIMARY KEY,
     titulo         VARCHAR(200)           NOT NULL,
@@ -68,7 +49,7 @@ CREATE INDEX idx_documentos_carrera
 CREATE INDEX idx_documentos_activo
     ON isft189.documentos_metadata (activo);
 
--- Tabla 3: documentos_vectoriales (fragmentos de texto y embeddings vectoriales)
+-- Tabla 2: documentos_vectoriales (fragmentos de texto y embeddings vectoriales)
 CREATE TABLE isft189.documentos_vectoriales (
     id             BIGSERIAL        PRIMARY KEY,
     documento_id   BIGINT           NOT NULL,
@@ -101,7 +82,7 @@ CREATE INDEX idx_vectoriales_metadata_gin
 CREATE INDEX idx_vectoriales_documento_id
     ON isft189.documentos_vectoriales (documento_id);
 
--- Tabla 4: historial_consultas (auditoría e historial de interacciones con el bot)
+-- Tabla 3: historial_consultas (auditoría e historial de interacciones con el bot)
 CREATE TABLE isft189.historial_consultas (
     id             BIGSERIAL    PRIMARY KEY,
     usuario_id     BIGINT       NULL,
@@ -111,7 +92,7 @@ CREATE TABLE isft189.historial_consultas (
 
     CONSTRAINT fk_historial_usuario
         FOREIGN KEY (usuario_id)
-        REFERENCES isft189.usuarios (id)
+        REFERENCES instituto.usuario (id)
         ON DELETE SET NULL
         ON UPDATE CASCADE,
 
@@ -129,13 +110,11 @@ CREATE INDEX idx_historial_fecha_consulta
 
 COMMENT ON SCHEMA isft189 IS
   'TPI Base de Datos ISFT 189 - Asistente Virtual Inteligente (RAG)';
-COMMENT ON TABLE isft189.usuarios IS
-  'Usuarios del sistema de consultas y administración';
 COMMENT ON TABLE isft189.documentos_metadata IS
-  'Documentos oficiales del instituto indexados para RAG (referencia FK a instituto.carrera)';
+  'Documentos oficiales del instituto indexados para RAG (referencia FK cross-schema a instituto.carrera)';
 COMMENT ON TABLE isft189.documentos_vectoriales IS
   'Fragmentos chunked con representacion semantica vectorial y metadatos JSONB';
 COMMENT ON TABLE isft189.historial_consultas IS
-  'Auditoria e historial de preguntas y respuestas generadas por el asistente RAG';
+  'Auditoria e historial de preguntas y respuestas generadas por el asistente RAG (referencia FK cross-schema a instituto.usuario, nullable para consultas anonimas)';
 COMMENT ON INDEX isft189.idx_vectoriales_hnsw IS
   'Indice HNSW con distancia de coseno para recuperacion top-k eficiente';

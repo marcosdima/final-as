@@ -24,19 +24,6 @@ def _utc_now() -> datetime:
     return datetime.now(UTC)
 
 
-class BotUser(Base):
-    __tablename__ = "usuarios"
-    __table_args__ = {"schema": "isft189"}
-
-    id = Column(BigInteger, primary_key=True, index=True)
-    full_name = Column("nombre", String(100), nullable=False)
-    email = Column(String(100), nullable=False, unique=True, index=True)
-    role = Column("rol", String(20), nullable=False, default="ALUMNO")
-    registered_at = Column("fecha_registro", DateTime(timezone=True), default=_utc_now, nullable=False)
-
-    queries = relationship("ChatHistory", back_populates="user")
-
-
 class DocumentMetadata(Base):
     __tablename__ = "documentos_metadata"
     __table_args__ = {"schema": "isft189"}
@@ -89,7 +76,7 @@ class ChatHistory(Base):
     user_id = Column(
         "usuario_id",
         BigInteger,
-        ForeignKey("isft189.usuarios.id", ondelete="SET NULL"),
+        ForeignKey("instituto.usuario.id", ondelete="SET NULL", onupdate="CASCADE"),
         nullable=True,
         index=True,
     )
@@ -97,4 +84,4 @@ class ChatHistory(Base):
     answer = Column("respuesta", Text, nullable=False)
     created_at = Column("fecha_consulta", DateTime(timezone=True), default=_utc_now, nullable=False)
 
-    user = relationship("BotUser", back_populates="queries")
+    user = relationship("InstituteUser", back_populates="queries")

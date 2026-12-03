@@ -1,10 +1,6 @@
 <!-- Partial de la vista "dictionary" — se inyecta en #view-dictionary desde js/loader.js
      Editar SOLO este archivo para cambios de contenido de esta vista. -->
     <div class="view-head">
-      <div class="view-kicker">
-        <i data-lucide="book-open" style="width:14px;height:14px;"></i>
-        Vista exploración — 02 / 03
-      </div>
       <h2>Diccionario <span class="accent">de Datos</span></h2>
       <p>
         Ficha técnica de cada tabla: columnas, tipos, claves, restricciones e índices.
@@ -21,9 +17,9 @@
       </div>
 
       <div class="filter-group">
-        <button class="filter-pill active" id="filterSchemaAll" onclick="filterBySchema('ALL')">Todos (23)</button>
+        <button class="filter-pill active" id="filterSchemaAll" onclick="filterBySchema('ALL')">Todos (22)</button>
         <button class="filter-pill" id="filterSchemaInstituto" onclick="filterBySchema('instituto')">instituto (19)</button>
-        <button class="filter-pill" id="filterSchemaIsft189" onclick="filterBySchema('isft189')">isft189 (4)</button>
+        <button class="filter-pill" id="filterSchemaIsft189" onclick="filterBySchema('isft189')">isft189 (3)</button>
       </div>
 
       <select id="moduleSelect" class="filter-select" onchange="handleModuleSelect(this.value)">
@@ -51,7 +47,7 @@
       </div>
     </div>
 
-    <div class="results-counter" id="resultsCounter">Mostrando 23 de 23 tablas</div>
+    <div class="results-counter" id="resultsCounter">Mostrando 22 de 22 tablas</div>
 
     <!-- Contenedor de Tarjetas de Tablas -->
     <div class="tables-grid" id="tablesGridContainer">

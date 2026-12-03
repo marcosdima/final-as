@@ -18,16 +18,6 @@ Enum tipo_documento {
   otro
 }
 
-Table usuarios {
-  id bigint [pk, increment]
-  nombre varchar(100) [not null]
-  email varchar(100) [not null, unique]
-  rol varchar(20) [not null, default: 'ALUMNO']
-  fecha_registro timestamptz [not null, default: `now()`]
-
-  Note: 'Usuarios identificados para auditoría y personalización de consultas.'
-}
-
 Table documentos_metadata {
   id bigint [pk, increment]
   titulo varchar(200) [not null]
@@ -64,7 +54,7 @@ Table documentos_vectoriales {
 
 Table historial_consultas {
   id bigint [pk, increment]
-  usuario_id bigint [null]
+  usuario_id bigint [null, note: 'FK -> instituto.usuario.id (NULL si es consulta anónima o usuario eliminado)']
   pregunta text [not null]
   respuesta text [not null]
   fecha_consulta timestamptz [not null, default: `now()`]
@@ -79,4 +69,3 @@ Table historial_consultas {
 
 // Relaciones
 Ref: documentos_vectoriales.documento_id > documentos_metadata.id [delete: cascade, update: cascade]
-Ref: historial_consultas.usuario_id > usuarios.id [delete: set null, update: cascade]

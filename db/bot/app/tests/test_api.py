@@ -287,6 +287,7 @@ def test_document_ingest_list_delete_and_hybrid_chat():
         adm_hist = client.get("/api/v1/chat/history?user_id=8&limit=5", headers=adm_headers)
         assert adm_hist.status_code == 200
         assert len(adm_hist.json()) >= 1
+        assert all(item["user_id"] == 8 for item in adm_hist.json())
         assert client.get("/api/v1/chat/history?user_id=9999", headers=adm_headers).status_code == 404
 
 

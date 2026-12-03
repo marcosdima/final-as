@@ -40,8 +40,7 @@ flowchart TD
             T_EXAMEN["instituto.mesa_examen / acta_examen"]
         end
 
-        subgraph SCHEMA_ISFT189["Esquema: isft189 (RAG / Vector Store - 4 Tablas)"]
-            T_BOT_USR["isft189.usuarios"]
+        subgraph SCHEMA_ISFT189["Esquema: isft189 (RAG / Vector Store - 3 Tablas)"]
             T_DOC_META["isft189.documentos_metadata"]
             T_DOC_VEC["isft189.documentos_vectoriales (pgvector + HNSW)"]
             T_HIST["isft189.historial_consultas"]
@@ -70,6 +69,7 @@ flowchart TD
     RAG_SRV --> T_HIST
 
     T_DOC_META -.->|"FK cross-schema (carrera_id)"| T_CARRERA
+    T_HIST -.->|"FK cross-schema (usuario_id)"| T_USUARIO
 ```
 
 ---
@@ -171,7 +171,7 @@ El esquema `isft189` almacena el catálogo documental institucional, los embeddi
 erDiagram
     instituto_carrera ||--o{ isft189_documentos_metadata : "carrera_id (FK cross-schema)"
     isft189_documentos_metadata ||--|{ isft189_documentos_vectoriales : "documento_id (CASCADE)"
-    isft189_usuarios ||--o{ isft189_historial_consultas : "usuario_id (SET NULL)"
+    instituto_usuario ||--o{ isft189_historial_consultas : "usuario_id (FK cross-schema, SET NULL)"
 
     instituto_carrera {
         bigint id PK
@@ -180,12 +180,12 @@ erDiagram
         boolean activa
     }
 
-    isft189_usuarios {
+    instituto_usuario {
         bigserial id PK
         varchar nombre
         varchar email UQ
-        varchar rol
-        timestamptz fecha_registro
+        rol_usuario rol
+        boolean activo
     }
 
     isft189_documentos_metadata {
@@ -219,18 +219,18 @@ erDiagram
 flowchart LR
     subgraph CROSS_SCHEMA["Interoperabilidad Inter-Esquema"]
         CARRERA["instituto.carrera<br/>PK: id<br/>nombre: VARCHAR(150)"]
+        USUARIO["instituto.usuario<br/>PK: id<br/>UQ: email<br/>rol: rol_usuario"]
     end
 
     subgraph ISFT189["Esquema isft189 (Vector & RAG)"]
-        USUARIOS["isft189.usuarios<br/>PK: id<br/>UQ: email<br/>CHECK rol: ALUMNO|DOCENTE|..."]
         DOCS_META["isft189.documentos_metadata<br/>PK: id<br/>FK: carrera_id -> instituto.carrera<br/>tipo: tipo_documento ENUM<br/>activo: BOOLEAN"]
         DOCS_VEC["isft189.documentos_vectoriales<br/>PK: id<br/>FK: documento_id (ON DELETE CASCADE)<br/>contenido: TEXT<br/>metadata: JSONB (Índice GIN)<br/>embedding: VECTOR(384)<br/>Índice: HNSW (vector_cosine_ops, m=16, ef=64)"]
-        HISTORIAL["isft189.historial_consultas<br/>PK: id<br/>FK: usuario_id (ON DELETE SET NULL)<br/>pregunta: TEXT<br/>respuesta: TEXT<br/>fecha_consulta: TIMESTAMPTZ"]
+        HISTORIAL["isft189.historial_consultas<br/>PK: id<br/>FK: usuario_id -> instituto.usuario (ON DELETE SET NULL)<br/>pregunta: TEXT<br/>respuesta: TEXT<br/>fecha_consulta: TIMESTAMPTZ"]
     end
 
     CARRERA -->|1:N (Restrict / Cascade Update)| DOCS_META
     DOCS_META -->|1:N (Cascade Delete)| DOCS_VEC
-    USUARIOS -->|1:N (Set Null)| HISTORIAL
+    USUARIO -->|1:N (Set Null)| HISTORIAL
 ```
 
 ---
@@ -289,7 +289,7 @@ flowchart TD
 
 ---
 
-### 5. DICCIONARIO DE DATOS CONDENSADO Y EXACTO (23 TABLAS)
+### 5. DICCIONARIO DE DATOS CONDENSADO Y EXACTO (22 TABLAS)
 
 #### ESQUEMA `instituto` (19 TABLAS)
 
@@ -511,19 +511,9 @@ flowchart TD
 
 ---
 
-#### ESQUEMA `isft189` (4 TABLAS)
+#### ESQUEMA `isft189` (3 TABLAS)
 
-##### 20. `isft189.usuarios`
-* **Propósito**: Registro de identidades y roles para telemetría, auditoría y personalización del asistente inteligente.
-* **Columnas**:
-  * `id`: BIGSERIAL | PK | NOT NULL
-  * `nombre`: VARCHAR(100) | NOT NULL | CHECK: `length(btrim(nombre)) > 0`
-  * `email`: VARCHAR(100) | NOT NULL | UNIQUE | CHECK: regex formato email RFC 5322
-  * `rol`: VARCHAR(20) | NOT NULL | DEFAULT `'ALUMNO'` | CHECK: `rol IN ('ALUMNO', 'DOCENTE', 'PRECEPTOR', 'ADMINISTRADOR')`
-  * `fecha_registro`: TIMESTAMPTZ | NOT NULL | DEFAULT `now()`
-* **Índices**: `idx_usuarios_email` (B-Tree).
-
-##### 21. `isft189.documentos_metadata`
+##### 20. `isft189.documentos_metadata`
 * **Propósito**: Metadatos estructurados de documentos institucionales (diseños curriculares, reglamentos, resoluciones).
 * **Columnas**:
   * `id`: BIGSERIAL | PK | NOT NULL
@@ -534,7 +524,7 @@ flowchart TD
   * `activo`: BOOLEAN | NOT NULL | DEFAULT `TRUE`
 * **Índices**: `idx_documentos_tipo` (B-Tree), `idx_documentos_carrera` (B-Tree), `idx_documentos_activo` (B-Tree).
 
-##### 22. `isft189.documentos_vectoriales`
+##### 21. `isft189.documentos_vectoriales`
 * **Propósito**: Fragmentos textuales tokenizados (chunks) y embeddings densos con índices HNSW para búsqueda por similitud semántica.
 * **Columnas**:
   * `id`: BIGSERIAL | PK | NOT NULL
@@ -548,11 +538,11 @@ flowchart TD
   * `idx_vectoriales_metadata_gin`: GIN sobre `metadata` para acelerar filtros de inclusión relacional (`@>`).
   * `idx_vectoriales_documento_id`: B-Tree sobre `documento_id`.
 
-##### 23. `isft189.historial_consultas`
+##### 22. `isft189.historial_consultas`
 * **Propósito**: Auditoría integral y telemetría de interacción conversacional del asistente RAG.
 * **Columnas**:
   * `id`: BIGSERIAL | PK | NOT NULL
-  * `usuario_id`: BIGINT | NULL | FK -> `isft189.usuarios(id)` ON DELETE SET NULL ON UPDATE CASCADE
+  * `usuario_id`: BIGINT | NULL | FK cross-schema -> `instituto.usuario(id)` ON DELETE SET NULL ON UPDATE CASCADE
   * `pregunta`: TEXT | NOT NULL | CHECK: `length(btrim(pregunta)) > 0`
   * `respuesta`: TEXT | NOT NULL | CHECK: `length(btrim(respuesta)) > 0`
   * `fecha_consulta`: TIMESTAMPTZ | NOT NULL | DEFAULT `now()`

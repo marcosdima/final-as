@@ -38,7 +38,7 @@ Los entregables SQL de ambas materias se mantienen **separados académicamente**
 ```
 db/
 ├── instituto/                # Esquema relacional académico global (19 tablas)
-│   ├── 01_ddl.sql
+│   ├── 01_ddl_tablas.sql
 │   └── 02_dml.sql            # Planes oficiales (Res. 6175/03 y Desarrollo de Software 2019)
 └── bot/
     ├── 01_ddl.sql            # Esquema isft189, pgvector, tablas e índices HNSW/GIN
@@ -98,11 +98,11 @@ docker run -d --name tpi-isft189 \
 
 ### Paso 2: Cargar ambos esquemas (`instituto` + `isft189`)
 
-> **Importante:** `isft189.documentos_metadata.carrera_id` tiene una clave foránea hacia `instituto.carrera(id)`, por lo que se debe ejecutar `db/instituto/01_ddl.sql` y `02_dml.sql` **antes** que los scripts de `db/bot/`.
+> **Importante:** `isft189.documentos_metadata.carrera_id` tiene una clave foránea hacia `instituto.carrera(id)` y `isft189.historial_consultas.usuario_id` referencia a `instituto.usuario(id)` (nullable), por lo que se debe ejecutar `db/instituto/01_ddl_tablas.sql` y `02_dml.sql` **antes** que los scripts de `db/bot/`.
 
 ```bash
 # 1. Esquema académico del instituto
-PGPASSWORD=tpi123 psql -h localhost -p 55432 -U tpi -d isft189 -v ON_ERROR_STOP=1 -f db/instituto/01_ddl.sql
+PGPASSWORD=tpi123 psql -h localhost -p 55432 -U tpi -d isft189 -v ON_ERROR_STOP=1 -f db/instituto/01_ddl_tablas.sql
 PGPASSWORD=tpi123 psql -h localhost -p 55432 -U tpi -d isft189 -v ON_ERROR_STOP=1 -f db/instituto/02_dml.sql
 
 # 2. Esquema vectorial del bot RAG
