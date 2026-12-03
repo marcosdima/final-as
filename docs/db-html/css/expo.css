@@ -12,8 +12,8 @@
   padding: 30px 38px 26px;
   /* Altura fija: todas las pantallas ocupan el mismo espacio en pantalla,
      independientemente de cuánto contenido tengan. */
-  min-height: calc(100vh - 170px);
-  max-height: calc(100vh - 170px);
+  min-height: calc(100vh - 116px);
+  max-height: calc(100vh - 116px);
   display: flex;
   flex-direction: column;
 }
@@ -21,12 +21,12 @@
 .expo-topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 20px;
   flex-wrap: wrap;
   flex-shrink: 0;
-  margin-bottom: 26px;
-  padding-bottom: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -383,14 +383,14 @@
 
 @media (max-height: 950px) {
   /* Se recupera altura vertical para el recorrido: encabezado más compacto */
-  .header-top { padding: 10px 0 9px; }
+  .header-top { padding: 8px 0; }
   .brand-logo { width: 40px; height: 40px; border-radius: 10px; }
   .brand-name { font-size: 18px; }
-  .nav-tabs { padding: 8px 0 9px; }
-  .main-content { padding-top: 16px; padding-bottom: 20px; }
+  .nav-tabs { padding: 0; }
+  .main-content { padding-top: 14px; padding-bottom: 16px; }
   .expo-shell {
-    min-height: calc(100vh - 150px);
-    max-height: calc(100vh - 150px);
+    min-height: calc(100vh - 96px);
+    max-height: calc(100vh - 96px);
     padding: 18px 30px 14px;
   }
   .expo-topbar { margin-bottom: 16px; padding-bottom: 12px; }

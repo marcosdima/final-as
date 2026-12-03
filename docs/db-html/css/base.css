@@ -85,9 +85,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 14px 0 12px;
-  border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+  gap: 20px;
+  padding: 11px 0;
 }
 
 .brand-section {
@@ -231,14 +230,13 @@ body {
   color: #a78bfa;
 }
 
-/* Barra de navegación de vistas (Tabs) — rail alineado con el layout */
+/* Barra de navegación de vistas (Tabs) — alineada a la misma altura que el encabezado */
 .nav-tabs {
-  max-width: 1600px;
-  margin: 0 auto;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 0 11px;
+  padding: 0;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -311,13 +309,13 @@ body {
   color: #bfdbfe;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1280px) {
   .header-top {
     flex-wrap: wrap;
     gap: 10px 16px;
   }
-  .header-meta {
-    justify-content: flex-start;
+  .nav-tabs {
+    width: 100%;
   }
 }
 
