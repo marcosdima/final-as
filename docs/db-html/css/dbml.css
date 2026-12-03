@@ -1,111 +1,37 @@
 /* ==========================================================================
    dbml.css — vista «Modelo DBML» (renderizador interactivo con .dbdiagram)
    ========================================================================== */
-.dbml-header {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
-  padding: 22px 24px;
-  margin-bottom: 16px;
-}
-
-.dbml-header .view-kicker {
+.dbml-topbar {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 10px;
-}
-
-.dbml-header-row {
-  display: flex;
-  align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
 }
 
-.dbml-header h2 {
+.dbml-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 22px;
+  gap: 10px;
+  font-size: 30px;
   font-weight: 800;
   color: #fff;
-  letter-spacing: -0.02em;
-  margin-bottom: 8px;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin: 0;
 }
 
-.dbml-header h2 span {
-  font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 600;
+.dbml-title span {
   color: #60a5fa;
-}
-
-.dbml-header p {
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--text-secondary);
-  max-width: 78ch;
-}
-
-.dbml-header p code {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #93c5fd;
-}
-
-.dbml-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  padding: 9px 14px;
-  background: rgba(59, 130, 246, 0.14);
-  border: 1px solid rgba(59, 130, 246, 0.4);
-  border-radius: var(--radius-md);
-  color: #93c5fd;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: var(--transition-fast);
-}
-
-.dbml-open:hover {
-  background: rgba(59, 130, 246, 0.24);
-  color: #fff;
-}
-
-.dbml-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.dbml-badges .meta-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  background: rgba(30, 41, 59, 0.7);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  font-size: 11px;
-  color: var(--text-secondary);
 }
 
 /* ---------- Selector de módulo ---------- */
 .dbml-module-picker {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 0 0 12px;
-  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
 }
 
 .dbml-picker-label {
@@ -141,7 +67,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   overflow: hidden;
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 
 .dbml-frame-bar {
@@ -297,7 +223,7 @@
 .dbml-viewport {
   position: relative;
   width: 100%;
-  height: clamp(540px, calc(100vh - 360px), 820px);
+  height: clamp(460px, calc(100vh - 195px), 920px);
   overflow: hidden;
   cursor: grab;
   user-select: none;
@@ -675,7 +601,7 @@
 .dbml-source-code {
   margin: 0;
   padding: 16px 18px;
-  max-height: clamp(500px, calc(100vh - 380px), 780px);
+  max-height: clamp(440px, calc(100vh - 210px), 900px);
   overflow: auto;
   font-family: var(--font-mono);
   font-size: 12px;

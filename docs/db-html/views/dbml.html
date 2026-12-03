@@ -2,41 +2,17 @@
      Renderiza los archivos .dbml aplicando las coordenadas de posición guardadas
      en los archivos .dbdiagram (defaultView.tablePositions), con auto-layout
      de respaldo para módulos sin posiciones guardadas. -->
-    <div class="dbml-header">
-      <div class="view-kicker">
-        <i data-lucide="network" style="width:14px;height:14px;"></i>
-        Vista exploración — Modelo DBML por módulos
+    <div class="dbml-topbar">
+      <h2 class="dbml-title">
+        <i data-lucide="network" style="width:26px;height:26px;color:#3b82f6;"></i>
+        Modelo <span>DBML</span>
+      </h2>
+      <div class="dbml-module-picker">
+        <label class="dbml-picker-label" for="dbmlModule">Diagrama:</label>
+        <select class="dbml-picker-select" id="dbmlModule">
+          <!-- Las opciones se inyectan desde dbml/modulos-config.json por js/dbml-embed.js -->
+        </select>
       </div>
-      <div class="dbml-header-row">
-        <div>
-          <h2>
-            <i data-lucide="network" style="width:22px;height:22px;color:#3b82f6;"></i>
-            Modelo relacional — <span>docs/db-html/dbml/</span>
-          </h2>
-          <p>
-            El modelo se divide en <b>8 diagramas</b> (7 módulos de dominio y el esquema completo).
-            Las tablas se dibujan localmente respetando las posiciones configuradas en cada
-            <code>.dbdiagram</code>, con paneo, zoom y arrastre interactivo.
-          </p>
-        </div>
-        <a class="dbml-open" id="dbmlOpen" href="https://dbdiagram.io/embed" target="_blank" rel="noopener">
-          <i data-lucide="external-link" style="width:14px;height:14px;"></i> Abrir en dbdiagram.io
-        </a>
-      </div>
-      <div class="dbml-badges">
-        <span class="meta-pill"><i data-lucide="database" style="width:11px;height:11px;"></i> PostgreSQL 16</span>
-        <span class="meta-pill"><i data-lucide="layers" style="width:11px;height:11px;"></i> 19 tablas · 11 enums</span>
-        <span class="meta-pill"><i data-lucide="box" style="width:11px;height:11px;"></i> 8 diagramas</span>
-        <span class="meta-pill"><i data-lucide="move" style="width:11px;height:11px;"></i> Posiciones .dbdiagram aplicadas localmente</span>
-      </div>
-    </div>
-
-    <div class="dbml-module-picker">
-      <label class="dbml-picker-label" for="dbmlModule">Diagrama:</label>
-      <select class="dbml-picker-select" id="dbmlModule">
-        <!-- Las opciones se inyectan desde dbml/modulos-config.json por js/dbml-embed.js -->
-      </select>
-      <span class="dbml-picker-hint" id="dbmlPickerHint">Cargando módulos…</span>
     </div>
 
     <div class="dbml-frame-box" id="dbmlFrameBox">
